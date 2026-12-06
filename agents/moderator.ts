@@ -77,7 +77,6 @@ export async function detectDecision(input: DetectDecisionInput, log?: Log): Pro
   const questionMark = /[?？؟]/u;
   const groundedInvitation = invitation && newest?.text.includes(invitation) &&
     (!questionMark.test(newest.text) || questionMark.test(invitation)) ? invitation : "";
-  const options = strList(data.options).slice(0, 4);
   const revisionCandidate = Boolean(input.openProposal) && input.trigger === "new_message" &&
     typeof data.revision_quote === "string" && data.revision_quote.trim().length > 0;
   // A proposal opens a check only once a different member has taken it up (docs/moderator-refine-plan.md 1-1).
@@ -85,13 +84,36 @@ export async function detectDecision(input: DetectDecisionInput, log?: Log): Pro
   const heldBack = Boolean(data.is_decision) && input.requireUptake !== false && input.trigger === "new_message" && !revisionCandidate
     ? uptakeProblem(input.group, data.proposal_quote, data.uptake_quote) : "";
   const ok = Boolean(data.is_decision) && str(data.decision).length > 0 && !heldBack;
-  // The "not sure" option follows the options' language, also when the model wrote it in the wrong one.
-  const korean = /[\uac00-\ud7a3]/.test(options.filter((o) => !isUnsure(o)).join(" "));
-  const unsure = korean ? "아직 잘 모르겠어요" : "Not sure yet";
-  for (let i = 0; i < options.length; i++) if (isUnsure(options[i]) && /[\uac00-\ud7a3]/.test(options[i]) !== korean) options[i] = unsure;
-  if (ok && !options.some(isUnsure)) options.push(unsure);
   const revision = ok && input.openProposal && input.trigger === "new_message" && typeof data.revision_quote === "string"
     ? data.revision_quote.trim() : "";
+
+  // What the check asks comes from its own prompt, so wording changes there cannot move the decision judgement above.
+  // If that call fails, the detection's own question and options are used.
+  if (ok) {
+    const framed = await frameCheck(input, str(data.decision), log).catch(() => null);
+    if (framed) Object.assign(data, framed);
+  }
+
+  // What the check asks (docs/moderator-refine-plan.md 2-0): two readings of words said in the chat, plus "not sure";
+  // a third reading only when the chat gave three. With nothing to ask, the decision is recorded without a check,
+  // unless the members asked for one (host request, a revision of the open check, a new version of it).
+  const readings = strList(data.options).filter((o) => !isUnsure(o)).slice(0, MAX_READINGS);
+  const korean = /[\uac00-\ud7a3]/.test(readings.length ? readings.join(" ") : input.group.map((m) => m.text).join(" "));
+  const unsure = korean ? "아직 잘 모르겠어요" : "Not sure yet";
+  // The members asked for a check: the host's request, a revision or new version of the open check, or a new version
+  // of a decision the team is talking about again (its earlier check split, or it was questioned).
+  const asked = input.trigger === "host_request" || Boolean(revision) || (Boolean(input.openProposal?.trim()) && data.replaces_open === true) ||
+    Boolean(input.underDiscussion?.trim());
+  const quote = str(data.ambiguity_quote);
+  // The generic "as stated / understood it differently" answers are not readings: they mean nothing specific to ask.
+  const genericAnswers = readings.some((o) => GENERIC_ANSWER.test(o));
+  const recordOnly = ok && !asked && !quote && (genericAnswers || (readings.length < 2 && !str(data.question)));
+  // Readings the model could not supply: fall back to the generic question rather than skip a check it meant to open.
+  const generic = ok && !recordOnly && (readings.length < 2 || genericAnswers);
+  const genericCheck = korean
+    ? { question: "이렇게 이해하셨나요?", options: ["네, 적힌 대로요", "다르게 이해했어요", unsure] }
+    : { question: "Is this how you understood the decision?", options: ["Yes, as stated", "I understood it differently", unsure] };
+  const specific = ok && !recordOnly && !generic;
   return {
     is_decision: ok,
     // Kept when held back too, so evals and logs show which words the model pointed to.
@@ -101,9 +123,14 @@ export async function detectDecision(input: DetectDecisionInput, log?: Log): Pro
     invitation_quote: !ok && input.trigger === "new_message" && !input.openProposal ? groundedInvitation : "",
     revision_quote: revision,
     decision: ok ? str(data.decision) : "",
-    ambiguity: str(data.ambiguity),
-    question: ok ? str(data.question) || "Is this how you understood the decision?" : "",
-    options: ok ? (options.length >= 2 ? options : ["Yes, as stated", "I understood it differently", "Not sure yet"]) : [],
+    ambiguity: specific ? str(data.ambiguity) : "",
+    ambiguity_quote: specific ? quote : "",
+    // The check still opens; the critic is asked to ground or replace it (agents/critic.ts).
+    ...(specific && !saidInChat(input.group, quote) ? { ambiguity_unverified: true } : {}),
+    why_asked: specific ? str(data.why_asked) : "",
+    record_only: recordOnly,
+    question: specific ? str(data.question) || genericCheck.question : generic ? genericCheck.question : "",
+    options: specific ? [...readings, unsure] : generic ? genericCheck.options : [],
     reason: str(data.reason),
     // Only a real number from the agreed list counts, and only when this is not itself a new decision.
     challenged: !ok && Number.isInteger(data.challenged) && data.challenged! >= 1 && data.challenged! <= (input.agreed?.length ?? 0)
@@ -112,6 +139,31 @@ export async function detectDecision(input: DetectDecisionInput, log?: Log): Pro
     open_challenged: !ok && Boolean(input.openProposal?.trim()) && (data.open_challenged === true || (Boolean(heldBack) && data.replaces_open === true)),
     replaces_open: ok && Boolean(input.openProposal?.trim()) && (data.replaces_open === true || Boolean(revision)),
   };
+}
+
+type CheckFraming = Pick<DecisionDetection, "ambiguity" | "ambiguity_quote" | "question" | "options" | "why_asked">;
+
+/** What the private check about a decision asks: words from the chat that can be read two ways, or nothing. */
+export async function frameCheck(input: DetectDecisionInput, decision: string, log?: Log): Promise<CheckFraming> {
+  const data = await callJSON<CheckFraming>(
+    "moderator/frame_check",
+    { goal: input.goal, groupChat: formatChat(input.group), decision },
+    { ...input, decision }, log,
+  );
+  return {
+    ambiguity_quote: str(data.ambiguity_quote), ambiguity: str(data.ambiguity),
+    question: str(data.question), options: strList(data.options), why_asked: str(data.why_asked),
+  };
+}
+
+/** Readings a check offers at most (two by default, see the prompt), besides "not sure". */
+const MAX_READINGS = 3;
+const GENERIC_ANSWER = /as stated|understood it differently|적힌 대로|다르게 이해/i;
+
+/** The words are in a member's own message (spacing and punctuation may differ). */
+export function saidInChat(group: ChatLine[], words: string): boolean {
+  const q = squash(words);
+  return Boolean(q) && group.some((m) => m.kind !== "moderator" && squash(ownWords(m.text)).includes(q));
 }
 
 /** How many of the newest member messages may hold the uptake: an older uptake is about an earlier moment. */

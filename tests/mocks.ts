@@ -28,6 +28,7 @@ export function fixtureResponse(prompt: string, context: object): unknown {
   switch (prompt) {
     case "moderator/find_missing_angle": return findMissingAngle(context as MissingAngleInput);
     case "moderator/detect_decision": return detectDecision(context as DetectDecisionInput);
+    case "moderator/frame_check": return frameCheck(context as DetectDecisionInput);
     case "moderator/compare_understanding": return compareUnderstanding(context as CompareInput);
     case "personal/chat": return chat(context as ChatInput);
     case "personal/angle_reply":
@@ -97,14 +98,23 @@ export function detectDecision(input: DetectDecisionInput): DecisionDetection {
     proposal_quote: proposal.text,
     uptake_quote: newest.text,
     decision: `Proposed in the chat: "${newest.text}"`,
+    // A check asks about words in the chat that can be read two ways (prompts/moderator/detect_decision.md).
     ambiguity: aboutScope ? "scope" : "what exactly was decided",
-    question: aboutScope ? "What scope do you have in mind for this?" : "Is this how you understood the decision?",
+    ambiguity_quote: aboutScope ? (users.map((m) => m.text).join(" ").match(/crowd\w*|campus|library|cafeteria/i)?.[0] ?? "") : newest.text,
+    question: aboutScope ? "What scope do you have in mind for this?" : "What exactly do you have in mind?",
     options: aboutScope
       ? ["Library and cafeteria only", "The whole campus", "Not sure yet"]
-      : ["Yes, as stated", "I understood it differently", "Not sure yet"],
+      : ["Exactly what was written", "Something broader", "Not sure yet"],
+    why_asked: "These words could be read two ways, so I'm checking.",
     replaces_open: Boolean(input.openProposal) && aboutSameQuestion(input.openProposal!, newest.text),
     reason: "mock: decision phrase found",
   };
+}
+
+/** What the check asks: the same words the mock detection points to. */
+export function frameCheck(input: DetectDecisionInput) {
+  const { ambiguity, ambiguity_quote, question, options, why_asked } = detectDecision({ ...input, trigger: "host_request" });
+  return { ambiguity, ambiguity_quote, question, options, why_asked };
 }
 
 // "instead", or a content word shared with the open proposal, means the same question.

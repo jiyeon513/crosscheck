@@ -429,6 +429,7 @@ function CheckCard({ card, act, onAsk }: { card: UnderstandingCheckCard; act: Ac
       </p>
       <blockquote className="pcard-decision">{card.decision}</blockquote>
       <p className="pcard-question">{card.question}</p>
+      {card.whyAsked ? <p className="pcard-asked">{card.whyAsked}</p> : null}
       {card.why ? (
         <p className="pcard-why">
           <AgentIcon size={13} className="inline-icon" />{" "}

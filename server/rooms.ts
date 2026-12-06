@@ -210,7 +210,7 @@ function save(room: Room) {
   }
   while (room.savedDecisions < meeting.decisions.length) {
     const record = meeting.decisions[room.savedDecisions++];
-    const check = meeting.check?.id === record.checkId ? meeting.check : null;
+    const check = record.checkId && meeting.check?.id === record.checkId ? meeting.check : null;
     const id = `${room.instance}-${record.id}`;
     if (store.db.decisions.some((d) => d.id === id)) continue;
     store.db.decisions.push({
@@ -220,6 +220,7 @@ function save(room: Room) {
       text: record.statement,
       original: record.statement,
       agreed: check?.total ? `${check.agreed ?? check.total}/${check.total}` : "",
+      ...(record.unchecked ? { unchecked: true } : {}),
       createdAt: new Date(record.at).toISOString(),
       ...(record.replaces ? { replaces: `${room.instance}-${record.replaces}` } : {}),
     });

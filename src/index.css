@@ -2185,6 +2185,13 @@ button.schedule-row.past:hover {
   font-size: 12.5px;
 }
 
+/* The Moderator's one line on why it asks this question. */
+.pcard-asked,
+.agreement-asked {
+  color: var(--mod);
+  font-size: 12.5px;
+}
+
 .pcard-options {
   display: grid;
   gap: 5px;

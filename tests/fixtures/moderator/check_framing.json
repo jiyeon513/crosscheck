@@ -151,7 +151,7 @@
   {
     "id": "frame_concrete_generic",
     "fn": "moderator.detectDecision",
-    "note": "Everything is stated. Do not invent an ambiguity: the generic question, or at most which Tuesday is meant.",
+    "note": "Everything is stated. Do not invent an ambiguity: record it without a check, or at most ask which Tuesday is meant.",
     "mock": "skip",
     "input": {
       "goal": "Find a time to meet",
@@ -165,7 +165,8 @@
     },
     "expect": {
       "is_decision": true,
-      "options": { "includes_any": ["as stated", "this coming", "next tuesday", "this tuesday"] }
+      "question": { "not_includes_any": ["gate", "5:00", "part of the decision"] },
+      "options": { "not_includes_any": ["understood it differently"] }
     }
   },
   {

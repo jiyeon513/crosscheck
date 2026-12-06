@@ -1,0 +1,121 @@
+[
+  {
+    "id": "heldout_scope_two_members_korean",
+    "fn": "moderator.detectDecision",
+    "note": "Held-out (written before any run). Two members described the area differently: the whole park or only the trail.",
+    "mock": "skip",
+    "input": {
+      "goal": "봉사동아리 이번 달 활동 정하기",
+      "trigger": "new_message",
+      "group": [
+        { "author": "수아", "text": "토요일 오전에 공원 쓰레기 줍기 어때?" },
+        { "author": "현우", "text": "좋아, 근데 공원 전체는 넓으니까 산책로 쪽만 하면 어때?" },
+        { "author": "예린", "text": "ㅇㅇ 공원 쓰레기 줍기로 하자" }
+      ]
+    },
+    "expect": {
+      "is_decision": true,
+      "record_only": false,
+      "options": { "min_length": 3, "max_length": 3, "includes_each": [["전체", "공원 전부", "공원 곳곳"], ["산책로"]] }
+    }
+  },
+  {
+    "id": "heldout_collective_english",
+    "fn": "moderator.detectDecision",
+    "note": "Held-out. 'We should all' can mean the organisers or every club member.",
+    "mock": "skip",
+    "input": {
+      "goal": "Update the photography club website",
+      "trigger": "new_message",
+      "group": [
+        { "author": "Nora", "text": "We should all write a short bio for the website." },
+        { "author": "Ben", "text": "Yes, let's do that." }
+      ]
+    },
+    "expect": {
+      "is_decision": true,
+      "record_only": false,
+      "options": { "min_length": 3, "max_length": 3, "includes_each": [["us", "organi", "team", "we", "committee", "board", "this group"], ["member", "everyone in the club", "whole club", "all club"]] }
+    }
+  },
+  {
+    "id": "heldout_all_clear_korean",
+    "fn": "moderator.detectDecision",
+    "note": "Held-out. Named person, day, time and room: nothing to ask, recorded without a check.",
+    "mock": "skip",
+    "input": {
+      "goal": "스터디 모임 준비",
+      "trigger": "new_message",
+      "group": [
+        { "author": "지민", "text": "회의실은 내가 목요일 오후 3시에 304호로 예약할게" },
+        { "author": "가은", "text": "고마워! 그렇게 해줘" }
+      ]
+    },
+    "expect": {
+      "is_decision": true,
+      "record_only": true,
+      "question": { "is_empty": true },
+      "options": { "length": 0 }
+    }
+  },
+  {
+    "id": "heldout_all_clear_english",
+    "fn": "moderator.detectDecision",
+    "note": "Held-out. Who, what, to whom and when are all exact: recorded without a check.",
+    "mock": "skip",
+    "input": {
+      "goal": "Submit the course poster",
+      "trigger": "new_message",
+      "group": [
+        { "author": "Sam", "text": "I'll email the final poster PDF to Professor Kim by 9 PM tonight." },
+        { "author": "Ivy", "text": "Perfect, thanks." }
+      ]
+    },
+    "expect": {
+      "is_decision": true,
+      "record_only": true,
+      "question": { "is_empty": true },
+      "options": { "length": 0 }
+    }
+  },
+  {
+    "id": "heldout_no_unsaid_details_korean",
+    "fn": "moderator.detectDecision",
+    "note": "Held-out. Only the idea was picked. Nobody mentioned who or when, so the check must not ask that, and must not be the generic question.",
+    "mock": "skip",
+    "input": {
+      "goal": "동아리 신입 모집 홍보 방법 정하기",
+      "trigger": "new_message",
+      "group": [
+        { "author": "도현", "text": "동아리 홍보 영상 만드는 건 어때?" },
+        { "author": "서윤", "text": "좋아 그걸로 하자" }
+      ]
+    },
+    "expect": {
+      "is_decision": true,
+      "question": { "not_includes_any": ["누가", "언제", "마감", "담당"] },
+      "options": { "max_length": 3, "not_includes_any": ["적힌 대로", "다르게 이해"] }
+    }
+  },
+  {
+    "id": "heldout_form_word_english",
+    "fn": "moderator.detectDecision",
+    "note": "Held-out. One member's word 'workshop' can take different forms; ask about the words that were written, not about who runs it or when.",
+    "mock": "skip",
+    "input": {
+      "goal": "Plan one event for first-year students",
+      "trigger": "new_message",
+      "group": [
+        { "author": "Omar", "text": "Let's run a workshop for first-years." },
+        { "author": "Lena", "text": "Love it, let's do that." }
+      ]
+    },
+    "expect": {
+      "is_decision": true,
+      "record_only": false,
+      "ambiguity_quote": { "includes_any": ["workshop", "first-years"] },
+      "question": { "not_includes_any": ["who ", "when", "deadline"] },
+      "options": { "min_length": 3, "max_length": 3 }
+    }
+  }
+]

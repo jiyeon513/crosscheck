@@ -54,6 +54,9 @@ export type MeetingOptions = {
   tracePrompts?: boolean;
 };
 
+/** What an agreement check shows: the decision, one question with its readings, and why it is asked. */
+type CheckDraft = Pick<DecisionDetection, "decision" | "question" | "options"> & { ambiguity?: string; why_asked?: string };
+
 export class PersonalAgentUnavailable extends Error {}
 
 export class Meeting {
@@ -83,7 +86,7 @@ export class Meeting {
   /** Agreed decisions the team chose to keep when asked, and the group length at that moment. */
   private kept = new Map<string, number>();
   private comparison?: { check: Check; inputs: string };
-  private nextChecks: { d: Pick<DecisionDetection, "decision" | "question" | "options"> & { ambiguity?: string }; replaces?: string }[] = [];
+  private nextChecks: { d: CheckDraft; replaces?: string }[] = [];
   private lastCompared = "";
   private seq = 0;
   private now: () => number;
@@ -348,6 +351,7 @@ export class Meeting {
             status: c.status,
             decision: c.decision,
             question: c.question,
+            ...(c.whyAsked ? { whyAsked: c.whyAsked } : {}),
             answered: Object.keys(c.answers).length,
             askedOf: c.askedOf.length,
             agreed: c.agreed,
@@ -539,17 +543,41 @@ export class Meeting {
     // unless few have answered (the open check may have been a false alarm).
     if (open && !d.replaces_open && Object.keys(open.answers).length / open.askedOf.length >= this.rules.supersedeBelowAnswered) {
       const next = await this.reviewBeforeOpening(input, d, previous);
-      if (next) this.queueCheck(next);
+      // Nothing in it can be read two ways: record it now, the open check keeps collecting answers.
+      if (next?.record_only) this.recordWithoutCheck(next);
+      else if (next) this.queueCheck(next);
       return;
     }
     const reviewed = await this.reviewBeforeOpening(input, d, previous);
-    if (reviewed) await this.openCheck(reviewed, this.discussing?.recordId);
+    if (reviewed?.record_only) this.recordWithoutCheck(reviewed, this.discussing?.recordId);
+    else if (reviewed) await this.openCheck(reviewed, this.discussing?.recordId);
   }
 
-  private queueCheck(d: Pick<DecisionDetection, "decision" | "question" | "options"> & { ambiguity?: string }, replaces?: string): void {
+  private queueCheck(d: CheckDraft, replaces?: string): void {
     if (this.nextChecks.some((q) => sameText(q.d.decision, d.decision))) return;
     this.nextChecks.push({ d, ...(replaces ? { replaces } : {}) });
     this.moderatorSays(`Noted: "${d.decision}". I will check it with everyone as soon as the current check is done.`, { type: "check_queued" });
+  }
+
+  /**
+   * Every word of the decision has one reading, so there is nothing to ask (docs/moderator-refine-plan.md 2-0).
+   * It goes into the decision log marked as recorded without a check; it is never shown as agreed n/n.
+   * A member who reads it differently says so in the chat (the revisit flow) or edits it in the log.
+   */
+  private recordWithoutCheck(d: Pick<DecisionDetection, "decision">, replaces?: string): void {
+    if (this.alreadyAgreed(d.decision)) return;
+    const record: DecisionRecord = {
+      id: this.nextId("decision"), version: 0, statement: d.decision, at: this.now(), unchecked: true,
+      ...(replaces ? { replaces } : {}),
+    };
+    const earlier = replaces ? this.decisions.find((item) => item.id === replaces) : undefined;
+    if (earlier) earlier.replacedBy = record.id;
+    this.decisions.push(record);
+    if (this.discussing && (!this.discussing.recordId || this.discussing.recordId === replaces)) this.discussing = null;
+    this.moderatorSays(
+      `Noted in the decision log: "${d.decision}" It reads only one way, so I did not open a check. If you read it differently, say so here.`,
+      { type: "decision_recorded", statement: d.decision },
+    );
   }
 
   /** After a check ends, the next waiting decision is checked. An agents' table on the earlier topic keeps going. */
@@ -614,7 +642,7 @@ export class Meeting {
     }
   }
 
-  private async openCheck(d: Pick<DecisionDetection, "decision" | "question" | "options">, replaces?: string,
+  private async openCheck(d: CheckDraft, replaces?: string,
     options: { keepTable?: boolean } = {}): Promise<void> {
     const previous = this.check;
     const replacing = previous?.status === "collecting";
@@ -634,6 +662,7 @@ export class Meeting {
       decision: d.decision,
       question: d.question,
       options: d.options,
+      ...(d.why_asked ? { whyAsked: d.why_asked } : {}),
       status: "collecting",
       askedOf: [...this.participants],
       answers: Object.create(null),
@@ -650,7 +679,7 @@ export class Meeting {
     this.moderatorSays(
       `${replacing ? "Replacing the earlier check. " : ""}${replaces ? "New version of an agreed decision. " : ""}` +
         `Agreement check${check.version > 1 ? ` (version ${check.version})` : ""}: ` +
-        `"${d.decision}" Please answer privately in your own window.`,
+        `"${d.decision}" ${d.why_asked ? `${d.why_asked} ` : ""}Please answer privately in your own window.`,
       { type: "check_opened", version: check.version },
     );
 
@@ -674,7 +703,8 @@ export class Meeting {
 
   private addCheckCard(user: string, check: Check): void {
     this.addCard(user, { kind: "understanding_check", id: this.nextId("card"), checkId: check.id,
-      version: check.version, decision: check.decision, question: check.question, options: check.options, status: "open" });
+      version: check.version, decision: check.decision, question: check.question, options: check.options, status: "open",
+      ...(check.whyAsked ? { whyAsked: check.whyAsked } : {}) });
   }
 
   /** The answers are in. The moderator sees shuffled labels without names. */
@@ -899,10 +929,11 @@ export class Meeting {
       },
       checkOpen: () => this.checkOpen(),
       openBridgeCheck: async (thread) => {
-        const bridge = {
-          decision: thread.bridge!, question: "Does this compromise work for you?",
-          options: ["Yes, this works for me", "It does not work for me", "Not sure yet"],
-        };
+        // In the chat's language (UT1: a Korean meeting got this question in English).
+        const korean = /[\uac00-\ud7a3]/.test(`${thread.bridge} ${this.group.slice(-20).map((m) => m.text).join(" ")}`);
+        const bridge = korean
+          ? { decision: thread.bridge!, question: "이 절충안이 괜찮으세요?", options: ["괜찮아요", "괜찮지 않아요", "아직 잘 모르겠어요"] }
+          : { decision: thread.bridge!, question: "Does this compromise work for you?", options: ["Yes, this works for me", "It does not work for me", "Not sure yet"] };
         if (this.checkOpen()) this.queueCheck(bridge, thread.replaces);
         else await this.openCheck(bridge, thread.replaces);
       },

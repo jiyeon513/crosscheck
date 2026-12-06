@@ -258,6 +258,7 @@ export function AgreementBox({
         {agreement.version > 1 ? <em> · version {agreement.version}</em> : null}
       </p>
       <p className="agreement-decision">{agreement.decision}</p>
+      {status === "collecting" && agreement.whyAsked && !inline ? <p className="agreement-asked">{agreement.whyAsked}</p> : null}
       {status === "collecting" ? (
         <>
           <div className="agreement-meter" aria-label={`${answered} of ${askedOf} answered`}>
@@ -469,7 +470,7 @@ function DecisionItem({
         )}
         <p className="decision-meta" title={decision.text !== decision.original ? `Agreed wording: ${decision.original}` : undefined}>
           {decision.replacedBy ? "Replaced by a newer version · " : ""}
-          {decision.agreed ? `Agreed ${decision.agreed}` : "Agreed"}
+          {decision.unchecked ? "Recorded without a check" : decision.agreed ? `Agreed ${decision.agreed}` : "Agreed"}
           {decision.editedBy ? ` · edited by ${decision.editedBy}` : ""}
           {decision.replaces ? " · replaces an earlier decision" : ""}
         </p>

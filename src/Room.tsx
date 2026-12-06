@@ -372,6 +372,7 @@ const NOTE_LABEL: Record<string, string> = {
   check_closed: "Check closed",
   no_proposal: "Nothing to check yet",
   check_queued: "Checked next",
+  decision_recorded: "Recorded",
   reopen_prompt: "Revisit a decision?",
 };
 
