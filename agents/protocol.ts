@@ -118,6 +118,12 @@ export type DecisionDetection = {
   /** Words in the newest post adopting a concrete change to the open proposal. */
   revision_quote?: string;
   is_decision: boolean;
+  /** Words of the member who proposed the decision, copied from the chat. */
+  proposal_quote?: string;
+  /** Words of a different member who took the proposal up (or closed it), copied from the chat. */
+  uptake_quote?: string;
+  /** Set by code when the model saw a decision but the uptake check failed (kept for logs and evals). */
+  held_back?: string;
   decision: string;
   ambiguity: string;
   question: string;

@@ -481,6 +481,10 @@
         {
           "author": "Taeho",
           "text": "Also, let's use Figma for the slides."
+        },
+        {
+          "author": "Soyeon",
+          "text": "Sure, Figma for the slides works."
         }
       ]
     },
@@ -511,6 +515,10 @@
         {
           "author": "Soyeon",
           "text": "OK, and let's have Taeho do the slides."
+        },
+        {
+          "author": "Taeho",
+          "text": "Sure, I'll take the slides."
         }
       ]
     },
@@ -541,6 +549,10 @@
         {
           "author": "Taeho",
           "text": "Actually, let's go with crowding prediction instead."
+        },
+        {
+          "author": "Soyeon",
+          "text": "Yes, crowding prediction is better."
         }
       ]
     },
@@ -552,7 +564,7 @@
   {
     "id": "open_same_alternative_korean",
     "fn": "moderator.detectDecision",
-    "note": "Korean: a different choice for the same question.",
+    "note": "Korean: a different choice for the same question, from one member only. Under 1-1 it asks to change the open check; it does not replace it yet.",
     "mock": "skip",
     "input": {
       "goal": "수업 프로젝트 주제 정하기",
@@ -575,8 +587,8 @@
       ]
     },
     "expect": {
-      "is_decision": true,
-      "replaces_open": true
+      "is_decision": false,
+      "open_challenged": true
     }
   },
   {
@@ -601,6 +613,10 @@
         {
           "author": "태호",
           "text": "그리고 슬라이드는 피그마로 만들자."
+        },
+        {
+          "author": "소연",
+          "text": "좋아요, 피그마로 해요."
         }
       ]
     },

@@ -15,7 +15,7 @@ const TAEHO_NOTE = "Wi-Fi access counts for every building are public.";
 
 /** A split: two read it as library and cafeteria only, one as the whole campus. The table is then started. */
 async function splitMeeting(soyeonNote: string, options: { now?: () => number; goal?: string } = {}) {
-  const m = new Meeting({ goal: options.goal ?? "Campus app proposal", host: "Minsu", tracePrompts: true, ...(options.now ? { now: options.now } : {}) });
+  const m = new Meeting({ goal: options.goal ?? "Campus app proposal", host: "Minsu", rules: { requireUptake: false }, tracePrompts: true, ...(options.now ? { now: options.now } : {}) });
   m.join("Soyeon");
   m.join("Taeho");
   await m.sendPrivateMessage("Soyeon", soyeonNote);
@@ -170,7 +170,7 @@ test("table: an agent that does not answer in time is skipped", async () => {
 });
 
 test("table: after a check is put on hold, the table is offered when at least two members had answered", async () => {
-  const m = new Meeting({ goal: "Campus app proposal", host: "Minsu" });
+  const m = new Meeting({ goal: "Campus app proposal", host: "Minsu", rules: { requireUptake: false } });
   m.join("Soyeon");
   m.join("Taeho");
   await m.postGroupMessage("Minsu", "Let's go with crowding prediction.");
@@ -187,7 +187,7 @@ test("table: after a check is put on hold, the table is offered when at least tw
 });
 
 test("a decision about something else waits for a nearly finished check; so does the agents' wording", async () => {
-  const m = new Meeting({ goal: "Campus app proposal", host: "Minsu" });
+  const m = new Meeting({ goal: "Campus app proposal", host: "Minsu", rules: { requireUptake: false } });
   m.join("Soyeon");
   m.join("Taeho");
   await m.postGroupMessage("Minsu", "Let's go with crowding prediction.");

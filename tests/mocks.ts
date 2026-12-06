@@ -90,8 +90,12 @@ export function detectDecision(input: DetectDecisionInput): DecisionDetection {
     return { ...none, invitation_quote: newest.text.match(/what (else|other) (could|can|campus).*$/i)?.[0] ?? "" };
   }
   const aboutScope = /crowd|campus|library|cafeteria/i.test(users.map((m) => m.text).join(" "));
+  // The newest message takes up the latest earlier message by someone else (the code checks the two authors).
+  const proposal = [...users.slice(0, -1)].reverse().find((m) => m.author !== newest.author) ?? newest;
   return {
     is_decision: true,
+    proposal_quote: proposal.text,
+    uptake_quote: newest.text,
     decision: `Proposed in the chat: "${newest.text}"`,
     ambiguity: aboutScope ? "scope" : "what exactly was decided",
     question: aboutScope ? "What scope do you have in mind for this?" : "Is this how you understood the decision?",

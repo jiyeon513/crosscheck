@@ -218,5 +218,96 @@
       ]
     },
     "expect": {"is_decision": false, "revision_quote": ""}
+  },
+  {
+    "id": "ut1_own_agenda_alone",
+    "fn": "moderator.detectDecision",
+    "mock": "skip",
+    "note": "UT1 #54: one member steers the talk; nobody took it up (1-1)",
+    "input": {
+      "goal": "idea meet (DEC meeting)",
+      "trigger": "new_message",
+      "group": [
+        { "author": "JW", "text": "b관 와이파이, 화장실 + 엘레베이터 논의\nA관 논의\n언덕은 추가로 필요하면 논의" },
+        { "author": "Jieun", "text": "그러면 B관 와이파이부터 얘기해볼까요" },
+        { "author": "JW", "text": "넵 좋습니다" },
+        { "author": "gayeon", "text": "넵 좋아요" },
+        { "author": "gayeon", "text": "B관 와이파이가 느려요??" },
+        { "author": "Jieun", "text": "B관 와이파이를 어떻게 하면 개선할 수 있을까요?" },
+        { "author": "JW", "text": "넹.. 제가 주로 있는 시간대인 수,목 14~18시에 특히 더 느려지는거 같아요" },
+        { "author": "Jieun", "text": "저는 개인적으로 노트북이 절전되고 다시 켰을 때 와이파이가 끊겨 있는게 싫어요" },
+        { "author": "JW", "text": " 가능하면 층별·장소별 속도도 확인해 원인을 파악하면 좋겠습니다." },
+        { "author": "gayeon", "text": "저는 와이파이가 잘되는데 노트북 바꿔보시는거 어때요??" },
+        { "author": "Jieun", "text": "님 노트북은 좋은갑네요" },
+        { "author": "JW", "text": "일단 와이파이 관련된 얘기만합시당.." }
+      ]
+    },
+    "expect": { "is_decision": false }
+  },
+  {
+    "id": "ut1_own_proposal_alone",
+    "fn": "moderator.detectDecision",
+    "mock": "skip",
+    "note": "UT1 #28: the proposer's first half of a proposal, nobody else has answered (1-1)",
+    "input": {
+      "goal": "idea meet (DEC meeting)",
+      "trigger": "new_message",
+      "group": [
+        { "author": "Jieun", "text": "저도 엘레베이터가 불편하다고 생각합니다" },
+        { "author": "Jieun", "text": "수업 시간 전에 줄이 건물 밖까지 이어져서 혼잡하더라고요" },
+        { "author": "JW", "text": "A관정도면 근데 깨끗하고 관리 잘되는편 아닌가요?" },
+        { "author": "gayeon", "text": "저도요 얼마나 대기하고 있는지 모르면 힘들어더라고요" },
+        { "author": "JW", "text": "저는 B관에서 주로 수업듣는데 B관이 와이파이도 그렇고 화장실도 너무 낡아서..ㅠㅠ" },
+        { "author": "Jieun", "text": "저희 학교 A관 별명이 뭔지 아십니까?" },
+        { "author": "Jieun", "text": "닭장입니다" },
+        { "author": "Jieun", "text": "저는 학교 와이파이는 문제 없다고 생각했어요" },
+        { "author": "Jieun", "text": "화장실이 너무 낡은 건 인정합니다" },
+        { "author": "JW", "text": "B관 진짜 인터넷 너무 느려서 교수님도 가끔 불편해하세요.." },
+        { "author": "gayeon", "text": "언덕 올라가는 게 힘들다는 의견도 나왔는데, 다른 분들은 어떻게 느끼시나요?" },
+        { "author": "JW", "text": "그럼 일단 공통 의견으로 나온 엘레베이터 관련해서 먼저 의견 정리하고" }
+      ]
+    },
+    "expect": { "is_decision": false }
+  },
+  {
+    "id": "ut1_uptake_then_vote",
+    "fn": "moderator.detectDecision",
+    "mock": "skip",
+    "note": "UT1 #92: Jieun's iPad idea, taken up by JW and gayeon, then 'let's vote' (1-1)",
+    "input": {
+      "goal": "idea meet (DEC meeting)",
+      "trigger": "new_message",
+      "group": [
+        { "author": "Jieun", "text": "그러게요" },
+        { "author": "Jieun", "text": "수업 전후 몇 차례 층·시간대별 대기 인원과 대기 시간을 간단히 기록하고, 학교 시설팀에 기존 이용 통계가 있는지도 확인하면 좋겠습니다." },
+        { "author": "gayeon", "text": "출입문이나 엘리베이터 앞에서 정해진 시간대에 이용 인원을 직접 세고, 층별로 기록하면 간단히 파악할 수 있어요. 가능하다면 엘리베이터 대기 인원도 함께 관찰하고, 며칠간 반복해 비교하면 혼잡 시간대를 찾는 데 도움이 됩니다." },
+        { "author": "Jieun", "text": "같은 말이잖아요" },
+        { "author": "gayeon", "text": "평균적인 수치로 확인하면 좋을거 같습니다." },
+        { "author": "Jieun", "text": "저희가 수기로 측정해야 할까요" },
+        { "author": "JW", "text": "흠" },
+        { "author": "Jieun", "text": "아니면 엘레베이터 앞에 아이패드를 설정해서 줄 서있는 사람들이 누르게 해도 좋을 것 같ㅇ아ㅛ" },
+        { "author": "JW", "text": "버튼옆에 설치하면 좋을거같습니다" },
+        { "author": "gayeon", "text": "오 굿 아이디어 ~!" },
+        { "author": "JW", "text": "조사 방법까지 거의 정해진거 같네요!" },
+        { "author": "gayeon", "text": "투표합시다" }
+      ]
+    },
+    "expect": { "is_decision": true }
+  },
+  {
+    "id": "solo_lets_make_after_discussion",
+    "fn": "moderator.detectDecision",
+    "mock": "skip",
+    "note": "UT3: one 'let's make …' sentence opened a check. Nobody has backed making it yet, so it waits (1-1).",
+    "input": {
+      "goal": "Plan the prototype for the course demo",
+      "trigger": "new_message",
+      "group": [
+        { "author": "Taeho", "text": "I could also hook it up to real menu data so it actually works." },
+        { "author": "Soyeon", "text": "A clickable mockup is probably enough for Friday though." },
+        { "author": "Minsu", "text": "Let's make a prototype for Friday's demo." }
+      ]
+    },
+    "expect": { "is_decision": false }
   }
 ]

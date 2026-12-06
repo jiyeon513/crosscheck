@@ -475,6 +475,7 @@ export class Meeting {
     const input = {
       goal: this.goal, group, trigger, openProposal: open?.decision ?? null,
       agreed: agreed.map(record => record.statement), underDiscussion: this.discussing?.decision ?? null,
+      requireUptake: this.rules.requireUptake,
     };
     let d: DecisionDetection;
     try {

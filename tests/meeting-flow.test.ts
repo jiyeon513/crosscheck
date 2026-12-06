@@ -35,7 +35,8 @@ async function proposeInChat(m: Meeting, user: string, text: string) {
 }
 
 function room(rules: ConstructorParameters<typeof Meeting>[0]["rules"] = {}) {
-  const m = new Meeting({ goal: "Pick a project topic", host: "Minsu", rules });
+  // These tests are about what happens once a check opens, so one message may open it (the uptake rule has its own tests).
+  const m = new Meeting({ goal: "Pick a project topic", host: "Minsu", rules: { requireUptake: false, ...rules } });
   m.join("Jiwoo");
   m.join("Taeho");
   return m;

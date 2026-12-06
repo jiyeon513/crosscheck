@@ -76,7 +76,8 @@
         { "author": "Soyeon", "text": "Sure, Figma is fine." },
         { "author": "Taeho", "text": "I could also hook it up to real menu data so it actually works." },
         { "author": "Soyeon", "text": "A clickable mockup is probably enough for Friday though." },
-        { "author": "Minsu", "text": "Let's make a prototype for Friday's demo." }
+        { "author": "Minsu", "text": "Let's make a prototype for Friday's demo." },
+        { "author": "Taeho", "text": "OK, let's do that." }
       ]
     },
     "expect": {
@@ -138,7 +139,8 @@
         { "author": "Minsu", "text": "We need user feedback before the final pitch." },
         { "author": "Soyeon", "text": "I can ask five friends from my dorm." },
         { "author": "Taeho", "text": "A proper survey of fifty students would look better in the report." },
-        { "author": "Minsu", "text": "Let's interview some students next week." }
+        { "author": "Minsu", "text": "Let's interview some students next week." },
+        { "author": "Soyeon", "text": "Sounds good, let's do it." }
       ]
     },
     "expect": {
