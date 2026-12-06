@@ -309,5 +309,51 @@
       ]
     },
     "expect": { "is_decision": false }
+  },
+  {
+    "id": "ut1_praise_of_plan",
+    "fn": "moderator.detectDecision",
+    "mock": "skip",
+    "note": "UT1 #62 (team label): JW praises Jieun's concrete wifi plan; another member takes it up",
+    "input": {
+      "goal": "idea meet (DEC meeting)",
+      "trigger": "new_message",
+      "group": [
+        { "author": "gayeon", "text": "저는 와이파이가 잘되는데 노트북 바꿔보시는거 어때요??" },
+        { "author": "Jieun", "text": "님 노트북은 좋은갑네요" },
+        { "author": "JW", "text": "일단 와이파이 관련된 얘기만합시당.." },
+        { "author": "Jieun", "text": "저는 개인적으로 와이파이가 끊기는게 문제라고 생각합니다" },
+        { "author": "JW", "text": "혹시 jieun님은 주로 어디서 그런일이 발생하세요?" },
+        { "author": "gayeon", "text": "와이파이가 돌아가는 원리에 대해서 알아보면 개선점이 나올거 같아요" },
+        { "author": "gayeon", "text": "저는 발생 안합니다" },
+        { "author": "Jieun", "text": "저는 A관보다 B관에서 자주 끊기는 현상이 발생하긴 합니다" },
+        { "author": "Jieun", "text": "수·목 14~18시처럼 느려지는 시간대와 층·장소별 속도를 확인해 혼잡 구간을 파악하고, 해당 구역의 공유기와 접속 용량을 점검하면 좋겠습니다. 노트북 절전 후 와이파이가 끊기는 문제도 별도로 확인해 보면 좋겠어요." },
+        { "author": "JW", "text": "좋은아이디어 같습니다!" }
+      ]
+    },
+    "expect": { "is_decision": true }
+  },
+  {
+    "id": "ut1_praise_after_building_on",
+    "fn": "moderator.detectDecision",
+    "mock": "skip",
+    "note": "UT1 #90 (team label): gayeon 'good idea!' after JW built on Jieun's iPad idea",
+    "input": {
+      "goal": "idea meet (DEC meeting)",
+      "trigger": "new_message",
+      "group": [
+        { "author": "Jieun", "text": "그러게요" },
+        { "author": "Jieun", "text": "수업 전후 몇 차례 층·시간대별 대기 인원과 대기 시간을 간단히 기록하고, 학교 시설팀에 기존 이용 통계가 있는지도 확인하면 좋겠습니다." },
+        { "author": "gayeon", "text": "출입문이나 엘리베이터 앞에서 정해진 시간대에 이용 인원을 직접 세고, 층별로 기록하면 간단히 파악할 수 있어요. 가능하다면 엘리베이터 대기 인원도 함께 관찰하고, 며칠간 반복해 비교하면 혼잡 시간대를 찾는 데 도움이 됩니다." },
+        { "author": "Jieun", "text": "같은 말이잖아요" },
+        { "author": "gayeon", "text": "평균적인 수치로 확인하면 좋을거 같습니다." },
+        { "author": "Jieun", "text": "저희가 수기로 측정해야 할까요" },
+        { "author": "JW", "text": "흠" },
+        { "author": "Jieun", "text": "아니면 엘레베이터 앞에 아이패드를 설정해서 줄 서있는 사람들이 누르게 해도 좋을 것 같ㅇ아ㅛ" },
+        { "author": "JW", "text": "버튼옆에 설치하면 좋을거같습니다" },
+        { "author": "gayeon", "text": "오 굿 아이디어 ~!" }
+      ]
+    },
+    "expect": { "is_decision": true }
   }
 ]

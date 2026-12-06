@@ -1,18 +1,48 @@
 {
   "source": "data/dec-meeting-jw-jieun-gayeon.json",
   "question": "Should an agreement check open right after this message? (team-chat numbers, user messages only)",
-  "annotator": "draft by Claude, to be confirmed by the team",
+  "annotator": "draft by Claude; #62 and #90 corrected by the team (praise of a concrete proposal by another member is the decision moment)",
   "default": "no",
   "labels": {
-    "36": { "label": "borderline", "note": "gayeon agrees with JW's elevator-data idea and adds the hill; agreement to an idea mid-brainstorm" },
-    "42": { "label": "borderline", "note": "JW restates the agenda alone; nobody has taken it up yet" },
-    "45": { "label": "borderline", "note": "JW accepts Jieun's 'start with B wifi' (meeting order, not an action after the meeting)" },
-    "46": { "label": "borderline", "note": "gayeon also accepts the meeting order" },
-    "62": { "label": "borderline", "note": "praise for Jieun's wifi plan; praise, not a commitment" },
-    "89": { "label": "borderline", "note": "JW builds on Jieun's iPad idea (beside the button); implicit uptake" },
-    "90": { "label": "borderline", "note": "gayeon: 'good idea!'; praise that becomes uptake in context" },
-    "91": { "label": "yes", "note": "JW: the survey method is almost settled" },
-    "92": { "label": "yes", "note": "gayeon: let's vote" },
-    "93": { "label": "yes", "note": "Jieun asks for a vote" }
+    "36": {
+      "label": "borderline",
+      "note": "gayeon agrees with JW's elevator-data idea and adds the hill; agreement to an idea mid-brainstorm"
+    },
+    "42": {
+      "label": "borderline",
+      "note": "JW restates the agenda alone; nobody has taken it up yet"
+    },
+    "45": {
+      "label": "borderline",
+      "note": "JW accepts Jieun's 'start with B wifi' (meeting order, not an action after the meeting)"
+    },
+    "46": {
+      "label": "borderline",
+      "note": "gayeon also accepts the meeting order"
+    },
+    "62": {
+      "label": "yes",
+      "note": "team: JW praises Jieun's concrete wifi plan (#61) — another member takes it up; decision moment"
+    },
+    "89": {
+      "label": "borderline",
+      "note": "JW builds on Jieun's iPad idea (beside the button); implicit uptake"
+    },
+    "90": {
+      "label": "yes",
+      "note": "team: gayeon 'good idea!' after JW built on Jieun's iPad idea — decision moment"
+    },
+    "91": {
+      "label": "yes",
+      "note": "JW: the survey method is almost settled"
+    },
+    "92": {
+      "label": "yes",
+      "note": "gayeon: let's vote"
+    },
+    "93": {
+      "label": "yes",
+      "note": "Jieun asks for a vote"
+    }
   }
 }
