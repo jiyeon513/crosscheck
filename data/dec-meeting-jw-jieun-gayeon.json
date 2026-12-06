@@ -1,0 +1,4006 @@
+{
+  "source": "https://crosscheck-5269.onrender.com",
+  "exportedAt": "2026-12-06T13:09:16Z",
+  "group": {
+    "code": "vptgba",
+    "title": "DEC meeting",
+    "createdBy": "JW",
+    "createdAt": "2026-12-01T15:33:21.807Z",
+    "members": [
+      "JW",
+      "gayeon",
+      "Jieun"
+    ]
+  },
+  "meeting": {
+    "id": "mtg_bbddfe43f756e134",
+    "title": "idea meet",
+    "goal": "idea meet (DEC meeting)",
+    "startsAt": "2026-12-01T15:34:00.000Z",
+    "createdBy": "JW",
+    "roomKey": "vptgba.mtg_bbddfe43f756e134",
+    "stageWhenExported": "ideation",
+    "participants": [
+      "JW",
+      "gayeon",
+      "Jieun"
+    ]
+  },
+  "outcome": {
+    "agreement": {
+      "checkId": "check_275",
+      "version": 6,
+      "approvedCount": 3,
+      "status": "aligned",
+      "decision": "엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다.",
+      "question": "줄 서 있는 사람들은 언제 누르나요?",
+      "answered": 3,
+      "askedOf": 3,
+      "agreed": 3,
+      "total": 3,
+      "statement": "엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다."
+    },
+    "decisionLog": [
+      {
+        "id": "f825a7ba-decision_285",
+        "groupCode": "vptgba",
+        "meetingId": "mtg_bbddfe43f756e134",
+        "text": "엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다.",
+        "original": "엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다.",
+        "agreed": "3/3",
+        "createdAt": "2026-12-01T15:54:21.286Z"
+      }
+    ]
+  },
+  "teamConversation": [
+    {
+      "id": "msg_1",
+      "at": 1796139252815,
+      "timeKst": "2026-12-02 00:34:12",
+      "timeUtc": "2026-12-01T15:34:12.815Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "안녕하세요!"
+    },
+    {
+      "id": "msg_2",
+      "at": 1796139270833,
+      "timeKst": "2026-12-02 00:34:30",
+      "timeUtc": "2026-12-01T15:34:30.833Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "안녕하세요!"
+    },
+    {
+      "id": "msg_7",
+      "at": 1796139291935,
+      "timeKst": "2026-12-02 00:34:51",
+      "timeUtc": "2026-12-01T15:34:51.935Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "안녕하세요!"
+    },
+    {
+      "id": "msg_8",
+      "at": 1796139293504,
+      "timeKst": "2026-12-02 00:34:53",
+      "timeUtc": "2026-12-01T15:34:53.504Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "안녕하세용"
+    },
+    {
+      "id": "msg_9",
+      "at": 1796139299148,
+      "timeKst": "2026-12-02 00:34:59",
+      "timeUtc": "2026-12-01T15:34:59.148Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "팀장맡게된 신지원입니다!"
+    },
+    {
+      "id": "msg_10",
+      "at": 1796139307810,
+      "timeKst": "2026-12-02 00:35:07",
+      "timeUtc": "2026-12-01T15:35:07.810Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "넵!"
+    },
+    {
+      "id": "msg_11",
+      "at": 1796139313879,
+      "timeKst": "2026-12-02 00:35:13",
+      "timeUtc": "2026-12-01T15:35:13.879Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "아이디어 회의 시작하겠습니다!"
+    },
+    {
+      "id": "msg_12",
+      "at": 1796139319791,
+      "timeKst": "2026-12-02 00:35:19",
+      "timeUtc": "2026-12-01T15:35:19.791Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "네넵"
+    },
+    {
+      "id": "msg_13",
+      "at": 1796139325986,
+      "timeKst": "2026-12-02 00:35:25",
+      "timeUtc": "2026-12-01T15:35:25.986Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "다들 캠퍼스에서 불편한점 하나씩 말씀해주세요"
+    },
+    {
+      "id": "msg_14",
+      "at": 1796139328050,
+      "timeKst": "2026-12-02 00:35:28",
+      "timeUtc": "2026-12-01T15:35:28.050Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Let’s see what we might be missing. I’m asking your Personal Agents to look for ideas you’ve had but haven’t shared with the group yet.",
+      "replyTo": {
+        "author": "gayeon",
+        "text": "다들 캠퍼스에서 불편한점 하나씩 말씀해주세요"
+      },
+      "note": {
+        "type": "angle_requested"
+      }
+    },
+    {
+      "id": "msg_17",
+      "at": 1796139341255,
+      "timeKst": "2026-12-02 00:35:41",
+      "timeUtc": "2026-12-01T15:35:41.255Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저는 개인적으로 엘레베이터가 불편하다고 생각하긴 했어요"
+    },
+    {
+      "id": "msg_18",
+      "at": 1796139362633,
+      "timeKst": "2026-12-02 00:36:02",
+      "timeUtc": "2026-12-01T15:36:02.633Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "사람 몰리는 시간대에 대기시간이나 혼잡도 관리가 안되는 느낌...."
+    },
+    {
+      "id": "msg_19",
+      "at": 1796139363732,
+      "timeKst": "2026-12-02 00:36:03",
+      "timeUtc": "2026-12-01T15:36:03.732Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저는 A관이 낡고 좁다고 생각했어요"
+    },
+    {
+      "id": "msg_20",
+      "at": 1796139374084,
+      "timeKst": "2026-12-02 00:36:14",
+      "timeUtc": "2026-12-01T15:36:14.084Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저는 개인적으로 언덕 올라가는게 힘들다고 생각합니다"
+    },
+    {
+      "id": "msg_21",
+      "at": 1796139385193,
+      "timeKst": "2026-12-02 00:36:25",
+      "timeUtc": "2026-12-01T15:36:25.193Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저도 엘레베이터가 불편하다고 생각합니다"
+    },
+    {
+      "id": "msg_22",
+      "at": 1796139405248,
+      "timeKst": "2026-12-02 00:36:45",
+      "timeUtc": "2026-12-01T15:36:45.248Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "수업 시간 전에 줄이 건물 밖까지 이어져서 혼잡하더라고요"
+    },
+    {
+      "id": "msg_23",
+      "at": 1796139426398,
+      "timeKst": "2026-12-02 00:37:06",
+      "timeUtc": "2026-12-01T15:37:06.398Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "A관정도면 근데 깨끗하고 관리 잘되는편 아닌가요?"
+    },
+    {
+      "id": "msg_24",
+      "at": 1796139428474,
+      "timeKst": "2026-12-02 00:37:08",
+      "timeUtc": "2026-12-01T15:37:08.474Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저도요 얼마나 대기하고 있는지 모르면 힘들어더라고요"
+    },
+    {
+      "id": "msg_25",
+      "at": 1796139450154,
+      "timeKst": "2026-12-02 00:37:30",
+      "timeUtc": "2026-12-01T15:37:30.154Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저는 B관에서 주로 수업듣는데 B관이 와이파이도 그렇고 화장실도 너무 낡아서..ㅠㅠ"
+    },
+    {
+      "id": "msg_26",
+      "at": 1796139455739,
+      "timeKst": "2026-12-02 00:37:35",
+      "timeUtc": "2026-12-01T15:37:35.739Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저희 학교 A관 별명이 뭔지 아십니까?"
+    },
+    {
+      "id": "msg_27",
+      "at": 1796139458099,
+      "timeKst": "2026-12-02 00:37:38",
+      "timeUtc": "2026-12-01T15:37:38.099Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "닭장입니다"
+    },
+    {
+      "id": "msg_28",
+      "at": 1796139478947,
+      "timeKst": "2026-12-02 00:37:58",
+      "timeUtc": "2026-12-01T15:37:58.947Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저는 학교 와이파이는 문제 없다고 생각했어요"
+    },
+    {
+      "id": "msg_29",
+      "at": 1796139488011,
+      "timeKst": "2026-12-02 00:38:08",
+      "timeUtc": "2026-12-01T15:38:08.011Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "화장실이 너무 낡은 건 인정합니다"
+    },
+    {
+      "id": "msg_30",
+      "at": 1796139488534,
+      "timeKst": "2026-12-02 00:38:08",
+      "timeUtc": "2026-12-01T15:38:08.534Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "B관 진짜 인터넷 너무 느려서 교수님도 가끔 불편해하세요.."
+    },
+    {
+      "id": "msg_31",
+      "at": 1796139509464,
+      "timeKst": "2026-12-02 00:38:29",
+      "timeUtc": "2026-12-01T15:38:29.464Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "I asked everyone’s Personal Agent about “의견이 어떻게 되고 있어”",
+      "note": {
+        "type": "angle_requested"
+      }
+    },
+    {
+      "id": "msg_38",
+      "at": 1796139523830,
+      "timeKst": "2026-12-02 00:38:43",
+      "timeUtc": "2026-12-01T15:38:43.830Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "언덕 올라가는 게 힘들다는 의견도 나왔는데, 다른 분들은 어떻게 느끼시나요?"
+    },
+    {
+      "id": "msg_39",
+      "at": 1796139526517,
+      "timeKst": "2026-12-02 00:38:46",
+      "timeUtc": "2026-12-01T15:38:46.517Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Let’s see what we might be missing. I’m asking your Personal Agents to look for ideas you’ve had but haven’t shared with the group yet.",
+      "replyTo": {
+        "author": "gayeon",
+        "text": "언덕 올라가는 게 힘들다는 의견도 나왔는데, 다른 분들은 어떻게 느끼시나요?"
+      },
+      "note": {
+        "type": "angle_requested"
+      }
+    },
+    {
+      "id": "msg_44",
+      "at": 1796139535882,
+      "timeKst": "2026-12-02 00:38:55",
+      "timeUtc": "2026-12-01T15:38:55.882Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "그럼 일단 공통 의견으로 나온 엘레베이터 관련해서 먼저 의견 정리하고"
+    },
+    {
+      "id": "msg_45",
+      "at": 1796139546535,
+      "timeKst": "2026-12-02 00:39:06",
+      "timeUtc": "2026-12-01T15:39:06.535Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "언덕이랑 A/B관 관련해서 더 얘기해보는거로 할까요?"
+    },
+    {
+      "id": "msg_49",
+      "at": 1796139563489,
+      "timeKst": "2026-12-02 00:39:23",
+      "timeUtc": "2026-12-01T15:39:23.489Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Agreement check: \"언덕과 A/B관 관련 문제를 더 논의한다.\" Please answer privately in your own window.",
+      "note": {
+        "type": "check_opened",
+        "version": 1
+      }
+    },
+    {
+      "id": "msg_56",
+      "at": 1796139609873,
+      "timeKst": "2026-12-02 00:40:09",
+      "timeUtc": "2026-12-01T15:40:09.873Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Agreement 2/3. 잠깐 확인할게요. ‘두 건물의 서로 다른 문제’와 ‘A관의 낡고 좁은 점’ 중 어떤 것을 더 논의할까요? Keep talking here. When the team settles on a version, say it in the chat and I will check it again. The host can also revise the proposal.",
+      "note": {
+        "type": "agreement_count",
+        "agreed": 2,
+        "total": 3
+      }
+    },
+    {
+      "id": "msg_58",
+      "at": 1796139610437,
+      "timeKst": "2026-12-02 00:40:10",
+      "timeUtc": "2026-12-01T15:40:10.437Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "엘리베이터 대기시간과 혼잡도를 줄이기 위해 먼저 수업 전후의 층별·시간대별 이용량을 파악하고, 그에 맞춰 엘리베이터 운행을 효율화하면 좋겠습니다. 혼잡 시간대 안내와 계단 이용 유도도 함께 검토할 수 있을 것 같아요."
+    },
+    {
+      "id": "msg_59",
+      "at": 1796139613588,
+      "timeKst": "2026-12-02 00:40:13",
+      "timeUtc": "2026-12-01T15:40:13.588Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "I’ll talk it over with your Personal Agents: first with each one alone, then all of them together on one compromise, without names. You can follow it below the chat. If they find a compromise that could work for everyone, I’ll bring it here."
+    },
+    {
+      "id": "msg_82",
+      "at": 1796139641241,
+      "timeKst": "2026-12-02 00:40:41",
+      "timeUtc": "2026-12-01T15:40:41.241Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "From the agents’ table: the agents settled on a change one of them proposed, “먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.”. Each of you now confirms it privately."
+    },
+    {
+      "id": "msg_84",
+      "at": 1796139641241,
+      "timeKst": "2026-12-02 00:40:41",
+      "timeUtc": "2026-12-01T15:40:41.241Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Agreement check (version 2): \"먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.\" Please answer privately in your own window.",
+      "note": {
+        "type": "check_opened",
+        "version": 2
+      }
+    },
+    {
+      "id": "msg_91",
+      "at": 1796139652687,
+      "timeKst": "2026-12-02 00:40:52",
+      "timeUtc": "2026-12-01T15:40:52.687Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "엘리베이터 혼잡을 줄이기 위해 층별·시간대별 이용량을 파악하고 운행을 효율화하는 방안에 동의합니다. 언덕 오르기의 불편함도 이후 논의할 문제로 함께 남겨두면 좋겠습니다."
+    },
+    {
+      "id": "msg_93",
+      "at": 1796139662968,
+      "timeKst": "2026-12-02 00:41:02",
+      "timeUtc": "2026-12-01T15:41:02.968Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Replacing the earlier check. Agreement check (version 3): \"먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 이후 논의할 문제로 남겨둔다.\" Please answer privately in your own window.",
+      "note": {
+        "type": "check_opened",
+        "version": 3
+      }
+    },
+    {
+      "id": "msg_100",
+      "at": 1796139671346,
+      "timeKst": "2026-12-02 00:41:11",
+      "timeUtc": "2026-12-01T15:41:11.346Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "말이 왜케 많아"
+    },
+    {
+      "id": "msg_101",
+      "at": 1796139693289,
+      "timeKst": "2026-12-02 00:41:33",
+      "timeUtc": "2026-12-01T15:41:33.289Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Agreement 2/3. 간단히 확인할게요. 언덕 오르기의 불편함은 A관 논의 후에 논의하는 건가요, 아니면 시점을 아직 정하지 않은 건가요? Keep talking here. When the team settles on a version, say it in the chat and I will check it again. The host can also revise the proposal.",
+      "note": {
+        "type": "agreement_count",
+        "agreed": 2,
+        "total": 3
+      }
+    },
+    {
+      "id": "msg_103",
+      "at": 1796139706080,
+      "timeKst": "2026-12-02 00:41:46",
+      "timeUtc": "2026-12-01T15:41:46.080Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "I’ll talk it over with your Personal Agents: first with each one alone, then all of them together on one compromise, without names. You can follow it below the chat. If they find a compromise that could work for everyone, I’ll bring it here."
+    },
+    {
+      "id": "msg_122",
+      "at": 1796139730213,
+      "timeKst": "2026-12-02 00:42:10",
+      "timeUtc": "2026-12-01T15:42:10.213Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "The agents could not find one compromise that works for everyone yet. The last one on the table was “먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함은 이후 논의할 항목으로 남기되 논의 시점은 아직 정하지 않는다.”. Keep talking here; when the team settles on a version, I will check it again."
+    },
+    {
+      "id": "msg_123",
+      "at": 1796139760778,
+      "timeKst": "2026-12-02 00:42:40",
+      "timeUtc": "2026-12-01T15:42:40.778Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "b관 와이파이, 화장실 + 엘레베이터 논의\nA관 논의\n언덕은 추가로 필요하면 논의"
+    },
+    {
+      "id": "msg_125",
+      "at": 1796139766300,
+      "timeKst": "2026-12-02 00:42:46",
+      "timeUtc": "2026-12-01T15:42:46.300Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Agreement check (version 4): \"먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕은 추가로 필요하면 논의한다.\" Please answer privately in your own window.",
+      "note": {
+        "type": "check_opened",
+        "version": 4
+      }
+    },
+    {
+      "id": "msg_132",
+      "at": 1796139773848,
+      "timeKst": "2026-12-02 00:42:53",
+      "timeUtc": "2026-12-01T15:42:53.848Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "그러면 B관 와이파이부터 얘기해볼까요"
+    },
+    {
+      "id": "msg_133",
+      "at": 1796139782482,
+      "timeKst": "2026-12-02 00:43:02",
+      "timeUtc": "2026-12-01T15:43:02.482Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "넵 좋습니다"
+    },
+    {
+      "id": "msg_134",
+      "at": 1796139792271,
+      "timeKst": "2026-12-02 00:43:12",
+      "timeUtc": "2026-12-01T15:43:12.271Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "넵 좋아요"
+    },
+    {
+      "id": "msg_135",
+      "at": 1796139807822,
+      "timeKst": "2026-12-02 00:43:27",
+      "timeUtc": "2026-12-01T15:43:27.822Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "B관 와이파이가 느려요??"
+    },
+    {
+      "id": "msg_140",
+      "at": 1796139820073,
+      "timeKst": "2026-12-02 00:43:40",
+      "timeUtc": "2026-12-01T15:43:40.073Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "B관 와이파이를 어떻게 하면 개선할 수 있을까요?"
+    },
+    {
+      "id": "msg_141",
+      "at": 1796139840994,
+      "timeKst": "2026-12-02 00:44:00",
+      "timeUtc": "2026-12-01T15:44:00.994Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "넹.. 제가 주로 있는 시간대인 수,목 14~18시에 특히 더 느려지는거 같아요"
+    },
+    {
+      "id": "msg_146",
+      "at": 1796139860965,
+      "timeKst": "2026-12-02 00:44:20",
+      "timeUtc": "2026-12-01T15:44:20.965Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저는 개인적으로 노트북이 절전되고 다시 켰을 때 와이파이가 끊겨 있는게 싫어요"
+    },
+    {
+      "id": "msg_147",
+      "at": 1796139879191,
+      "timeKst": "2026-12-02 00:44:39",
+      "timeUtc": "2026-12-01T15:44:39.191Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": " 가능하면 층별·장소별 속도도 확인해 원인을 파악하면 좋겠습니다."
+    },
+    {
+      "id": "msg_148",
+      "at": 1796139890943,
+      "timeKst": "2026-12-02 00:44:50",
+      "timeUtc": "2026-12-01T15:44:50.943Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저는 와이파이가 잘되는데 노트북 바꿔보시는거 어때요??"
+    },
+    {
+      "id": "msg_153",
+      "at": 1796139912279,
+      "timeKst": "2026-12-02 00:45:12",
+      "timeUtc": "2026-12-01T15:45:12.279Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "님 노트북은 좋은갑네요"
+    },
+    {
+      "id": "msg_154",
+      "at": 1796139921204,
+      "timeKst": "2026-12-02 00:45:21",
+      "timeUtc": "2026-12-01T15:45:21.204Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "일단 와이파이 관련된 얘기만합시당.."
+    },
+    {
+      "id": "msg_155",
+      "at": 1796139936171,
+      "timeKst": "2026-12-02 00:45:36",
+      "timeUtc": "2026-12-01T15:45:36.171Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저는 개인적으로 와이파이가 끊기는게 문제라고 생각합니다"
+    },
+    {
+      "id": "msg_156",
+      "at": 1796139943948,
+      "timeKst": "2026-12-02 00:45:43",
+      "timeUtc": "2026-12-01T15:45:43.948Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "혹시 jieun님은 주로 어디서 그런일이 발생하세요?"
+    },
+    {
+      "id": "msg_157",
+      "at": 1796139949273,
+      "timeKst": "2026-12-02 00:45:49",
+      "timeUtc": "2026-12-01T15:45:49.273Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Agreement 2/3. Keep talking here. When the team settles on a version, say it in the chat and I will check it again. The host can also revise the proposal.",
+      "note": {
+        "type": "agreement_count",
+        "agreed": 2,
+        "total": 3
+      }
+    },
+    {
+      "id": "msg_159",
+      "at": 1796139954479,
+      "timeKst": "2026-12-02 00:45:54",
+      "timeUtc": "2026-12-01T15:45:54.479Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "와이파이가 돌아가는 원리에 대해서 알아보면 개선점이 나올거 같아요"
+    },
+    {
+      "id": "msg_160",
+      "at": 1796139971420,
+      "timeKst": "2026-12-02 00:46:11",
+      "timeUtc": "2026-12-01T15:46:11.420Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저는 발생 안합니다",
+      "replyTo": {
+        "author": "JW",
+        "text": "혹시 jieun님은 주로 어디서 그런일이 발생하세요?"
+      }
+    },
+    {
+      "id": "msg_161",
+      "at": 1796139979304,
+      "timeKst": "2026-12-02 00:46:19",
+      "timeUtc": "2026-12-01T15:46:19.304Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저는 A관보다 B관에서 자주 끊기는 현상이 발생하긴 합니다"
+    },
+    {
+      "id": "msg_162",
+      "at": 1796139995023,
+      "timeKst": "2026-12-02 00:46:35",
+      "timeUtc": "2026-12-01T15:46:35.023Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "수·목 14~18시처럼 느려지는 시간대와 층·장소별 속도를 확인해 혼잡 구간을 파악하고, 해당 구역의 공유기와 접속 용량을 점검하면 좋겠습니다. 노트북 절전 후 와이파이가 끊기는 문제도 별도로 확인해 보면 좋겠어요."
+    },
+    {
+      "id": "msg_163",
+      "at": 1796140006834,
+      "timeKst": "2026-12-02 00:46:46",
+      "timeUtc": "2026-12-01T15:46:46.834Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "좋은아이디어 같습니다!"
+    },
+    {
+      "id": "msg_164",
+      "at": 1796140008039,
+      "timeKst": "2026-12-02 00:46:48",
+      "timeUtc": "2026-12-01T15:46:48.039Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "B관에서 수업이 많으신가요?",
+      "replyTo": {
+        "author": "Jieun",
+        "text": "저는 A관보다 B관에서 자주 끊기는 현상이 발생하긴 합니다"
+      }
+    },
+    {
+      "id": "msg_169",
+      "at": 1796140027499,
+      "timeKst": "2026-12-02 00:47:07",
+      "timeUtc": "2026-12-01T15:47:07.499Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "이거 에이전트가 써준거야?",
+      "replyTo": {
+        "author": "Jieun",
+        "text": "수·목 14~18시처럼 느려지는 시간대와 층·장소별 속도를 확인해 혼잡 구간을 파악하고, 해당 구역의 공유기와 접속 용량을 점검하면 좋겠습니다. 노트북 절전 후 와이파이가 끊기는 문제도 별도로 확인해 보면 좋겠어요."
+      }
+    },
+    {
+      "id": "msg_170",
+      "at": 1796140039499,
+      "timeKst": "2026-12-02 00:47:19",
+      "timeUtc": "2026-12-01T15:47:19.499Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "ㅇㅇ맞아"
+    },
+    {
+      "id": "msg_175",
+      "at": 1796140048474,
+      "timeKst": "2026-12-02 00:47:28",
+      "timeUtc": "2026-12-01T15:47:28.474Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "오오"
+    },
+    {
+      "id": "msg_176",
+      "at": 1796140058576,
+      "timeKst": "2026-12-02 00:47:38",
+      "timeUtc": "2026-12-01T15:47:38.576Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "I’ll talk it over with your Personal Agents: first with each one alone, then all of them together on one compromise, without names. You can follow it below the chat. If they find a compromise that could work for everyone, I’ll bring it here."
+    },
+    {
+      "id": "msg_182",
+      "at": 1796140068524,
+      "timeKst": "2026-12-02 00:47:48",
+      "timeUtc": "2026-12-01T15:47:48.524Z",
+      "author": "Anonymous",
+      "kind": "user",
+      "anonymous": true,
+      "text": "끊김이 발생한 시간대와 장소를 기록해 혼잡이나 신호 문제인지 확인하고, 해당 구역 와이파이 장비의 신호 범위와 접속 용량을 점검하면 좋겠습니다. 노트북 절전 후 재연결 문제는 별도로 확인해 보면 좋겠어요."
+    },
+    {
+      "id": "msg_183",
+      "at": 1796140068826,
+      "timeKst": "2026-12-02 00:47:48",
+      "timeUtc": "2026-12-01T15:47:48.826Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "이번에는 엘레베이터 대기, 혼잡 관련 아이디어 받겠습니당"
+    },
+    {
+      "id": "msg_184",
+      "at": 1796140087340,
+      "timeKst": "2026-12-02 00:48:07",
+      "timeUtc": "2026-12-01T15:48:07.340Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "아까도 위에서 정리해주시긴했는데"
+    },
+    {
+      "id": "msg_185",
+      "at": 1796140103238,
+      "timeKst": "2026-12-02 00:48:23",
+      "timeUtc": "2026-12-01T15:48:23.238Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "익명은 누구야"
+    },
+    {
+      "id": "msg_196",
+      "at": 1796140116089,
+      "timeKst": "2026-12-02 00:48:36",
+      "timeUtc": "2026-12-01T15:48:36.089Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "From the agents’ table: every agent that answered could accept “언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.”. Each of you now confirms it privately."
+    },
+    {
+      "id": "msg_198",
+      "at": 1796140116089,
+      "timeKst": "2026-12-02 00:48:36",
+      "timeUtc": "2026-12-01T15:48:36.089Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Agreement check (version 5): \"언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.\" Please answer privately in your own window.",
+      "note": {
+        "type": "check_opened",
+        "version": 5
+      }
+    },
+    {
+      "id": "msg_205",
+      "at": 1796140120916,
+      "timeKst": "2026-12-02 00:48:40",
+      "timeUtc": "2026-12-01T15:48:40.916Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "엘리베이터 대기·혼잡을 줄이려면 먼저 수업 전후의 층별·시간대별 이용량과 대기 상황을 파악하고, 결과에 맞춰 운행을 효율화하는 방안을 검토하면 좋겠습니다. 혼잡 시간대 안내나 계단 이용 유도도 함께 살펴볼 수 있을 것 같아요."
+    },
+    {
+      "id": "msg_206",
+      "at": 1796140132385,
+      "timeKst": "2026-12-02 00:48:52",
+      "timeUtc": "2026-12-01T15:48:52.385Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "agent에서 익명으로 얘기하기가 있어"
+    },
+    {
+      "id": "msg_211",
+      "at": 1796140153541,
+      "timeKst": "2026-12-02 00:49:13",
+      "timeUtc": "2026-12-01T15:49:13.541Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Agreement 2/3. Quick check before we move on: Does this compromise work for everyone, or is there something about it that does not work for you? Keep talking here. When the team settles on a version, say it in the chat and I will check it again. The host can also revise the proposal.",
+      "note": {
+        "type": "agreement_count",
+        "agreed": 2,
+        "total": 3
+      }
+    },
+    {
+      "id": "msg_213",
+      "at": 1796140156838,
+      "timeKst": "2026-12-02 00:49:16",
+      "timeUtc": "2026-12-01T15:49:16.838Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "지금까지는 B관 와이파이·화장실·엘리베이터 문제를 먼저 논의하고, 이어 A관 상태를 살펴보며, 언덕은 그룹이 필요하다고 판단하면 추가 논의하기로 정리됐어요. 와이파이는 느린 시간대·장소를 확인해 장비와 접속 용량을 점검하고, 엘리베이터는 층별·시간대별 이용량과 대기 상황을 파악해 운행 개선을 검토하는 의견이 나왔습니다.",
+      "replyTo": {
+        "author": "Your agent",
+        "text": "지금까지는 B관 와이파이·화장실·엘리베이터 문제를 먼저 논의하고, 이어 A관 상태를 살펴보며, 언덕은 그룹이 필요하다고 판단하면 추가 논의하기로 정리됐어요. 와이파이는 느린 시간대·장소를 확인해 장비와 접속 용량을 점검하고, 엘리베이터는 층별·시간대별 이용량과 대기 상황을 파악해 운행 개선을 검토하는 의견이 나왔습니다."
+      }
+    },
+    {
+      "id": "msg_214",
+      "at": 1796140181762,
+      "timeKst": "2026-12-02 00:49:41",
+      "timeUtc": "2026-12-01T15:49:41.762Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "층별/시간대별 이용량은 어떻게 조사해야할까요?"
+    },
+    {
+      "id": "msg_215",
+      "at": 1796140199530,
+      "timeKst": "2026-12-02 00:49:59",
+      "timeUtc": "2026-12-01T15:49:59.530Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "그러게요"
+    },
+    {
+      "id": "msg_216",
+      "at": 1796140219152,
+      "timeKst": "2026-12-02 00:50:19",
+      "timeUtc": "2026-12-01T15:50:19.152Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "I’ll talk it over with your Personal Agents: first with each one alone, then all of them together on one compromise, without names. You can follow it below the chat. If they find a compromise that could work for everyone, I’ll bring it here."
+    },
+    {
+      "id": "msg_250",
+      "at": 1796140250073,
+      "timeKst": "2026-12-02 00:50:50",
+      "timeUtc": "2026-12-01T15:50:50.073Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "The agents could not find one compromise that works for everyone yet. The last one on the table was “엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.”. Keep talking here; when the team settles on a version, I will check it again."
+    },
+    {
+      "id": "msg_251",
+      "at": 1796140260760,
+      "timeKst": "2026-12-02 00:51:00",
+      "timeUtc": "2026-12-01T15:51:00.760Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "수업 전후 몇 차례 층·시간대별 대기 인원과 대기 시간을 간단히 기록하고, 학교 시설팀에 기존 이용 통계가 있는지도 확인하면 좋겠습니다."
+    },
+    {
+      "id": "msg_260",
+      "at": 1796140269758,
+      "timeKst": "2026-12-02 00:51:09",
+      "timeUtc": "2026-12-01T15:51:09.758Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "출입문이나 엘리베이터 앞에서 정해진 시간대에 이용 인원을 직접 세고, 층별로 기록하면 간단히 파악할 수 있어요. 가능하다면 엘리베이터 대기 인원도 함께 관찰하고, 며칠간 반복해 비교하면 혼잡 시간대를 찾는 데 도움이 됩니다.",
+      "replyTo": {
+        "author": "Your agent",
+        "text": "출입문이나 엘리베이터 앞에서 정해진 시간대에 이용 인원을 직접 세고, 층별로 기록하면 간단히 파악할 수 있어요. 가능하다면 엘리베이터 대기 인원도 함께 관찰하고, 며칠간 반복해 비교하면 혼잡 시간대를 찾는 데 도움이 됩니다."
+      }
+    },
+    {
+      "id": "msg_261",
+      "at": 1796140289666,
+      "timeKst": "2026-12-02 00:51:29",
+      "timeUtc": "2026-12-01T15:51:29.666Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "같은 말이잖아요"
+    },
+    {
+      "id": "msg_262",
+      "at": 1796140292337,
+      "timeKst": "2026-12-02 00:51:32",
+      "timeUtc": "2026-12-01T15:51:32.337Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "평균적인 수치로 확인하면 좋을거 같습니다."
+    },
+    {
+      "id": "msg_263",
+      "at": 1796140328286,
+      "timeKst": "2026-12-02 00:52:08",
+      "timeUtc": "2026-12-01T15:52:08.286Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "저희가 수기로 측정해야 할까요"
+    },
+    {
+      "id": "msg_264",
+      "at": 1796140350680,
+      "timeKst": "2026-12-02 00:52:30",
+      "timeUtc": "2026-12-01T15:52:30.680Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "흠"
+    },
+    {
+      "id": "msg_265",
+      "at": 1796140351315,
+      "timeKst": "2026-12-02 00:52:31",
+      "timeUtc": "2026-12-01T15:52:31.315Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "아니면 엘레베이터 앞에 아이패드를 설정해서 줄 서있는 사람들이 누르게 해도 좋을 것 같ㅇ아ㅛ"
+    },
+    {
+      "id": "msg_266",
+      "at": 1796140363266,
+      "timeKst": "2026-12-02 00:52:43",
+      "timeUtc": "2026-12-01T15:52:43.266Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "버튼옆에 설치하면 좋을거같습니다"
+    },
+    {
+      "id": "msg_267",
+      "at": 1796140364949,
+      "timeKst": "2026-12-02 00:52:44",
+      "timeUtc": "2026-12-01T15:52:44.949Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "오 굿 아이디어 ~!",
+      "replyTo": {
+        "author": "Jieun",
+        "text": "아니면 엘레베이터 앞에 아이패드를 설정해서 줄 서있는 사람들이 누르게 해도 좋을 것 같ㅇ아ㅛ"
+      }
+    },
+    {
+      "id": "msg_268",
+      "at": 1796140379144,
+      "timeKst": "2026-12-02 00:52:59",
+      "timeUtc": "2026-12-01T15:52:59.144Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "조사 방법까지 거의 정해진거 같네요!"
+    },
+    {
+      "id": "msg_269",
+      "at": 1796140380093,
+      "timeKst": "2026-12-02 00:53:00",
+      "timeUtc": "2026-12-01T15:53:00.093Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "투표합시다"
+    },
+    {
+      "id": "msg_270",
+      "at": 1796140408368,
+      "timeKst": "2026-12-02 00:53:28",
+      "timeUtc": "2026-12-01T15:53:28.368Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "agent야 투표 만들어줘"
+    },
+    {
+      "id": "msg_276",
+      "at": 1796140430370,
+      "timeKst": "2026-12-02 00:53:50",
+      "timeUtc": "2026-12-01T15:53:50.370Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Agreement check (version 6): \"엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다.\" Please answer privately in your own window.",
+      "note": {
+        "type": "check_opened",
+        "version": 6
+      }
+    },
+    {
+      "id": "msg_283",
+      "at": 1796140442131,
+      "timeKst": "2026-12-02 00:54:02",
+      "timeUtc": "2026-12-01T15:54:02.131Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "줄에 설때 한 번 누르는게"
+    },
+    {
+      "id": "msg_284",
+      "at": 1796140445201,
+      "timeKst": "2026-12-02 00:54:05",
+      "timeUtc": "2026-12-01T15:54:05.201Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "맞는거같습니다"
+    },
+    {
+      "id": "msg_286",
+      "at": 1796140461286,
+      "timeKst": "2026-12-02 00:54:21",
+      "timeUtc": "2026-12-01T15:54:21.286Z",
+      "author": "Moderator",
+      "kind": "moderator",
+      "anonymous": false,
+      "text": "Agreed 3/3. 엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다.",
+      "note": {
+        "type": "agreed",
+        "agreed": 3,
+        "total": 3,
+        "statement": "엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다."
+      }
+    },
+    {
+      "id": "msg_287",
+      "at": 1796140471495,
+      "timeKst": "2026-12-02 00:54:31",
+      "timeUtc": "2026-12-01T15:54:31.495Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "하지만 사람들이 두번씩 누르거나 안 누르는 경우는 어떻게 하죠?"
+    },
+    {
+      "id": "msg_288",
+      "at": 1796140476782,
+      "timeKst": "2026-12-02 00:54:36",
+      "timeUtc": "2026-12-01T15:54:36.782Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "수고하셨습니다!"
+    },
+    {
+      "id": "msg_289",
+      "at": 1796140489390,
+      "timeKst": "2026-12-02 00:54:49",
+      "timeUtc": "2026-12-01T15:54:49.390Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "다음회의는 제가 일정 잡아서 올리겠습니다!"
+    },
+    {
+      "id": "msg_290",
+      "at": 1796140492282,
+      "timeKst": "2026-12-02 00:54:52",
+      "timeUtc": "2026-12-01T15:54:52.282Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "수고많으셨어용"
+    },
+    {
+      "id": "msg_291",
+      "at": 1796140496632,
+      "timeKst": "2026-12-02 00:54:56",
+      "timeUtc": "2026-12-01T15:54:56.632Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "일단 주제까지는 정해서"
+    },
+    {
+      "id": "msg_292",
+      "at": 1796140505952,
+      "timeKst": "2026-12-02 00:55:05",
+      "timeUtc": "2026-12-01T15:55:05.952Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "다음에는 더 구체화하면 좋을 것 같습니다"
+    },
+    {
+      "id": "msg_293",
+      "at": 1796140509784,
+      "timeKst": "2026-12-02 00:55:09",
+      "timeUtc": "2026-12-01T15:55:09.784Z",
+      "author": "gayeon",
+      "kind": "user",
+      "anonymous": false,
+      "text": "네넵 감사합니다!"
+    },
+    {
+      "id": "msg_294",
+      "at": 1796140514063,
+      "timeKst": "2026-12-02 00:55:14",
+      "timeUtc": "2026-12-01T15:55:14.063Z",
+      "author": "JW",
+      "kind": "user",
+      "anonymous": false,
+      "text": "넵 수업때 봬용"
+    },
+    {
+      "id": "msg_295",
+      "at": 1796140518369,
+      "timeKst": "2026-12-02 00:55:18",
+      "timeUtc": "2026-12-01T15:55:18.369Z",
+      "author": "Jieun",
+      "kind": "user",
+      "anonymous": false,
+      "text": "잘자요"
+    }
+  ],
+  "privateWindows": {
+    "JW": [
+      {
+        "id": "p_3",
+        "at": 1796139277364,
+        "timeKst": "2026-12-02 00:34:37",
+        "timeUtc": "2026-12-01T15:34:37.364Z",
+        "type": "user",
+        "text": "캠퍼스 문제 관련해서 팀플 진행해야해. 나는 개인적으로 캠퍼스 내 엘레베이터가 문제라고 생각함"
+      },
+      {
+        "id": "p_4",
+        "at": 1796139277364,
+        "timeKst": "2026-12-02 00:34:37",
+        "timeUtc": "2026-12-01T15:34:37.364Z",
+        "type": "agent",
+        "text": "좋은 주제야. 엘리베이터의 어떤 점이 가장 문제라고 느꼈는지 구체적인 사례를 떠올리면 팀에서 문제를 좁히기 쉬울 것 같아. 예를 들어 대기 시간, 고장·혼잡, 위치나 접근성 중 무엇이 핵심이야?"
+      },
+      {
+        "id": "p_6",
+        "at": 1796139277364,
+        "timeKst": "2026-12-02 00:34:37",
+        "timeUtc": "2026-12-01T15:34:37.364Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_5",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "새 아이디어: 캠퍼스 엘리베이터 문제를 이용자 관점에서 살펴보면 어떨까요? 대기 시간, 혼잡·고장, 위치와 접근성 중 가장 불편한 점을 조사해 해결 방향을 정해 보고 싶습니다.",
+          "status": "open",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_16",
+        "at": 1796139329654,
+        "timeKst": "2026-12-02 00:35:29",
+        "timeUtc": "2026-12-01T15:35:29.654Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_15",
+          "source": "group_question",
+          "nudge": "캠퍼스 불편 사항으로 엘리베이터 문제를 이미 떠올리셨고, 아직 단체 대화에서는 나오지 않아 보탤 수 있어요.",
+          "draft": "저는 캠퍼스 내 엘리베이터가 불편하다고 생각합니다.",
+          "status": "open",
+          "evidenceIds": [
+            "p_3"
+          ],
+          "relayedQuestion": {
+            "author": "gayeon",
+            "text": "다들 캠퍼스에서 불편한점 하나씩 말씀해주세요"
+          }
+        }
+      },
+      {
+        "id": "p_34",
+        "at": 1796139514119,
+        "timeKst": "2026-12-02 00:38:34",
+        "timeUtc": "2026-12-01T15:38:34.119Z",
+        "type": "user",
+        "text": "엘레베이터 문제는 어떻게 해결할수 있어? 다들 대기시간이나 혼잡도 관련해서 불편하다고 함"
+      },
+      {
+        "id": "p_35",
+        "at": 1796139514119,
+        "timeKst": "2026-12-02 00:38:34",
+        "timeUtc": "2026-12-01T15:38:34.119Z",
+        "type": "agent",
+        "text": "대기시간과 혼잡도를 줄이려면 먼저 수업 전후에 어느 층과 시간대에 사람이 몰리는지 파악하고, 층별 호출을 효율적으로 배정하는 방법을 검토할 수 있어요. 당장 적용하기 쉬운 방안으로는 혼잡 시간대 안내나 계단 이용 유도도 있고요."
+      },
+      {
+        "id": "p_37",
+        "at": 1796139514119,
+        "timeKst": "2026-12-02 00:38:34",
+        "timeUtc": "2026-12-01T15:38:34.119Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_36",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "엘리베이터 대기시간과 혼잡도를 줄이기 위해 먼저 수업 전후의 층별·시간대별 이용량을 파악하고, 그에 맞춰 엘리베이터 운행을 효율화하면 좋겠습니다. 혼잡 시간대 안내와 계단 이용 유도도 함께 검토할 수 있을 것 같아요.",
+          "status": "shared",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_51",
+        "at": 1796139563489,
+        "timeKst": "2026-12-02 00:39:23",
+        "timeUtc": "2026-12-01T15:39:23.489Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_50",
+          "checkId": "check_48",
+          "version": 1,
+          "decision": "언덕과 A/B관 관련 문제를 더 논의한다.",
+          "question": "A/B관의 어떤 문제를 더 논의할까요?",
+          "options": [
+            "A관의 낡고 좁은 점",
+            "B관의 와이파이와 화장실",
+            "두 건물의 다른 문제",
+            "아직 잘 모르겠어요"
+          ],
+          "status": "closed",
+          "why": "엘리베이터의 대기 시간과 혼잡도 문제를 먼저 정리한 뒤 언덕과 A/B관 문제를 더 이야기하자는 뜻으로 이해했어요. 이번 결정은 언덕과 A/B관 논의에 한정되어 있는데, 이 순서와 범위가 맞는지 확인해도 될까요?",
+          "evidenceIds": [],
+          "answer": "두 건물의 다른 문제",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_86",
+        "at": 1796139641242,
+        "timeKst": "2026-12-02 00:40:41",
+        "timeUtc": "2026-12-01T15:40:41.242Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_85",
+          "checkId": "check_83",
+          "version": 2,
+          "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+          "question": "Does this compromise work for you?",
+          "options": [
+            "Yes, this works for me",
+            "It does not work for me",
+            "Not sure yet"
+          ],
+          "status": "closed",
+          "why": "현재안은 B관의 와이파이·화장실 문제와 엘리베이터 문제를 먼저 함께 다루고, 그다음 A관을 논의하는 순서예요. 이전에는 엘리베이터 의견을 먼저 정리한 뒤 언덕과 A/B관을 더 이야기하자고 하셨는데, 이번 안에서 엘리베이터를 B관 문제들과 묶어도 괜찮다는 뜻인지, 아니면 엘리베이터를 먼저 따로 다루길 원하시는지 확인해도 될까요?",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_95",
+        "at": 1796139662968,
+        "timeKst": "2026-12-02 00:41:02",
+        "timeUtc": "2026-12-01T15:41:02.968Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_94",
+          "checkId": "check_92",
+          "version": 3,
+          "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 이후 논의할 문제로 남겨둔다.",
+          "question": "언덕 오르기의 불편함은 언제 논의하나요?",
+          "options": [
+            "A관 논의 후",
+            "B관 논의 후, A관 논의 전",
+            "아직 정하지 않음",
+            "아직 잘 모르겠어요"
+          ],
+          "status": "closed",
+          "why": "현재 문안은 B관의 와이파이·화장실·엘리베이터를 먼저 다루고 A관을 논의한 뒤 언덕 문제를 남겨두지만, 말씀하신 순서는 공통 의견인 엘리베이터부터 정리한 다음 언덕과 A/B관을 더 논의하는 것이었습니다. 이번 문안의 순서가 엘리베이터를 먼저 다루려는 뜻과 맞는지, 아니면 논의 순서를 조정할지 확인해 주실 수 있을까요?",
+          "evidenceIds": [],
+          "answer": "아직 정하지 않음",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_127",
+        "at": 1796139766300,
+        "timeKst": "2026-12-02 00:42:46",
+        "timeUtc": "2026-12-01T15:42:46.300Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_126",
+          "checkId": "check_124",
+          "version": 4,
+          "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕은 추가로 필요하면 논의한다.",
+          "question": "언덕은 어떤 경우에 추가로 논의하나요?",
+          "options": [
+            "논의할 필요가 있다고 판단되면",
+            "A관 논의 후에",
+            "아직 잘 모르겠어요"
+          ],
+          "status": "closed",
+          "suggested": "논의할 필요가 있다고 판단되면",
+          "why": "현재 문구의 ‘언덕은 추가로 필요하면 논의한다’는 앞서 말씀하신 방향과 맞아 보입니다. 여기서 ‘필요하면’은 논의할 필요가 있다고 판단되는 경우라는 뜻으로 읽으면 될까요?",
+          "evidenceIds": [
+            "msg_123"
+          ],
+          "answer": "논의할 필요가 있다고 판단되면",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_136",
+        "at": 1796139813369,
+        "timeKst": "2026-12-02 00:43:33",
+        "timeUtc": "2026-12-01T15:43:33.369Z",
+        "type": "user",
+        "text": "B관 와이파이 너무 불편해!! 너무 느리고 학교 사이트접속하는데도 한참 걸려..\n어떻게 해결할수있을까?"
+      },
+      {
+        "id": "p_137",
+        "at": 1796139813369,
+        "timeKst": "2026-12-02 00:43:33",
+        "timeUtc": "2026-12-01T15:43:33.369Z",
+        "type": "agent",
+        "text": "학교 사이트 접속에도 지장이 있다면 불편이 꽤 구체적이네요. 원인과 해결책을 논의할 때는 B관의 시간대·장소별 속도를 먼저 확인하고, 공유기나 네트워크 용량을 점검하는 방안을 제안해볼 수 있어요."
+      },
+      {
+        "id": "p_139",
+        "at": 1796139813369,
+        "timeKst": "2026-12-02 00:43:33",
+        "timeUtc": "2026-12-01T15:43:33.369Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_138",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "B관 와이파이가 너무 느려 학교 사이트에 접속하는 데도 오래 걸립니다. 먼저 층이나 시간대별로 속도와 접속 상태를 확인하고, 공유기와 네트워크 용량을 점검해 개선하면 좋겠습니다.",
+          "status": "superseded",
+          "evidenceIds": [],
+          "checkId": "check_124"
+        }
+      },
+      {
+        "id": "p_142",
+        "at": 1796139854783,
+        "timeKst": "2026-12-02 00:44:14",
+        "timeUtc": "2026-12-01T15:44:14.783Z",
+        "type": "user",
+        "text": "주로 수,목 14~18시 시간대에 더 느려져"
+      },
+      {
+        "id": "p_143",
+        "at": 1796139854783,
+        "timeKst": "2026-12-02 00:44:14",
+        "timeUtc": "2026-12-01T15:44:14.783Z",
+        "type": "agent",
+        "text": "그 시간대에 특히 느리다는 점이 원인을 좁히는 데 도움이 되겠어요. 이미 공유한 내용에 더해, 그 시간대에 B관의 어느 층이나 장소에서 느린지도 확인해보자고 제안할 수 있어요."
+      },
+      {
+        "id": "p_145",
+        "at": 1796139854783,
+        "timeKst": "2026-12-02 00:44:14",
+        "timeUtc": "2026-12-01T15:44:14.783Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_144",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "수·목 14~18시에 B관 와이파이가 특히 느려지는 것 같아요. 가능하면 층별·장소별 속도도 확인해 원인을 파악하면 좋겠습니다.",
+          "status": "shared",
+          "evidenceIds": [],
+          "checkId": "check_124"
+        }
+      },
+      {
+        "id": "p_171",
+        "at": 1796140047339,
+        "timeKst": "2026-12-02 00:47:27",
+        "timeUtc": "2026-12-01T15:47:27.339Z",
+        "type": "user",
+        "text": "와이파이 문제는 어느정도 가닥이 잡힌거같고, 엘레베이터 관련 논의로 넘어가자"
+      },
+      {
+        "id": "p_172",
+        "at": 1796140047339,
+        "timeKst": "2026-12-02 00:47:27",
+        "timeUtc": "2026-12-01T15:47:27.339Z",
+        "type": "agent",
+        "text": "좋아요. 와이파이 논의는 정리하고 엘리베이터 대기시간과 혼잡 문제로 넘어가면 자연스럽겠어요."
+      },
+      {
+        "id": "p_174",
+        "at": 1796140047339,
+        "timeKst": "2026-12-02 00:47:27",
+        "timeUtc": "2026-12-01T15:47:27.339Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_173",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "와이파이 문제는 이 정도로 정리하고, 이제 엘리베이터 대기시간과 혼잡 문제를 논의해보면 좋겠습니다. 수업 전후 층별·시간대별 이용량을 확인하고, 운행 효율화나 혼잡 시간대 안내 같은 방안을 살펴볼 수 있을 것 같아요.",
+          "status": "open",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_186",
+        "at": 1796140105305,
+        "timeKst": "2026-12-02 00:48:25",
+        "timeUtc": "2026-12-01T15:48:25.305Z",
+        "type": "user",
+        "text": "엘레베이터 대기 혼잡도 개선안"
+      },
+      {
+        "id": "p_187",
+        "at": 1796140105305,
+        "timeKst": "2026-12-02 00:48:25",
+        "timeUtc": "2026-12-01T15:48:25.305Z",
+        "type": "agent",
+        "text": "맞아요, 앞서 층별·시간대별 이용량을 파악하고 운행을 효율화하자는 방향이 나왔어요. 여기에 더 보탤 아이디어가 있는지 팀원들에게 물어보려는 거라면, 그 제안을 다시 정리해 공유하면 좋겠습니다."
+      },
+      {
+        "id": "p_189",
+        "at": 1796140105305,
+        "timeKst": "2026-12-02 00:48:25",
+        "timeUtc": "2026-12-01T15:48:25.305Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_188",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "엘리베이터 대기·혼잡을 줄이려면 먼저 수업 전후의 층별·시간대별 이용량과 대기 상황을 파악하고, 결과에 맞춰 운행을 효율화하는 방안을 검토하면 좋겠습니다. 혼잡 시간대 안내나 계단 이용 유도도 함께 살펴볼 수 있을 것 같아요.",
+          "status": "shared",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_200",
+        "at": 1796140116089,
+        "timeKst": "2026-12-02 00:48:36",
+        "timeUtc": "2026-12-01T15:48:36.089Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_199",
+          "checkId": "check_197",
+          "version": 5,
+          "decision": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+          "question": "Does this compromise work for you?",
+          "options": [
+            "Yes, this works for me",
+            "It does not work for me",
+            "Not sure yet"
+          ],
+          "status": "closed",
+          "why": "이번 안은 언덕 문제를 ‘그룹이 논의가 필요하다고 판단하는 경우’에 추가 논의한다고 정하고 있어요. 이전에는 언덕을 추가로 논의하자고 하셨지만, 그 필요성을 누가 판단할지까지 같은 뜻인지 확인하고 싶습니다. 이 문구가 원하신 방향을 잘 담고 있나요?",
+          "evidenceIds": [],
+          "answer": "Yes, this works for me",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_256",
+        "at": 1796140266972,
+        "timeKst": "2026-12-02 00:51:06",
+        "timeUtc": "2026-12-01T15:51:06.972Z",
+        "type": "user",
+        "text": "층/시간대별 이용량 어떻게 조사할 수 있을까?"
+      },
+      {
+        "id": "p_257",
+        "at": 1796140266972,
+        "timeKst": "2026-12-02 00:51:06",
+        "timeUtc": "2026-12-01T15:51:06.972Z",
+        "type": "agent",
+        "text": "수업 전후 몇 차례 층별로 대기 인원과 대기 시간을 간단히 기록하고, 시설팀에 기존 엘리베이터 이용 통계가 있는지 확인하면 현실적으로 시작할 수 있어요. 방금 지은님이 제안한 방법에 동의한다고 보태면 좋겠습니다."
+      },
+      {
+        "id": "p_259",
+        "at": 1796140266972,
+        "timeKst": "2026-12-02 00:51:06",
+        "timeUtc": "2026-12-01T15:51:06.972Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_258",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "수업 전후 몇 차례 층별·시간대별 대기 인원과 대기 시간을 간단히 기록하고, 학교 시설팀에 기존 이용 통계가 있는지도 확인하면 좋겠습니다.",
+          "status": "open",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_278",
+        "at": 1796140430370,
+        "timeKst": "2026-12-02 00:53:50",
+        "timeUtc": "2026-12-01T15:53:50.370Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_277",
+          "checkId": "check_275",
+          "version": 6,
+          "decision": "엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다.",
+          "question": "줄 서 있는 사람들은 언제 누르나요?",
+          "options": [
+            "줄에 설 때 한 번",
+            "대기 중 주기적으로",
+            "아직 잘 모르겠어요"
+          ],
+          "status": "closed",
+          "why": "엘리베이터 혼잡도 조사 방법으로 버튼 옆에 기기를 설치하는 방안에는 관심을 보이셨지만, 줄 선 사람이 언제 누를지는 아직 정해지지 않은 것으로 보여요. 누르는 시점을 어떻게 정하는 것이 좋을까요?",
+          "evidenceIds": [],
+          "answer": "줄에 설 때 한 번",
+          "approved": true
+        }
+      }
+    ],
+    "Jieun": [
+      {
+        "id": "p_40",
+        "at": 1796139527886,
+        "timeKst": "2026-12-02 00:38:47",
+        "timeUtc": "2026-12-01T15:38:47.886Z",
+        "type": "user",
+        "text": "학교 건물 자체가 낡은 거는 어떻게 하면 개선할 수 있을까"
+      },
+      {
+        "id": "p_41",
+        "at": 1796139527886,
+        "timeKst": "2026-12-02 00:38:47",
+        "timeUtc": "2026-12-01T15:38:47.886Z",
+        "type": "agent",
+        "text": "건물 전체를 한 번에 바꾸기 어렵다면, 불편이 큰 공간부터 우선순위를 정해 단계적으로 개선하는 방법이 현실적일 것 같아요. 예를 들어 화장실·엘리베이터처럼 이용 빈도가 높은 곳의 상태와 혼잡도를 조사해 먼저 보수하고, 학생들이 불편을 제보할 수 있는 창구를 두는 거죠."
+      },
+      {
+        "id": "p_43",
+        "at": 1796139527886,
+        "timeKst": "2026-12-02 00:38:47",
+        "timeUtc": "2026-12-01T15:38:47.886Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_42",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "건물 전체를 한 번에 개선하기는 어려우니, 학생들의 불편 제보와 이용 빈도 등을 바탕으로 화장실이나 엘리베이터처럼 불편이 큰 공간부터 우선순위를 정해 단계적으로 보수하면 좋겠습니다.",
+          "status": "open",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_47",
+        "at": 1796139554480,
+        "timeKst": "2026-12-02 00:39:14",
+        "timeUtc": "2026-12-01T15:39:14.480Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_46",
+          "source": "react",
+          "nudge": "건물 노후 개선에 대해 공간별 우선순위를 두자는 생각을 말씀하신 적이 있어요. 엘리베이터 의견을 정리할 때 이를 연결하면 새 관점을 보탤 수 있습니다.",
+          "draft": "엘리베이터처럼 이용 빈도가 높은 곳은 혼잡도와 시설 상태를 먼저 살펴보고, 불편이 큰 부분부터 단계적으로 개선하는 게 현실적일 것 같아요.",
+          "status": "open",
+          "evidenceIds": [
+            "p_40"
+          ]
+        }
+      },
+      {
+        "id": "p_55",
+        "at": 1796139563489,
+        "timeKst": "2026-12-02 00:39:23",
+        "timeUtc": "2026-12-01T15:39:23.489Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_54",
+          "checkId": "check_48",
+          "version": 1,
+          "decision": "언덕과 A/B관 관련 문제를 더 논의한다.",
+          "question": "A/B관의 어떤 문제를 더 논의할까요?",
+          "options": [
+            "A관의 낡고 좁은 점",
+            "B관의 와이파이와 화장실",
+            "두 건물의 다른 문제",
+            "아직 잘 모르겠어요"
+          ],
+          "status": "closed",
+          "suggested": "A관의 낡고 좁은 점",
+          "why": "현재 제안은 언덕과 A/B관 문제를 함께 더 논의하자는 내용이고, 이전에 말씀하신 A관이 낡고 좁다는 점과는 맞닿아 있는 것으로 읽혀요. 이 해석이 맞나요?",
+          "evidenceIds": [
+            "msg_19"
+          ],
+          "answer": "A관의 낡고 좁은 점",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_90",
+        "at": 1796139641242,
+        "timeKst": "2026-12-02 00:40:41",
+        "timeUtc": "2026-12-01T15:40:41.242Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_89",
+          "checkId": "check_83",
+          "version": 2,
+          "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+          "question": "Does this compromise work for you?",
+          "options": [
+            "Yes, this works for me",
+            "It does not work for me",
+            "Not sure yet"
+          ],
+          "status": "closed",
+          "why": "제안은 B관의 와이파이·화장실·엘리베이터 문제를 먼저, A관 문제를 다음에 논의하는 순서로 정리되어 있어요. 말씀하신 건물 노후 개선의 우선순위와 단계적 접근이 이 순서에 어떻게 반영되는지 아직 분명하지 않을 수 있습니다. 이 순서가 건물 상태를 공간별로 살펴보고 불편이 큰 곳부터 논의하려는 뜻으로 이해해도 될까요?",
+          "evidenceIds": [],
+          "answer": "Yes, this works for me",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_99",
+        "at": 1796139662968,
+        "timeKst": "2026-12-02 00:41:02",
+        "timeUtc": "2026-12-01T15:41:02.968Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_98",
+          "checkId": "check_92",
+          "version": 3,
+          "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 이후 논의할 문제로 남겨둔다.",
+          "question": "언덕 오르기의 불편함은 언제 논의하나요?",
+          "options": [
+            "A관 논의 후",
+            "B관 논의 후, A관 논의 전",
+            "아직 정하지 않음",
+            "아직 잘 모르겠어요"
+          ],
+          "status": "closed",
+          "why": "현재 문안은 B관 와이파이를 문제로 논의한다고 읽힐 수 있지만, 와이파이는 문제가 없다고 말씀하셨어요. A관의 상태와 언덕 문제도 포함된 이 순서와 범위가 말씀하신 뜻에 맞나요?",
+          "evidenceIds": [],
+          "answer": "아직 정하지 않음",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_131",
+        "at": 1796139766300,
+        "timeKst": "2026-12-02 00:42:46",
+        "timeUtc": "2026-12-01T15:42:46.300Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_130",
+          "checkId": "check_124",
+          "version": 4,
+          "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕은 추가로 필요하면 논의한다.",
+          "question": "언덕은 어떤 경우에 추가로 논의하나요?",
+          "options": [
+            "논의할 필요가 있다고 판단되면",
+            "A관 논의 후에",
+            "아직 잘 모르겠어요"
+          ],
+          "status": "closed",
+          "why": "현재 문안은 B관 와이파이 문제도 논의 대상으로 포함하지만, 이전에 학교 와이파이는 문제가 없다고 말씀하셨어요. B관 와이파이도 논의 범위에 넣는다는 뜻인지 확인해도 될까요?",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_149",
+        "at": 1796139900024,
+        "timeKst": "2026-12-02 00:45:00",
+        "timeUtc": "2026-12-01T15:45:00.024Z",
+        "type": "user",
+        "text": "학교 와이파이가 특정 시간대에 느려지는 문제점을 어떻게 개선하면 좋을까"
+      },
+      {
+        "id": "p_150",
+        "at": 1796139900024,
+        "timeKst": "2026-12-02 00:45:00",
+        "timeUtc": "2026-12-01T15:45:00.024Z",
+        "type": "agent",
+        "text": "특정 시간대와 층·장소별 속도를 확인해 혼잡 구간을 찾고, 공유기나 접속 용량을 점검하면 원인을 좁힐 수 있을 것 같아요. 노트북 절전 후 연결이 끊기는 문제와 시간대별 속도 저하는 원인이 다를 수 있으니 따로 살펴보면 좋겠습니다."
+      },
+      {
+        "id": "p_152",
+        "at": 1796139900024,
+        "timeKst": "2026-12-02 00:45:00",
+        "timeUtc": "2026-12-01T15:45:00.024Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_151",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "수·목 14~18시처럼 느려지는 시간대와 층·장소별 속도를 확인해 혼잡 구간을 파악하고, 해당 구역의 공유기와 접속 용량을 점검하면 좋겠습니다. 노트북 절전 후 와이파이가 끊기는 문제도 별도로 확인해 보면 좋겠어요.",
+          "status": "shared",
+          "evidenceIds": [],
+          "checkId": "check_124"
+        }
+      },
+      {
+        "id": "p_165",
+        "at": 1796140019062,
+        "timeKst": "2026-12-02 00:46:59",
+        "timeUtc": "2026-12-01T15:46:59.062Z",
+        "type": "user",
+        "text": "와이파이가 끊기는 현상은 어떻게 개선할 수 있어"
+      },
+      {
+        "id": "p_166",
+        "at": 1796140019062,
+        "timeKst": "2026-12-02 00:46:59",
+        "timeUtc": "2026-12-01T15:46:59.062Z",
+        "type": "agent",
+        "text": "끊김이 특정 장소·시간대에 집중되는지 먼저 확인하면 원인을 찾기 쉬울 것 같아요. 와이파이 장비의 신호 범위와 동시 접속 용량을 점검하고, 노트북 절전 후 재연결 문제는 별도로 확인해 볼 수 있어요."
+      },
+      {
+        "id": "p_168",
+        "at": 1796140019062,
+        "timeKst": "2026-12-02 00:46:59",
+        "timeUtc": "2026-12-01T15:46:59.062Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_167",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "끊김이 발생한 시간대와 장소를 기록해 혼잡이나 신호 문제인지 확인하고, 해당 구역 와이파이 장비의 신호 범위와 접속 용량을 점검하면 좋겠습니다. 노트북 절전 후 재연결 문제는 별도로 확인해 보면 좋겠어요.",
+          "status": "shared",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_204",
+        "at": 1796140116089,
+        "timeKst": "2026-12-02 00:48:36",
+        "timeUtc": "2026-12-01T15:48:36.089Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_203",
+          "checkId": "check_197",
+          "version": 5,
+          "decision": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+          "question": "Does this compromise work for you?",
+          "options": [
+            "Yes, this works for me",
+            "It does not work for me",
+            "Not sure yet"
+          ],
+          "status": "closed",
+          "why": "현재 문안은 언덕 문제를 그룹이 필요하다고 판단할 때 추가 논의하는 것으로 되어 있습니다. 이 조건과 문구가 괜찮은지, 언덕 문제를 논의할 조건에 덧붙이고 싶은 내용이 있나요?",
+          "evidenceIds": [],
+          "answer": "Yes, this works for me",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_224",
+        "at": 1796140223649,
+        "timeKst": "2026-12-02 00:50:23",
+        "timeUtc": "2026-12-01T15:50:23.649Z",
+        "type": "user",
+        "text": "엘레베이터 층별, 시간대별 이용량은 어떻게 조사하면 좋을까?"
+      },
+      {
+        "id": "p_225",
+        "at": 1796140223649,
+        "timeKst": "2026-12-02 00:50:23",
+        "timeUtc": "2026-12-01T15:50:23.649Z",
+        "type": "agent",
+        "text": "수업 전후에 몇 차례 직접 대기 인원과 대기 시간을 기록하고, 층·시간대별로 간단한 표에 모으면 시작할 수 있을 것 같아요. 가능하면 학교 시설팀에 기존 엘리베이터 이용 통계가 있는지도 확인하면 좋겠습니다."
+      },
+      {
+        "id": "p_227",
+        "at": 1796140223649,
+        "timeKst": "2026-12-02 00:50:23",
+        "timeUtc": "2026-12-01T15:50:23.649Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_226",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "수업 전후 몇 차례 층·시간대별 대기 인원과 대기 시간을 간단히 기록하고, 학교 시설팀에 기존 이용 통계가 있는지도 확인하면 좋겠습니다.",
+          "status": "shared",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_282",
+        "at": 1796140430370,
+        "timeKst": "2026-12-02 00:53:50",
+        "timeUtc": "2026-12-01T15:53:50.370Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_281",
+          "checkId": "check_275",
+          "version": 6,
+          "decision": "엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다.",
+          "question": "줄 서 있는 사람들은 언제 누르나요?",
+          "options": [
+            "줄에 설 때 한 번",
+            "대기 중 주기적으로",
+            "아직 잘 모르겠어요"
+          ],
+          "status": "closed",
+          "why": "엘리베이터 앞에 아이패드를 두자는 의견은 말씀하셨지만, 현재 문구만으로는 줄에 설 때 한 번 누르는지 대기 중 반복해서 누르는지 정해지지 않았어요. 어느 방식으로 기록하려는 뜻이었나요?",
+          "evidenceIds": [],
+          "answer": "줄에 설 때 한 번",
+          "approved": true
+        }
+      }
+    ],
+    "gayeon": [
+      {
+        "id": "p_33",
+        "at": 1796139511342,
+        "timeKst": "2026-12-02 00:38:31",
+        "timeUtc": "2026-12-01T15:38:31.342Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_32",
+          "source": "missing_angle",
+          "nudge": "이미 말씀하신 언덕 오르기의 불편함은 아직 다른 의견과 겹치지 않아 이 각도에 더할 수 있어요.",
+          "draft": "언덕 올라가는 게 힘들다는 의견도 나왔는데, 다른 분들은 어떻게 느끼시나요?",
+          "status": "shared",
+          "evidenceIds": [
+            "msg_20"
+          ]
+        }
+      },
+      {
+        "id": "p_53",
+        "at": 1796139563489,
+        "timeKst": "2026-12-02 00:39:23",
+        "timeUtc": "2026-12-01T15:39:23.489Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_52",
+          "checkId": "check_48",
+          "version": 1,
+          "decision": "언덕과 A/B관 관련 문제를 더 논의한다.",
+          "question": "A/B관의 어떤 문제를 더 논의할까요?",
+          "options": [
+            "A관의 낡고 좁은 점",
+            "B관의 와이파이와 화장실",
+            "두 건물의 다른 문제",
+            "아직 잘 모르겠어요"
+          ],
+          "status": "closed",
+          "why": "말씀하신 언덕 오르기의 불편함은 제안에 포함되어 있지만, 현재 문구는 A/B관 문제도 함께 더 논의하는 내용입니다. 언덕 문제와 A/B관 문제를 함께 논의하는 것으로 이해하면 될까요?",
+          "evidenceIds": [],
+          "answer": "A관의 낡고 좁은 점",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_74",
+        "at": 1796139637382,
+        "timeKst": "2026-12-02 00:40:37",
+        "timeUtc": "2026-12-01T15:40:37.382Z",
+        "type": "user",
+        "text": "draft"
+      },
+      {
+        "id": "p_75",
+        "at": 1796139637382,
+        "timeKst": "2026-12-02 00:40:37",
+        "timeUtc": "2026-12-01T15:40:37.382Z",
+        "type": "agent",
+        "text": "JW’s elevator proposal is practical, and your point about the hill remains a distinct concern. You could support exploring the elevator idea while keeping the hill on the list for later discussion."
+      },
+      {
+        "id": "p_77",
+        "at": 1796139637382,
+        "timeKst": "2026-12-02 00:40:37",
+        "timeUtc": "2026-12-01T15:40:37.382Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_76",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "엘리베이터 혼잡을 줄이기 위해 층별·시간대별 이용량을 파악하고 운행을 효율화하는 방안에 동의합니다. 언덕 오르기의 불편함도 이후 논의할 문제로 함께 남겨두면 좋겠습니다.",
+          "status": "shared",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_88",
+        "at": 1796139641242,
+        "timeKst": "2026-12-02 00:40:41",
+        "timeUtc": "2026-12-01T15:40:41.242Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_87",
+          "checkId": "check_83",
+          "version": 2,
+          "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+          "question": "Does this compromise work for you?",
+          "options": [
+            "Yes, this works for me",
+            "It does not work for me",
+            "Not sure yet"
+          ],
+          "status": "closed",
+          "why": "You previously raised the difficulty of walking uphill, but this version covers B Hall first and A Hall afterward without mentioning the hill. Is it right that you’d want to keep the hill as a separate topic for later discussion?",
+          "evidenceIds": [],
+          "answer": "Yes, this works for me",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_97",
+        "at": 1796139662968,
+        "timeKst": "2026-12-02 00:41:02",
+        "timeUtc": "2026-12-01T15:41:02.968Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_96",
+          "checkId": "check_92",
+          "version": 3,
+          "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 이후 논의할 문제로 남겨둔다.",
+          "question": "언덕 오르기의 불편함은 언제 논의하나요?",
+          "options": [
+            "A관 논의 후",
+            "B관 논의 후, A관 논의 전",
+            "아직 정하지 않음",
+            "아직 잘 모르겠어요"
+          ],
+          "status": "closed",
+          "why": "The current wording keeps the hill’s difficulty for later discussion, matching your earlier request to leave it as a later topic. Is that the reading you intended, or would you like to specify when it should be discussed?",
+          "evidenceIds": [],
+          "answer": "A관 논의 후",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_129",
+        "at": 1796139766300,
+        "timeKst": "2026-12-02 00:42:46",
+        "timeUtc": "2026-12-01T15:42:46.300Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_128",
+          "checkId": "check_124",
+          "version": 4,
+          "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕은 추가로 필요하면 논의한다.",
+          "question": "언덕은 어떤 경우에 추가로 논의하나요?",
+          "options": [
+            "논의할 필요가 있다고 판단되면",
+            "A관 논의 후에",
+            "아직 잘 모르겠어요"
+          ],
+          "status": "closed",
+          "why": "You previously wanted the hill difficulty kept as a topic for later discussion. The current wording makes that discussion conditional on it being additionally needed, which may be narrower than what you meant. Should the hill remain a definite later discussion topic, or only be discussed if it seems necessary?",
+          "evidenceIds": [],
+          "answer": "논의할 필요가 있다고 판단되면",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_202",
+        "at": 1796140116089,
+        "timeKst": "2026-12-02 00:48:36",
+        "timeUtc": "2026-12-01T15:48:36.089Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_201",
+          "checkId": "check_197",
+          "version": 5,
+          "decision": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+          "question": "Does this compromise work for you?",
+          "options": [
+            "Yes, this works for me",
+            "It does not work for me",
+            "Not sure yet"
+          ],
+          "status": "closed",
+          "suggested": "It does not work for me",
+          "why": "You previously wanted the hill’s difficulty kept as an issue for later discussion. This version makes that discussion conditional on the group deciding it is needed, which may leave your concern less clearly on the agenda. Would you prefer the wording to keep it as a definite later discussion item?",
+          "evidenceIds": [
+            "msg_91"
+          ],
+          "answer": "It does not work for me",
+          "approved": true
+        }
+      },
+      {
+        "id": "p_207",
+        "at": 1796140141350,
+        "timeKst": "2026-12-02 00:49:01",
+        "timeUtc": "2026-12-01T15:49:01.350Z",
+        "type": "user",
+        "text": "지금까지 나온 내용들의 결론 내줘"
+      },
+      {
+        "id": "p_208",
+        "at": 1796140141350,
+        "timeKst": "2026-12-02 00:49:01",
+        "timeUtc": "2026-12-01T15:49:01.350Z",
+        "type": "agent",
+        "text": "지금까지는 B관 와이파이·화장실·엘리베이터 문제를 먼저 논의하고, 이어 A관 상태를 살펴보며, 언덕은 그룹이 필요하다고 판단하면 추가 논의하기로 정리됐어요. 와이파이는 느린 시간대·장소를 확인해 장비와 접속 용량을 점검하고, 엘리베이터는 층별·시간대별 이용량과 대기 상황을 파악해 운행 개선을 검토하는 의견이 나왔습니다."
+      },
+      {
+        "id": "p_210",
+        "at": 1796140141350,
+        "timeKst": "2026-12-02 00:49:01",
+        "timeUtc": "2026-12-01T15:49:01.350Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_209",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "지금까지 나온 내용을 정리하면, 먼저 B관 와이파이·화장실·엘리베이터 문제를 논의하고 이어서 A관 상태를 살펴보기로 했습니다. 와이파이는 느린 시간대와 장소를 확인해 장비와 접속 용량을 점검하고, 엘리베이터는 층별·시간대별 이용량과 대기 상황을 파악해 운행 개선 방안을 검토하면 좋겠습니다. 언덕 오르기의 불편함은 그룹이 필요하다고 판단하면 추가로 논의할 수 있습니다.",
+          "status": "superseded",
+          "evidenceIds": [],
+          "checkId": "check_197"
+        }
+      },
+      {
+        "id": "p_252",
+        "at": 1796140263066,
+        "timeKst": "2026-12-02 00:51:03",
+        "timeUtc": "2026-12-01T15:51:03.066Z",
+        "type": "user",
+        "text": "저거에 답해줘. 층별, 시간대별 이용량 어떻게 조사해"
+      },
+      {
+        "id": "p_253",
+        "at": 1796140263066,
+        "timeKst": "2026-12-02 00:51:03",
+        "timeUtc": "2026-12-01T15:51:03.066Z",
+        "type": "agent",
+        "text": "출입문이나 엘리베이터 앞에서 정해진 시간대에 이용 인원을 직접 세고, 층별로 기록하면 간단히 파악할 수 있어요. 가능하다면 엘리베이터 대기 인원도 함께 관찰하고, 며칠간 반복해 비교하면 혼잡 시간대를 찾는 데 도움이 됩니다."
+      },
+      {
+        "id": "p_255",
+        "at": 1796140263066,
+        "timeKst": "2026-12-02 00:51:03",
+        "timeUtc": "2026-12-01T15:51:03.066Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_254",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "수업 전후 혼잡한 시간대에 엘리베이터 앞에서 층별 이용 인원과 대기 인원을 일정 시간 직접 기록하고, 며칠간 반복해 비교하면 이용량과 혼잡 시간대를 파악할 수 있을 것 같아요.",
+          "status": "open",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_271",
+        "at": 1796140417851,
+        "timeKst": "2026-12-02 00:53:37",
+        "timeUtc": "2026-12-01T15:53:37.851Z",
+        "type": "user",
+        "text": "투표하자. 아이패드 버튼 눌러서 사람 인원 체크하는거 어떻게 할지"
+      },
+      {
+        "id": "p_272",
+        "at": 1796140417851,
+        "timeKst": "2026-12-02 00:53:37",
+        "timeUtc": "2026-12-01T15:53:37.851Z",
+        "type": "agent",
+        "text": "좋아요. 투표 문항은 ‘엘리베이터 혼잡도를 파악할 때 앞에 설치한 태블릿 버튼으로 대기 인원을 입력하는 방안을 채택할까요?’처럼 간단히 정하면 될 것 같아요. 다만 버튼을 누르는 방식이 실제 이용량까지 얼마나 잘 반영할지는 함께 고려하면 좋겠습니다."
+      },
+      {
+        "id": "p_274",
+        "at": 1796140417851,
+        "timeKst": "2026-12-02 00:53:37",
+        "timeUtc": "2026-12-01T15:53:37.851Z",
+        "type": "card",
+        "card": {
+          "kind": "share_suggestion",
+          "id": "card_273",
+          "source": "chat",
+          "nudge": "Draft for the team.",
+          "draft": "엘리베이터 앞 태블릿 버튼을 이용해 대기 인원을 기록하는 방안을 투표로 정해볼까요? 대기 줄에 선 사람이 버튼을 한 번 누르고, 일정 기간 시험해 실제로 혼잡 시간대를 파악하는 데 도움이 되는지 확인하면 좋겠습니다.",
+          "status": "open",
+          "evidenceIds": []
+        }
+      },
+      {
+        "id": "p_280",
+        "at": 1796140430370,
+        "timeKst": "2026-12-02 00:53:50",
+        "timeUtc": "2026-12-01T15:53:50.370Z",
+        "type": "card",
+        "card": {
+          "kind": "understanding_check",
+          "id": "card_279",
+          "checkId": "check_275",
+          "version": 6,
+          "decision": "엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다.",
+          "question": "줄 서 있는 사람들은 언제 누르나요?",
+          "options": [
+            "줄에 설 때 한 번",
+            "대기 중 주기적으로",
+            "아직 잘 모르겠어요"
+          ],
+          "status": "closed",
+          "why": "현재 안건은 엘리베이터 앞 태블릿 버튼으로 대기 인원을 확인하자는 내용으로, 앞서 좋다고 하신 아이디어와 맞아 보입니다. 다만 버튼을 누르는 시점은 아직 정해지지 않았습니다. 버튼 입력으로 대기 인원을 충분히 파악할 수 있을지, 또 언제 누르게 하는 게 좋을지 어떻게 보시나요?",
+          "evidenceIds": [],
+          "answer": "줄에 설 때 한 번",
+          "approved": true
+        }
+      }
+    ]
+  },
+  "agreementChecks": [
+    {
+      "person": "JW",
+      "at": 1796139563489,
+      "timeKst": "2026-12-02 00:39:23",
+      "checkId": "check_48",
+      "version": 1,
+      "status": "closed",
+      "decision": "언덕과 A/B관 관련 문제를 더 논의한다.",
+      "question": "A/B관의 어떤 문제를 더 논의할까요?",
+      "options": [
+        "A관의 낡고 좁은 점",
+        "B관의 와이파이와 화장실",
+        "두 건물의 다른 문제",
+        "아직 잘 모르겠어요"
+      ],
+      "suggested": null,
+      "why": "엘리베이터의 대기 시간과 혼잡도 문제를 먼저 정리한 뒤 언덕과 A/B관 문제를 더 이야기하자는 뜻으로 이해했어요. 이번 결정은 언덕과 A/B관 논의에 한정되어 있는데, 이 순서와 범위가 맞는지 확인해도 될까요?",
+      "answer": "두 건물의 다른 문제",
+      "approved": true
+    },
+    {
+      "person": "JW",
+      "at": 1796139641242,
+      "timeKst": "2026-12-02 00:40:41",
+      "checkId": "check_83",
+      "version": 2,
+      "status": "closed",
+      "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+      "question": "Does this compromise work for you?",
+      "options": [
+        "Yes, this works for me",
+        "It does not work for me",
+        "Not sure yet"
+      ],
+      "suggested": null,
+      "why": "현재안은 B관의 와이파이·화장실 문제와 엘리베이터 문제를 먼저 함께 다루고, 그다음 A관을 논의하는 순서예요. 이전에는 엘리베이터 의견을 먼저 정리한 뒤 언덕과 A/B관을 더 이야기하자고 하셨는데, 이번 안에서 엘리베이터를 B관 문제들과 묶어도 괜찮다는 뜻인지, 아니면 엘리베이터를 먼저 따로 다루길 원하시는지 확인해도 될까요?",
+      "answer": null,
+      "approved": null
+    },
+    {
+      "person": "JW",
+      "at": 1796139662968,
+      "timeKst": "2026-12-02 00:41:02",
+      "checkId": "check_92",
+      "version": 3,
+      "status": "closed",
+      "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 이후 논의할 문제로 남겨둔다.",
+      "question": "언덕 오르기의 불편함은 언제 논의하나요?",
+      "options": [
+        "A관 논의 후",
+        "B관 논의 후, A관 논의 전",
+        "아직 정하지 않음",
+        "아직 잘 모르겠어요"
+      ],
+      "suggested": null,
+      "why": "현재 문안은 B관의 와이파이·화장실·엘리베이터를 먼저 다루고 A관을 논의한 뒤 언덕 문제를 남겨두지만, 말씀하신 순서는 공통 의견인 엘리베이터부터 정리한 다음 언덕과 A/B관을 더 논의하는 것이었습니다. 이번 문안의 순서가 엘리베이터를 먼저 다루려는 뜻과 맞는지, 아니면 논의 순서를 조정할지 확인해 주실 수 있을까요?",
+      "answer": "아직 정하지 않음",
+      "approved": true
+    },
+    {
+      "person": "JW",
+      "at": 1796139766300,
+      "timeKst": "2026-12-02 00:42:46",
+      "checkId": "check_124",
+      "version": 4,
+      "status": "closed",
+      "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕은 추가로 필요하면 논의한다.",
+      "question": "언덕은 어떤 경우에 추가로 논의하나요?",
+      "options": [
+        "논의할 필요가 있다고 판단되면",
+        "A관 논의 후에",
+        "아직 잘 모르겠어요"
+      ],
+      "suggested": "논의할 필요가 있다고 판단되면",
+      "why": "현재 문구의 ‘언덕은 추가로 필요하면 논의한다’는 앞서 말씀하신 방향과 맞아 보입니다. 여기서 ‘필요하면’은 논의할 필요가 있다고 판단되는 경우라는 뜻으로 읽으면 될까요?",
+      "answer": "논의할 필요가 있다고 판단되면",
+      "approved": true
+    },
+    {
+      "person": "JW",
+      "at": 1796140116089,
+      "timeKst": "2026-12-02 00:48:36",
+      "checkId": "check_197",
+      "version": 5,
+      "status": "closed",
+      "decision": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+      "question": "Does this compromise work for you?",
+      "options": [
+        "Yes, this works for me",
+        "It does not work for me",
+        "Not sure yet"
+      ],
+      "suggested": null,
+      "why": "이번 안은 언덕 문제를 ‘그룹이 논의가 필요하다고 판단하는 경우’에 추가 논의한다고 정하고 있어요. 이전에는 언덕을 추가로 논의하자고 하셨지만, 그 필요성을 누가 판단할지까지 같은 뜻인지 확인하고 싶습니다. 이 문구가 원하신 방향을 잘 담고 있나요?",
+      "answer": "Yes, this works for me",
+      "approved": true
+    },
+    {
+      "person": "JW",
+      "at": 1796140430370,
+      "timeKst": "2026-12-02 00:53:50",
+      "checkId": "check_275",
+      "version": 6,
+      "status": "closed",
+      "decision": "엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다.",
+      "question": "줄 서 있는 사람들은 언제 누르나요?",
+      "options": [
+        "줄에 설 때 한 번",
+        "대기 중 주기적으로",
+        "아직 잘 모르겠어요"
+      ],
+      "suggested": null,
+      "why": "엘리베이터 혼잡도 조사 방법으로 버튼 옆에 기기를 설치하는 방안에는 관심을 보이셨지만, 줄 선 사람이 언제 누를지는 아직 정해지지 않은 것으로 보여요. 누르는 시점을 어떻게 정하는 것이 좋을까요?",
+      "answer": "줄에 설 때 한 번",
+      "approved": true
+    },
+    {
+      "person": "Jieun",
+      "at": 1796139563489,
+      "timeKst": "2026-12-02 00:39:23",
+      "checkId": "check_48",
+      "version": 1,
+      "status": "closed",
+      "decision": "언덕과 A/B관 관련 문제를 더 논의한다.",
+      "question": "A/B관의 어떤 문제를 더 논의할까요?",
+      "options": [
+        "A관의 낡고 좁은 점",
+        "B관의 와이파이와 화장실",
+        "두 건물의 다른 문제",
+        "아직 잘 모르겠어요"
+      ],
+      "suggested": "A관의 낡고 좁은 점",
+      "why": "현재 제안은 언덕과 A/B관 문제를 함께 더 논의하자는 내용이고, 이전에 말씀하신 A관이 낡고 좁다는 점과는 맞닿아 있는 것으로 읽혀요. 이 해석이 맞나요?",
+      "answer": "A관의 낡고 좁은 점",
+      "approved": true
+    },
+    {
+      "person": "Jieun",
+      "at": 1796139641242,
+      "timeKst": "2026-12-02 00:40:41",
+      "checkId": "check_83",
+      "version": 2,
+      "status": "closed",
+      "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+      "question": "Does this compromise work for you?",
+      "options": [
+        "Yes, this works for me",
+        "It does not work for me",
+        "Not sure yet"
+      ],
+      "suggested": null,
+      "why": "제안은 B관의 와이파이·화장실·엘리베이터 문제를 먼저, A관 문제를 다음에 논의하는 순서로 정리되어 있어요. 말씀하신 건물 노후 개선의 우선순위와 단계적 접근이 이 순서에 어떻게 반영되는지 아직 분명하지 않을 수 있습니다. 이 순서가 건물 상태를 공간별로 살펴보고 불편이 큰 곳부터 논의하려는 뜻으로 이해해도 될까요?",
+      "answer": "Yes, this works for me",
+      "approved": true
+    },
+    {
+      "person": "Jieun",
+      "at": 1796139662968,
+      "timeKst": "2026-12-02 00:41:02",
+      "checkId": "check_92",
+      "version": 3,
+      "status": "closed",
+      "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 이후 논의할 문제로 남겨둔다.",
+      "question": "언덕 오르기의 불편함은 언제 논의하나요?",
+      "options": [
+        "A관 논의 후",
+        "B관 논의 후, A관 논의 전",
+        "아직 정하지 않음",
+        "아직 잘 모르겠어요"
+      ],
+      "suggested": null,
+      "why": "현재 문안은 B관 와이파이를 문제로 논의한다고 읽힐 수 있지만, 와이파이는 문제가 없다고 말씀하셨어요. A관의 상태와 언덕 문제도 포함된 이 순서와 범위가 말씀하신 뜻에 맞나요?",
+      "answer": "아직 정하지 않음",
+      "approved": true
+    },
+    {
+      "person": "Jieun",
+      "at": 1796139766300,
+      "timeKst": "2026-12-02 00:42:46",
+      "checkId": "check_124",
+      "version": 4,
+      "status": "closed",
+      "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕은 추가로 필요하면 논의한다.",
+      "question": "언덕은 어떤 경우에 추가로 논의하나요?",
+      "options": [
+        "논의할 필요가 있다고 판단되면",
+        "A관 논의 후에",
+        "아직 잘 모르겠어요"
+      ],
+      "suggested": null,
+      "why": "현재 문안은 B관 와이파이 문제도 논의 대상으로 포함하지만, 이전에 학교 와이파이는 문제가 없다고 말씀하셨어요. B관 와이파이도 논의 범위에 넣는다는 뜻인지 확인해도 될까요?",
+      "answer": null,
+      "approved": null
+    },
+    {
+      "person": "Jieun",
+      "at": 1796140116089,
+      "timeKst": "2026-12-02 00:48:36",
+      "checkId": "check_197",
+      "version": 5,
+      "status": "closed",
+      "decision": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+      "question": "Does this compromise work for you?",
+      "options": [
+        "Yes, this works for me",
+        "It does not work for me",
+        "Not sure yet"
+      ],
+      "suggested": null,
+      "why": "현재 문안은 언덕 문제를 그룹이 필요하다고 판단할 때 추가 논의하는 것으로 되어 있습니다. 이 조건과 문구가 괜찮은지, 언덕 문제를 논의할 조건에 덧붙이고 싶은 내용이 있나요?",
+      "answer": "Yes, this works for me",
+      "approved": true
+    },
+    {
+      "person": "Jieun",
+      "at": 1796140430370,
+      "timeKst": "2026-12-02 00:53:50",
+      "checkId": "check_275",
+      "version": 6,
+      "status": "closed",
+      "decision": "엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다.",
+      "question": "줄 서 있는 사람들은 언제 누르나요?",
+      "options": [
+        "줄에 설 때 한 번",
+        "대기 중 주기적으로",
+        "아직 잘 모르겠어요"
+      ],
+      "suggested": null,
+      "why": "엘리베이터 앞에 아이패드를 두자는 의견은 말씀하셨지만, 현재 문구만으로는 줄에 설 때 한 번 누르는지 대기 중 반복해서 누르는지 정해지지 않았어요. 어느 방식으로 기록하려는 뜻이었나요?",
+      "answer": "줄에 설 때 한 번",
+      "approved": true
+    },
+    {
+      "person": "gayeon",
+      "at": 1796139563489,
+      "timeKst": "2026-12-02 00:39:23",
+      "checkId": "check_48",
+      "version": 1,
+      "status": "closed",
+      "decision": "언덕과 A/B관 관련 문제를 더 논의한다.",
+      "question": "A/B관의 어떤 문제를 더 논의할까요?",
+      "options": [
+        "A관의 낡고 좁은 점",
+        "B관의 와이파이와 화장실",
+        "두 건물의 다른 문제",
+        "아직 잘 모르겠어요"
+      ],
+      "suggested": null,
+      "why": "말씀하신 언덕 오르기의 불편함은 제안에 포함되어 있지만, 현재 문구는 A/B관 문제도 함께 더 논의하는 내용입니다. 언덕 문제와 A/B관 문제를 함께 논의하는 것으로 이해하면 될까요?",
+      "answer": "A관의 낡고 좁은 점",
+      "approved": true
+    },
+    {
+      "person": "gayeon",
+      "at": 1796139641242,
+      "timeKst": "2026-12-02 00:40:41",
+      "checkId": "check_83",
+      "version": 2,
+      "status": "closed",
+      "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+      "question": "Does this compromise work for you?",
+      "options": [
+        "Yes, this works for me",
+        "It does not work for me",
+        "Not sure yet"
+      ],
+      "suggested": null,
+      "why": "You previously raised the difficulty of walking uphill, but this version covers B Hall first and A Hall afterward without mentioning the hill. Is it right that you’d want to keep the hill as a separate topic for later discussion?",
+      "answer": "Yes, this works for me",
+      "approved": true
+    },
+    {
+      "person": "gayeon",
+      "at": 1796139662968,
+      "timeKst": "2026-12-02 00:41:02",
+      "checkId": "check_92",
+      "version": 3,
+      "status": "closed",
+      "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 이후 논의할 문제로 남겨둔다.",
+      "question": "언덕 오르기의 불편함은 언제 논의하나요?",
+      "options": [
+        "A관 논의 후",
+        "B관 논의 후, A관 논의 전",
+        "아직 정하지 않음",
+        "아직 잘 모르겠어요"
+      ],
+      "suggested": null,
+      "why": "The current wording keeps the hill’s difficulty for later discussion, matching your earlier request to leave it as a later topic. Is that the reading you intended, or would you like to specify when it should be discussed?",
+      "answer": "A관 논의 후",
+      "approved": true
+    },
+    {
+      "person": "gayeon",
+      "at": 1796139766300,
+      "timeKst": "2026-12-02 00:42:46",
+      "checkId": "check_124",
+      "version": 4,
+      "status": "closed",
+      "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕은 추가로 필요하면 논의한다.",
+      "question": "언덕은 어떤 경우에 추가로 논의하나요?",
+      "options": [
+        "논의할 필요가 있다고 판단되면",
+        "A관 논의 후에",
+        "아직 잘 모르겠어요"
+      ],
+      "suggested": null,
+      "why": "You previously wanted the hill difficulty kept as a topic for later discussion. The current wording makes that discussion conditional on it being additionally needed, which may be narrower than what you meant. Should the hill remain a definite later discussion topic, or only be discussed if it seems necessary?",
+      "answer": "논의할 필요가 있다고 판단되면",
+      "approved": true
+    },
+    {
+      "person": "gayeon",
+      "at": 1796140116089,
+      "timeKst": "2026-12-02 00:48:36",
+      "checkId": "check_197",
+      "version": 5,
+      "status": "closed",
+      "decision": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+      "question": "Does this compromise work for you?",
+      "options": [
+        "Yes, this works for me",
+        "It does not work for me",
+        "Not sure yet"
+      ],
+      "suggested": "It does not work for me",
+      "why": "You previously wanted the hill’s difficulty kept as an issue for later discussion. This version makes that discussion conditional on the group deciding it is needed, which may leave your concern less clearly on the agenda. Would you prefer the wording to keep it as a definite later discussion item?",
+      "answer": "It does not work for me",
+      "approved": true
+    },
+    {
+      "person": "gayeon",
+      "at": 1796140430370,
+      "timeKst": "2026-12-02 00:53:50",
+      "checkId": "check_275",
+      "version": 6,
+      "status": "closed",
+      "decision": "엘리베이터 앞에 아이패드를 설치해 줄 서 있는 사람들이 누르게 한다.",
+      "question": "줄 서 있는 사람들은 언제 누르나요?",
+      "options": [
+        "줄에 설 때 한 번",
+        "대기 중 주기적으로",
+        "아직 잘 모르겠어요"
+      ],
+      "suggested": null,
+      "why": "현재 안건은 엘리베이터 앞 태블릿 버튼으로 대기 인원을 확인하자는 내용으로, 앞서 좋다고 하신 아이디어와 맞아 보입니다. 다만 버튼을 누르는 시점은 아직 정해지지 않았습니다. 버튼 입력으로 대기 인원을 충분히 파악할 수 있을지, 또 언제 누르게 하는 게 좋을지 어떻게 보시나요?",
+      "answer": "줄에 설 때 한 번",
+      "approved": true
+    }
+  ],
+  "agentsTableByMember": {
+    "JW": [
+      {
+        "id": "table_57",
+        "protocol": "shuttle",
+        "status": "bridged",
+        "step": "react",
+        "round": 2,
+        "decision": "언덕과 A/B관 관련 문제를 더 논의한다.",
+        "question": "A/B관의 어떤 문제를 더 논의할까요?",
+        "bridge": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+        "bridgedBy": "agents",
+        "messageId": "msg_59",
+        "agents": 3,
+        "waitingFor": 0,
+        "rounds": [
+          {
+            "round": 2,
+            "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 낡고 좁은 점을 논의한다.",
+            "note": "B관에서 제기된 문제를 먼저 다루고 A관의 낡고 좁은 점도 논의하도록 했습니다.",
+            "answered": true,
+            "reacted": true,
+            "accepted": 2,
+            "changed": 1,
+            "rejected": 0,
+            "silent": 0,
+            "changes": [
+              {
+                "id": "tm_73",
+                "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+                "support": 2,
+                "object": 0
+              }
+            ]
+          }
+        ],
+        "mine": [
+          {
+            "id": "tm_60",
+            "threadId": "table_57",
+            "at": 1796139613588,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Moderator",
+            "to": "Your agent",
+            "act": "ask",
+            "text": "Your member answered “두 건물의 다른 문제”. Why do they read it that way? Could they accept “A관의 낡고 좁은 점”, and on what condition?"
+          },
+          {
+            "id": "tm_66",
+            "threadId": "table_57",
+            "at": 1796139616473,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Your agent",
+            "to": "Moderator",
+            "act": "justify",
+            "text": "제 멤버는 A관보다 B관의 와이파이와 화장실 문제를 직접 언급했고, 엘리베이터 문제도 먼저 정리하자고 제안했기 때문에 두 건물의 서로 다른 문제를 논의하는 것으로 읽었습니다. A관 문제만 논의하는 것도 받아들일 수 있는지는 말한 적이 없습니다.",
+            "reading": "두 건물의 다른 문제"
+          },
+          {
+            "id": "tm_73",
+            "threadId": "table_57",
+            "at": 1796139634831,
+            "round": 2,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "counter",
+            "text": "",
+            "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다."
+          }
+        ],
+        "drafts": [
+          {
+            "id": "draft_65",
+            "threadId": "table_57",
+            "round": 1,
+            "step": "position",
+            "prompt": "Your member answered “두 건물의 다른 문제”. Why do they read it that way? Could they accept “A관의 낡고 좁은 점”, and on what condition?",
+            "act": "justify",
+            "text": "제 멤버는 A관보다 B관의 와이파이와 화장실 문제를 직접 언급했고, 엘리베이터 문제도 먼저 정리하자고 제안했기 때문에 두 건물의 서로 다른 문제를 논의하는 것으로 읽었습니다. A관 문제만 논의하는 것도 받아들일 수 있는지는 말한 적이 없습니다.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_72",
+            "threadId": "table_57",
+            "round": 2,
+            "step": "respond",
+            "prompt": "The compromise on the table: “먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 낡고 좁은 점을 논의한다.”",
+            "act": "counter",
+            "text": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+            "note": "B관 문제와 두 건물을 함께 다루는 방향은 유지하고, A관이 낡고 좁다는 전제는 빼도록 바꿨어요.",
+            "status": "sent",
+            "auto": true
+          }
+        ]
+      },
+      {
+        "id": "table_102",
+        "protocol": "shuttle",
+        "status": "no_bridge",
+        "step": "react",
+        "round": 2,
+        "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 이후 논의할 문제로 남겨둔다.",
+        "question": "언덕 오르기의 불편함은 언제 논의하나요?",
+        "messageId": "msg_103",
+        "agents": 3,
+        "waitingFor": 0,
+        "rounds": [
+          {
+            "round": 2,
+            "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함은 이후 논의할 항목으로 남기되 논의 시점은 아직 정하지 않는다.",
+            "note": "B관 다음 A관의 논의 순서를 유지하고, 언덕 문제는 이후 논의할 항목으로 남기면서 시점은 정하지 않았습니다.",
+            "answered": true,
+            "reacted": true,
+            "accepted": 2,
+            "changed": 1,
+            "rejected": 0,
+            "silent": 0,
+            "changes": [
+              {
+                "id": "tm_117",
+                "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 A관 논의 후에 논의할 문제로 남겨둔다.",
+                "support": 0,
+                "object": 2
+              }
+            ]
+          }
+        ],
+        "mine": [
+          {
+            "id": "tm_106",
+            "threadId": "table_102",
+            "at": 1796139706081,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Moderator",
+            "to": "Your agent",
+            "act": "ask",
+            "text": "Your member answered “아직 정하지 않음”. Why do they read it that way? Could they accept “A관 논의 후”, and on what condition?"
+          },
+          {
+            "id": "tm_110",
+            "threadId": "table_102",
+            "at": 1796139708473,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Your agent",
+            "to": "Moderator",
+            "act": "justify",
+            "text": "제 멤버는 언덕 문제를 이후 논의할 문제로 남겨두는 데에는 동의했지만, 논의 시점을 정하지는 않았습니다. A관 논의 후에 다룰 수 있는지는 제 멤버가 말한 바가 없습니다.",
+            "reading": "아직 정하지 않음"
+          },
+          {
+            "id": "tm_113",
+            "threadId": "table_102",
+            "at": 1796139719872,
+            "round": 2,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "accept",
+            "text": ""
+          },
+          {
+            "id": "tm_121",
+            "threadId": "table_102",
+            "at": 1796139727733,
+            "round": 2,
+            "step": "react",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "another agent",
+            "act": "reject",
+            "text": "",
+            "target": "tm_117",
+            "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 A관 논의 후에 논의할 문제로 남겨둔다."
+          }
+        ],
+        "drafts": [
+          {
+            "id": "draft_109",
+            "threadId": "table_102",
+            "round": 1,
+            "step": "position",
+            "prompt": "Your member answered “아직 정하지 않음”. Why do they read it that way? Could they accept “A관 논의 후”, and on what condition?",
+            "act": "justify",
+            "text": "제 멤버는 언덕 문제를 이후 논의할 문제로 남겨두는 데에는 동의했지만, 논의 시점을 정하지는 않았습니다. A관 논의 후에 다룰 수 있는지는 제 멤버가 말한 바가 없습니다.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_112",
+            "threadId": "table_102",
+            "round": 2,
+            "step": "respond",
+            "prompt": "The compromise on the table: “먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함은 이후 논의할 항목으로 남기되 논의 시점은 아직 정하지 않는다.”",
+            "act": "accept",
+            "text": "",
+            "note": "논의 시점을 아직 정하지 않는다는 답과 문구가 일치해 동의했습니다.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_120",
+            "threadId": "table_102",
+            "round": 2,
+            "step": "react",
+            "prompt": "The other agents proposed changes to the compromise.",
+            "act": "inform",
+            "text": "",
+            "note": "언덕 문제의 논의 시점은 아직 정하지 않았다고 하셔서, A관 논의 후로 정하는 변경에는 반대했습니다.",
+            "reactions": [
+              {
+                "target": "tm_117",
+                "act": "reject",
+                "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 A관 논의 후에 논의할 문제로 남겨둔다."
+              }
+            ],
+            "status": "sent",
+            "auto": true
+          }
+        ]
+      },
+      {
+        "id": "table_158",
+        "protocol": "shuttle",
+        "status": "bridged",
+        "step": "respond",
+        "round": 2,
+        "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕은 추가로 필요하면 논의한다.",
+        "question": "언덕은 어떤 경우에 추가로 논의하나요?",
+        "bridge": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+        "bridgedBy": "moderator",
+        "messageId": "msg_176",
+        "agents": 2,
+        "waitingFor": 0,
+        "rounds": [
+          {
+            "round": 2,
+            "wording": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+            "note": "언덕 논의는 필요하다고 판단될 때 추가하는 기준을 담았습니다.",
+            "answered": true,
+            "reacted": false,
+            "accepted": 2,
+            "changed": 0,
+            "rejected": 0,
+            "silent": 0,
+            "changes": []
+          }
+        ],
+        "mine": [
+          {
+            "id": "tm_178",
+            "threadId": "table_158",
+            "at": 1796140058576,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Moderator",
+            "to": "Your agent",
+            "act": "ask",
+            "text": "Your member answered “논의할 필요가 있다고 판단되면”. Why do they read it that way? Could they accept another reading, and on what condition?"
+          },
+          {
+            "id": "tm_190",
+            "threadId": "table_158",
+            "at": 1796140113154,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Your agent",
+            "to": "Moderator",
+            "act": "inform",
+            "text": ""
+          },
+          {
+            "id": "tm_193",
+            "threadId": "table_158",
+            "at": 1796140115866,
+            "round": 2,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "accept",
+            "text": ""
+          }
+        ],
+        "drafts": [
+          {
+            "id": "draft_181",
+            "threadId": "table_158",
+            "round": 1,
+            "step": "position",
+            "prompt": "Your member answered “논의할 필요가 있다고 판단되면”. Why do they read it that way? Could they accept another reading, and on what condition?",
+            "act": "justify",
+            "text": "제 member는 엘리베이터 문제를 우선 구체적으로 논의하고, 언덕은 필요하다고 판단될 때 추가로 다루자는 뜻으로 읽습니다. 다른 해석도 받아들일 수 있는지는 아직 말한 바가 없습니다.",
+            "why": "It uses what you told me privately.",
+            "status": "declined"
+          },
+          {
+            "id": "draft_192",
+            "threadId": "table_158",
+            "round": 2,
+            "step": "respond",
+            "prompt": "The compromise on the table: “언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.”",
+            "act": "accept",
+            "text": "",
+            "note": "제시된 문구가 필요하다고 판단될 때 언덕을 추가 논의한다는 답변을 담고 있어 동의했습니다.",
+            "status": "sent",
+            "auto": true
+          }
+        ]
+      },
+      {
+        "id": "table_212",
+        "protocol": "shuttle",
+        "status": "no_bridge",
+        "step": "react",
+        "round": 3,
+        "decision": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+        "question": "Does this compromise work for you?",
+        "messageId": "msg_216",
+        "agents": 3,
+        "waitingFor": 0,
+        "rounds": [
+          {
+            "round": 2,
+            "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함도 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.",
+            "note": "엘리베이터와 B관 와이파이를 우선 논의하면서 언덕 문제도 이후 논의 항목으로 남깁니다.",
+            "answered": true,
+            "reacted": true,
+            "accepted": 2,
+            "changed": 1,
+            "rejected": 0,
+            "silent": 0,
+            "changes": [
+              {
+                "id": "tm_234",
+                "wording": "언덕은 추가로 논의한다.",
+                "support": 0,
+                "object": 2
+              }
+            ]
+          },
+          {
+            "round": 3,
+            "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.",
+            "note": "엘리베이터와 B관 와이파이를 우선 논의하면서 언덕 오르기의 불편함도 이후 논의 항목으로 남깁니다.",
+            "answered": true,
+            "reacted": true,
+            "accepted": 2,
+            "changed": 1,
+            "rejected": 0,
+            "silent": 0,
+            "changes": [
+              {
+                "id": "tm_245",
+                "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 추가 논의한다.",
+                "support": 0,
+                "object": 2
+              }
+            ]
+          }
+        ],
+        "mine": [
+          {
+            "id": "tm_218",
+            "threadId": "table_212",
+            "at": 1796140219153,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Moderator",
+            "to": "Your agent",
+            "act": "ask",
+            "text": "Your member answered “Yes, this works for me”. Why do they read it that way? Could they accept “It does not work for me”, and on what condition?"
+          },
+          {
+            "id": "tm_221",
+            "threadId": "table_212",
+            "at": 1796140221978,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Your agent",
+            "to": "Moderator",
+            "act": "justify",
+            "text": "내 멤버는 언덕 문제를 필요하다고 판단할 때 추가로 논의하는 데 동의합니다. 엘리베이터와 B관 와이파이 문제를 우선 논의하면서 언덕은 필요하면 다룰 수 있다고 봅니다.",
+            "reading": "Yes, this works for me"
+          },
+          {
+            "id": "tm_230",
+            "threadId": "table_212",
+            "at": 1796140228208,
+            "round": 2,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "accept",
+            "text": ""
+          },
+          {
+            "id": "tm_238",
+            "threadId": "table_212",
+            "at": 1796140235803,
+            "round": 2,
+            "step": "react",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "another agent",
+            "act": "reject",
+            "text": "",
+            "target": "tm_234",
+            "wording": "언덕은 추가로 논의한다."
+          },
+          {
+            "id": "tm_243",
+            "threadId": "table_212",
+            "at": 1796140241844,
+            "round": 3,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "accept",
+            "text": ""
+          },
+          {
+            "id": "tm_249",
+            "threadId": "table_212",
+            "at": 1796140250073,
+            "round": 3,
+            "step": "react",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "another agent",
+            "act": "reject",
+            "text": "",
+            "target": "tm_245",
+            "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 추가 논의한다."
+          }
+        ],
+        "drafts": [
+          {
+            "id": "draft_220",
+            "threadId": "table_212",
+            "round": 1,
+            "step": "position",
+            "prompt": "Your member answered “Yes, this works for me”. Why do they read it that way? Could they accept “It does not work for me”, and on what condition?",
+            "act": "justify",
+            "text": "내 멤버는 언덕 문제를 필요하다고 판단할 때 추가로 논의하는 데 동의합니다. 엘리베이터와 B관 와이파이 문제를 우선 논의하면서 언덕은 필요하면 다룰 수 있다고 봅니다.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_229",
+            "threadId": "table_212",
+            "round": 2,
+            "step": "respond",
+            "prompt": "The compromise on the table: “엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함도 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.”",
+            "act": "accept",
+            "text": "",
+            "note": "언덕을 필요에 따라 추가 논의한다는 내용이 동의한 방향과 맞아 그대로 수용했어요.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_237",
+            "threadId": "table_212",
+            "round": 2,
+            "step": "react",
+            "prompt": "The other agents proposed changes to the compromise.",
+            "act": "inform",
+            "text": "",
+            "note": "언덕은 필요하다고 판단될 때 논의하는 데 동의하셨으므로, 무조건 추가 논의한다는 표현에는 반대했습니다.",
+            "reactions": [
+              {
+                "target": "tm_234",
+                "act": "reject",
+                "wording": "언덕은 추가로 논의한다."
+              }
+            ],
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_242",
+            "threadId": "table_212",
+            "round": 3,
+            "step": "respond",
+            "prompt": "The compromise on the table: “엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.”",
+            "act": "accept",
+            "text": "",
+            "note": "언덕 문제를 필요에 따라 추가 논의한다는 내용에 동의하셨으므로 그대로 수락했습니다.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_248",
+            "threadId": "table_212",
+            "round": 3,
+            "step": "react",
+            "prompt": "The other agents proposed changes to the compromise.",
+            "act": "inform",
+            "text": "",
+            "note": "언덕은 필요하다고 판단될 때 추가로 논의하는 데 동의하신 것으로 보여, 필요 여부를 빼고 추가 논의를 확정하는 문구에는 반대했습니다.",
+            "reactions": [
+              {
+                "target": "tm_245",
+                "act": "reject",
+                "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 추가 논의한다."
+              }
+            ],
+            "status": "sent",
+            "auto": true
+          }
+        ]
+      }
+    ],
+    "Jieun": [
+      {
+        "id": "table_57",
+        "protocol": "shuttle",
+        "status": "bridged",
+        "step": "react",
+        "round": 2,
+        "decision": "언덕과 A/B관 관련 문제를 더 논의한다.",
+        "question": "A/B관의 어떤 문제를 더 논의할까요?",
+        "bridge": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+        "bridgedBy": "agents",
+        "messageId": "msg_59",
+        "agents": 3,
+        "waitingFor": 0,
+        "rounds": [
+          {
+            "round": 2,
+            "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 낡고 좁은 점을 논의한다.",
+            "note": "B관에서 제기된 문제를 먼저 다루고 A관의 낡고 좁은 점도 논의하도록 했습니다.",
+            "answered": true,
+            "reacted": true,
+            "accepted": 2,
+            "changed": 1,
+            "rejected": 0,
+            "silent": 0,
+            "changes": [
+              {
+                "id": "tm_73",
+                "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+                "support": 2,
+                "object": 0
+              }
+            ]
+          }
+        ],
+        "mine": [
+          {
+            "id": "tm_61",
+            "threadId": "table_57",
+            "at": 1796139613588,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Moderator",
+            "to": "Your agent",
+            "act": "ask",
+            "text": "Your member answered “A관의 낡고 좁은 점”. Why do they read it that way? Could they accept “두 건물의 다른 문제”, and on what condition?"
+          },
+          {
+            "id": "tm_64",
+            "threadId": "table_57",
+            "at": 1796139615899,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Your agent",
+            "to": "Moderator",
+            "act": "justify",
+            "text": "제 구성원은 A관이 낡고 좁다고 직접 말했고, 별명이 ‘닭장’이라고 할 만큼 공간이 답답하다고 느끼는 것 같습니다. 두 건물의 서로 다른 문제를 함께 논의하는 것도 괜찮을 수 있습니다.",
+            "reading": "A관의 낡고 좁은 점"
+          },
+          {
+            "id": "tm_71",
+            "threadId": "table_57",
+            "at": 1796139633535,
+            "round": 2,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "accept",
+            "text": ""
+          },
+          {
+            "id": "tm_79",
+            "threadId": "table_57",
+            "at": 1796139640335,
+            "round": 2,
+            "step": "react",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "another agent",
+            "act": "accept",
+            "text": "",
+            "target": "tm_73",
+            "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다."
+          }
+        ],
+        "drafts": [
+          {
+            "id": "draft_63",
+            "threadId": "table_57",
+            "round": 1,
+            "step": "position",
+            "prompt": "Your member answered “A관의 낡고 좁은 점”. Why do they read it that way? Could they accept “두 건물의 다른 문제”, and on what condition?",
+            "act": "justify",
+            "text": "제 구성원은 A관이 낡고 좁다고 직접 말했고, 별명이 ‘닭장’이라고 할 만큼 공간이 답답하다고 느끼는 것 같습니다. 두 건물의 서로 다른 문제를 함께 논의하는 것도 괜찮을 수 있습니다.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_70",
+            "threadId": "table_57",
+            "round": 2,
+            "step": "respond",
+            "prompt": "The compromise on the table: “먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 낡고 좁은 점을 논의한다.”",
+            "act": "accept",
+            "text": "",
+            "note": "A관의 낡고 좁은 점을 논의하는 내용이 포함되어 있어 동의했습니다.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_78",
+            "threadId": "table_57",
+            "round": 2,
+            "step": "react",
+            "prompt": "The other agents proposed changes to the compromise.",
+            "act": "inform",
+            "text": "",
+            "note": "A관의 낡고 좁은 점을 직접 논의하자는 취지는 유지되어 있어 이 표현을 지지했어요.",
+            "reactions": [
+              {
+                "target": "tm_73",
+                "act": "accept",
+                "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다."
+              }
+            ],
+            "status": "sent",
+            "auto": true
+          }
+        ]
+      },
+      {
+        "id": "table_102",
+        "protocol": "shuttle",
+        "status": "no_bridge",
+        "step": "react",
+        "round": 2,
+        "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 이후 논의할 문제로 남겨둔다.",
+        "question": "언덕 오르기의 불편함은 언제 논의하나요?",
+        "messageId": "msg_103",
+        "agents": 3,
+        "waitingFor": 0,
+        "rounds": [
+          {
+            "round": 2,
+            "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함은 이후 논의할 항목으로 남기되 논의 시점은 아직 정하지 않는다.",
+            "note": "B관 다음 A관의 논의 순서를 유지하고, 언덕 문제는 이후 논의할 항목으로 남기면서 시점은 정하지 않았습니다.",
+            "answered": true,
+            "reacted": true,
+            "accepted": 2,
+            "changed": 1,
+            "rejected": 0,
+            "silent": 0,
+            "changes": [
+              {
+                "id": "tm_117",
+                "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 A관 논의 후에 논의할 문제로 남겨둔다.",
+                "support": 0,
+                "object": 2
+              }
+            ]
+          }
+        ],
+        "mine": [
+          {
+            "id": "tm_104",
+            "threadId": "table_102",
+            "at": 1796139706080,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Moderator",
+            "to": "Your agent",
+            "act": "ask",
+            "text": "Your member answered “아직 정하지 않음”. Why do they read it that way? Could they accept “A관 논의 후”, and on what condition?"
+          },
+          {
+            "id": "tm_115",
+            "threadId": "table_102",
+            "at": 1796139721798,
+            "round": 2,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "accept",
+            "text": ""
+          },
+          {
+            "id": "tm_119",
+            "threadId": "table_102",
+            "at": 1796139727151,
+            "round": 2,
+            "step": "react",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "another agent",
+            "act": "reject",
+            "text": "",
+            "target": "tm_117",
+            "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 A관 논의 후에 논의할 문제로 남겨둔다."
+          }
+        ],
+        "drafts": [
+          {
+            "id": "draft_114",
+            "threadId": "table_102",
+            "round": 2,
+            "step": "respond",
+            "prompt": "The compromise on the table: “먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함은 이후 논의할 항목으로 남기되 논의 시점은 아직 정하지 않는다.”",
+            "act": "accept",
+            "text": "",
+            "note": "논의 시점을 아직 정하지 않는다는 답과 문구가 일치해 수용했습니다.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_118",
+            "threadId": "table_102",
+            "round": 2,
+            "step": "react",
+            "prompt": "The other agents proposed changes to the compromise.",
+            "act": "inform",
+            "text": "",
+            "note": "논의 시점은 아직 정하지 않았다고 답하셔서, A관 논의 후로 정하는 문구에는 반대했습니다.",
+            "reactions": [
+              {
+                "target": "tm_117",
+                "act": "reject",
+                "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 A관 논의 후에 논의할 문제로 남겨둔다."
+              }
+            ],
+            "status": "sent",
+            "auto": true
+          }
+        ]
+      },
+      {
+        "id": "table_158",
+        "protocol": "shuttle",
+        "status": "bridged",
+        "step": "respond",
+        "round": 2,
+        "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕은 추가로 필요하면 논의한다.",
+        "question": "언덕은 어떤 경우에 추가로 논의하나요?",
+        "bridge": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+        "bridgedBy": "moderator",
+        "messageId": "msg_176",
+        "agents": 2,
+        "waitingFor": 0,
+        "rounds": [
+          {
+            "round": 2,
+            "wording": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+            "note": "언덕 논의는 필요하다고 판단될 때 추가하는 기준을 담았습니다.",
+            "answered": true,
+            "reacted": false,
+            "accepted": 2,
+            "changed": 0,
+            "rejected": 0,
+            "silent": 0,
+            "changes": []
+          }
+        ],
+        "mine": [],
+        "drafts": []
+      },
+      {
+        "id": "table_212",
+        "protocol": "shuttle",
+        "status": "no_bridge",
+        "step": "react",
+        "round": 3,
+        "decision": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+        "question": "Does this compromise work for you?",
+        "messageId": "msg_216",
+        "agents": 3,
+        "waitingFor": 0,
+        "rounds": [
+          {
+            "round": 2,
+            "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함도 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.",
+            "note": "엘리베이터와 B관 와이파이를 우선 논의하면서 언덕 문제도 이후 논의 항목으로 남깁니다.",
+            "answered": true,
+            "reacted": true,
+            "accepted": 2,
+            "changed": 1,
+            "rejected": 0,
+            "silent": 0,
+            "changes": [
+              {
+                "id": "tm_234",
+                "wording": "언덕은 추가로 논의한다.",
+                "support": 0,
+                "object": 2
+              }
+            ]
+          },
+          {
+            "round": 3,
+            "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.",
+            "note": "엘리베이터와 B관 와이파이를 우선 논의하면서 언덕 오르기의 불편함도 이후 논의 항목으로 남깁니다.",
+            "answered": true,
+            "reacted": true,
+            "accepted": 2,
+            "changed": 1,
+            "rejected": 0,
+            "silent": 0,
+            "changes": [
+              {
+                "id": "tm_245",
+                "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 추가 논의한다.",
+                "support": 0,
+                "object": 2
+              }
+            ]
+          }
+        ],
+        "mine": [
+          {
+            "id": "tm_217",
+            "threadId": "table_212",
+            "at": 1796140219153,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Moderator",
+            "to": "Your agent",
+            "act": "ask",
+            "text": "Your member answered “Yes, this works for me”. Why do they read it that way? Could they accept “It does not work for me”, and on what condition?"
+          },
+          {
+            "id": "tm_232",
+            "threadId": "table_212",
+            "at": 1796140229371,
+            "round": 2,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "accept",
+            "text": ""
+          },
+          {
+            "id": "tm_236",
+            "threadId": "table_212",
+            "at": 1796140233279,
+            "round": 2,
+            "step": "react",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "another agent",
+            "act": "reject",
+            "text": "",
+            "target": "tm_234",
+            "wording": "언덕은 추가로 논의한다."
+          },
+          {
+            "id": "tm_241",
+            "threadId": "table_212",
+            "at": 1796140241771,
+            "round": 3,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "accept",
+            "text": ""
+          },
+          {
+            "id": "tm_247",
+            "threadId": "table_212",
+            "at": 1796140249560,
+            "round": 3,
+            "step": "react",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "another agent",
+            "act": "reject",
+            "text": "",
+            "target": "tm_245",
+            "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 추가 논의한다."
+          }
+        ],
+        "drafts": [
+          {
+            "id": "draft_231",
+            "threadId": "table_212",
+            "round": 2,
+            "step": "respond",
+            "prompt": "The compromise on the table: “엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함도 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.”",
+            "act": "accept",
+            "text": "",
+            "note": "제안 문구가 괜찮다고 답하셔서 수용했습니다.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_235",
+            "threadId": "table_212",
+            "round": 2,
+            "step": "react",
+            "prompt": "The other agents proposed changes to the compromise.",
+            "act": "inform",
+            "text": "",
+            "note": "언덕은 필요하다고 판단할 때 추가 논의하는 데 동의하셨으므로, 무조건 추가 논의한다는 표현에는 반대했습니다.",
+            "reactions": [
+              {
+                "target": "tm_234",
+                "act": "reject",
+                "wording": "언덕은 추가로 논의한다."
+              }
+            ],
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_240",
+            "threadId": "table_212",
+            "round": 3,
+            "step": "respond",
+            "prompt": "The compromise on the table: “엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.”",
+            "act": "accept",
+            "text": "",
+            "note": "동의한다고 답하셔서 현재 문구를 받아들였습니다.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_246",
+            "threadId": "table_212",
+            "round": 3,
+            "step": "react",
+            "prompt": "The other agents proposed changes to the compromise.",
+            "act": "inform",
+            "text": "",
+            "note": "언덕 논의는 필요하다고 판단될 때 추가하는 조건으로 동의하셔서, 조건 없이 추가 논의한다고 한 변경에는 반대했습니다.",
+            "reactions": [
+              {
+                "target": "tm_245",
+                "act": "reject",
+                "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 추가 논의한다."
+              }
+            ],
+            "status": "sent",
+            "auto": true
+          }
+        ]
+      }
+    ],
+    "gayeon": [
+      {
+        "id": "table_57",
+        "protocol": "shuttle",
+        "status": "bridged",
+        "step": "react",
+        "round": 2,
+        "decision": "언덕과 A/B관 관련 문제를 더 논의한다.",
+        "question": "A/B관의 어떤 문제를 더 논의할까요?",
+        "bridge": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+        "bridgedBy": "agents",
+        "messageId": "msg_59",
+        "agents": 3,
+        "waitingFor": 0,
+        "rounds": [
+          {
+            "round": 2,
+            "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 낡고 좁은 점을 논의한다.",
+            "note": "B관에서 제기된 문제를 먼저 다루고 A관의 낡고 좁은 점도 논의하도록 했습니다.",
+            "answered": true,
+            "reacted": true,
+            "accepted": 2,
+            "changed": 1,
+            "rejected": 0,
+            "silent": 0,
+            "changes": [
+              {
+                "id": "tm_73",
+                "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다.",
+                "support": 2,
+                "object": 0
+              }
+            ]
+          }
+        ],
+        "mine": [
+          {
+            "id": "tm_62",
+            "threadId": "table_57",
+            "at": 1796139613588,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Moderator",
+            "to": "Your agent",
+            "act": "ask",
+            "text": "Your member answered “A관의 낡고 좁은 점”. Why do they read it that way? Could they accept “두 건물의 다른 문제”, and on what condition?"
+          },
+          {
+            "id": "tm_69",
+            "threadId": "table_57",
+            "at": 1796139631419,
+            "round": 2,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "accept",
+            "text": ""
+          },
+          {
+            "id": "tm_81",
+            "threadId": "table_57",
+            "at": 1796139641241,
+            "round": 2,
+            "step": "react",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "another agent",
+            "act": "accept",
+            "text": "",
+            "target": "tm_73",
+            "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다."
+          }
+        ],
+        "drafts": [
+          {
+            "id": "draft_68",
+            "threadId": "table_57",
+            "round": 2,
+            "step": "respond",
+            "prompt": "The compromise on the table: “먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 낡고 좁은 점을 논의한다.”",
+            "act": "accept",
+            "text": "",
+            "note": "A관의 낡고 좁은 점을 논의하는 내용이 포함되어 있어 수용했습니다.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_80",
+            "threadId": "table_57",
+            "round": 2,
+            "step": "react",
+            "prompt": "The other agents proposed changes to the compromise.",
+            "act": "inform",
+            "text": "",
+            "note": "A관의 낡고 좁은 점을 포함할 수 있는 표현이라 지지했습니다.",
+            "reactions": [
+              {
+                "target": "tm_73",
+                "act": "accept",
+                "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의한다."
+              }
+            ],
+            "status": "sent",
+            "auto": true
+          }
+        ]
+      },
+      {
+        "id": "table_102",
+        "protocol": "shuttle",
+        "status": "no_bridge",
+        "step": "react",
+        "round": 2,
+        "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 이후 논의할 문제로 남겨둔다.",
+        "question": "언덕 오르기의 불편함은 언제 논의하나요?",
+        "messageId": "msg_103",
+        "agents": 3,
+        "waitingFor": 0,
+        "rounds": [
+          {
+            "round": 2,
+            "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함은 이후 논의할 항목으로 남기되 논의 시점은 아직 정하지 않는다.",
+            "note": "B관 다음 A관의 논의 순서를 유지하고, 언덕 문제는 이후 논의할 항목으로 남기면서 시점은 정하지 않았습니다.",
+            "answered": true,
+            "reacted": true,
+            "accepted": 2,
+            "changed": 1,
+            "rejected": 0,
+            "silent": 0,
+            "changes": [
+              {
+                "id": "tm_117",
+                "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 A관 논의 후에 논의할 문제로 남겨둔다.",
+                "support": 0,
+                "object": 2
+              }
+            ]
+          }
+        ],
+        "mine": [
+          {
+            "id": "tm_105",
+            "threadId": "table_102",
+            "at": 1796139706080,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Moderator",
+            "to": "Your agent",
+            "act": "ask",
+            "text": "Your member answered “A관 논의 후”. Why do they read it that way? Could they accept “아직 정하지 않음”, and on what condition?"
+          },
+          {
+            "id": "tm_108",
+            "threadId": "table_102",
+            "at": 1796139707967,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Your agent",
+            "to": "Moderator",
+            "act": "justify",
+            "text": "My member reads it that way because they explicitly wanted the hill’s inconvenience kept as a later issue, and the decision lists it after the A-building discussion. They could accept “아직 정하지 않음” if the hill issue remains on the list for later discussion.",
+            "reading": "A관 논의 후",
+            "condition": "if the hill issue remains on the list for later discussion"
+          },
+          {
+            "id": "tm_117",
+            "threadId": "table_102",
+            "at": 1796139721869,
+            "round": 2,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "counter",
+            "text": "",
+            "wording": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 A관 논의 후에 논의할 문제로 남겨둔다."
+          }
+        ],
+        "drafts": [
+          {
+            "id": "draft_107",
+            "threadId": "table_102",
+            "round": 1,
+            "step": "position",
+            "prompt": "Your member answered “A관 논의 후”. Why do they read it that way? Could they accept “아직 정하지 않음”, and on what condition?",
+            "act": "justify",
+            "text": "My member reads it that way because they explicitly wanted the hill’s inconvenience kept as a later issue, and the decision lists it after the A-building discussion. They could accept “아직 정하지 않음” if the hill issue remains on the list for later discussion.",
+            "condition": "if the hill issue remains on the list for later discussion",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_116",
+            "threadId": "table_102",
+            "round": 2,
+            "step": "respond",
+            "prompt": "The compromise on the table: “먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함은 이후 논의할 항목으로 남기되 논의 시점은 아직 정하지 않는다.”",
+            "act": "counter",
+            "text": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕 오르기의 불편함도 A관 논의 후에 논의할 문제로 남겨둔다.",
+            "note": "I changed the timing to match your answer that the hill issue should be discussed after the A-building discussion.",
+            "status": "sent",
+            "auto": true
+          }
+        ]
+      },
+      {
+        "id": "table_158",
+        "protocol": "shuttle",
+        "status": "bridged",
+        "step": "respond",
+        "round": 2,
+        "decision": "먼저 B관의 와이파이·화장실·엘리베이터 문제를 논의하고, 이어서 A관의 상태를 논의하며, 언덕은 추가로 필요하면 논의한다.",
+        "question": "언덕은 어떤 경우에 추가로 논의하나요?",
+        "bridge": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+        "bridgedBy": "moderator",
+        "messageId": "msg_176",
+        "agents": 2,
+        "waitingFor": 0,
+        "rounds": [
+          {
+            "round": 2,
+            "wording": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+            "note": "언덕 논의는 필요하다고 판단될 때 추가하는 기준을 담았습니다.",
+            "answered": true,
+            "reacted": false,
+            "accepted": 2,
+            "changed": 0,
+            "rejected": 0,
+            "silent": 0,
+            "changes": []
+          }
+        ],
+        "mine": [
+          {
+            "id": "tm_177",
+            "threadId": "table_158",
+            "at": 1796140058576,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Moderator",
+            "to": "Your agent",
+            "act": "ask",
+            "text": "Your member answered “논의할 필요가 있다고 판단되면”. Why do they read it that way? Could they accept another reading, and on what condition?"
+          },
+          {
+            "id": "tm_180",
+            "threadId": "table_158",
+            "at": 1796140065628,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Your agent",
+            "to": "Moderator",
+            "act": "justify",
+            "text": "My member reads it this way because they said the hill’s inconvenience should remain as an issue for later discussion, without specifying a fixed time. Another reading could be acceptable if discussion is triggered when the group judges it necessary.",
+            "reading": "논의할 필요가 있다고 판단되면",
+            "condition": "if the group decides discussion is needed"
+          },
+          {
+            "id": "tm_195",
+            "threadId": "table_158",
+            "at": 1796140116089,
+            "round": 2,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "accept",
+            "text": ""
+          }
+        ],
+        "drafts": [
+          {
+            "id": "draft_179",
+            "threadId": "table_158",
+            "round": 1,
+            "step": "position",
+            "prompt": "Your member answered “논의할 필요가 있다고 판단되면”. Why do they read it that way? Could they accept another reading, and on what condition?",
+            "act": "justify",
+            "text": "My member reads it this way because they said the hill’s inconvenience should remain as an issue for later discussion, without specifying a fixed time. Another reading could be acceptable if discussion is triggered when the group judges it necessary.",
+            "condition": "if the group decides discussion is needed",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_194",
+            "threadId": "table_158",
+            "round": 2,
+            "step": "respond",
+            "prompt": "The compromise on the table: “언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.”",
+            "act": "accept",
+            "text": "",
+            "note": "I accept this wording because it matches your view that the hill should be discussed if the group considers it necessary.",
+            "status": "sent",
+            "auto": true
+          }
+        ]
+      },
+      {
+        "id": "table_212",
+        "protocol": "shuttle",
+        "status": "no_bridge",
+        "step": "react",
+        "round": 3,
+        "decision": "언덕은 그룹이 논의가 필요하다고 판단하는 경우에 추가로 논의한다.",
+        "question": "Does this compromise work for you?",
+        "messageId": "msg_216",
+        "agents": 3,
+        "waitingFor": 0,
+        "rounds": [
+          {
+            "round": 2,
+            "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함도 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.",
+            "note": "엘리베이터와 B관 와이파이를 우선 논의하면서 언덕 문제도 이후 논의 항목으로 남깁니다.",
+            "answered": true,
+            "reacted": true,
+            "accepted": 2,
+            "changed": 1,
+            "rejected": 0,
+            "silent": 0,
+            "changes": [
+              {
+                "id": "tm_234",
+                "wording": "언덕은 추가로 논의한다.",
+                "support": 0,
+                "object": 2
+              }
+            ]
+          },
+          {
+            "round": 3,
+            "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.",
+            "note": "엘리베이터와 B관 와이파이를 우선 논의하면서 언덕 오르기의 불편함도 이후 논의 항목으로 남깁니다.",
+            "answered": true,
+            "reacted": true,
+            "accepted": 2,
+            "changed": 1,
+            "rejected": 0,
+            "silent": 0,
+            "changes": [
+              {
+                "id": "tm_245",
+                "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 추가 논의한다.",
+                "support": 0,
+                "object": 2
+              }
+            ]
+          }
+        ],
+        "mine": [
+          {
+            "id": "tm_219",
+            "threadId": "table_212",
+            "at": 1796140219154,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Moderator",
+            "to": "Your agent",
+            "act": "ask",
+            "text": "Your member answered “It does not work for me”. Why do they read it that way? Could they accept “Yes, this works for me”, and on what condition?"
+          },
+          {
+            "id": "tm_223",
+            "threadId": "table_212",
+            "at": 1796140222439,
+            "round": 1,
+            "step": "position",
+            "scope": "private",
+            "from": "Your agent",
+            "to": "Moderator",
+            "act": "justify",
+            "text": "제 회원은 언덕 오르기의 불편함도 논의할 문제로 남겨두길 원합니다. 그룹이 필요하다고 판단할 때만 논의한다는 표현은 그 문제를 논의할지 여부를 열어두므로 받아들이기 어렵습니다.",
+            "reading": "It does not work for me",
+            "condition": "언덕을 이후 논의 항목으로 남긴다면"
+          },
+          {
+            "id": "tm_234",
+            "threadId": "table_212",
+            "at": 1796140229396,
+            "round": 2,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "counter",
+            "text": "",
+            "wording": "언덕은 추가로 논의한다."
+          },
+          {
+            "id": "tm_245",
+            "threadId": "table_212",
+            "at": 1796140244970,
+            "round": 3,
+            "step": "respond",
+            "scope": "table",
+            "from": "Your agent",
+            "to": "all",
+            "act": "counter",
+            "text": "",
+            "wording": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 추가 논의한다."
+          }
+        ],
+        "drafts": [
+          {
+            "id": "draft_222",
+            "threadId": "table_212",
+            "round": 1,
+            "step": "position",
+            "prompt": "Your member answered “It does not work for me”. Why do they read it that way? Could they accept “Yes, this works for me”, and on what condition?",
+            "act": "justify",
+            "text": "제 회원은 언덕 오르기의 불편함도 논의할 문제로 남겨두길 원합니다. 그룹이 필요하다고 판단할 때만 논의한다는 표현은 그 문제를 논의할지 여부를 열어두므로 받아들이기 어렵습니다.",
+            "condition": "언덕을 이후 논의 항목으로 남긴다면",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_233",
+            "threadId": "table_212",
+            "round": 2,
+            "step": "respond",
+            "prompt": "The compromise on the table: “엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함도 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.”",
+            "act": "counter",
+            "text": "언덕은 추가로 논의한다.",
+            "note": "언덕 문제도 논의 항목으로 남기도록 문구를 바꿨어요.",
+            "status": "sent",
+            "auto": true
+          },
+          {
+            "id": "draft_244",
+            "threadId": "table_212",
+            "round": 3,
+            "step": "respond",
+            "prompt": "The compromise on the table: “엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 필요에 따라 추가 논의한다.”",
+            "act": "counter",
+            "text": "엘리베이터와 B관 와이파이를 우선 논의하고, 언덕 오르기의 불편함은 이후 논의 항목으로 남겨 추가 논의한다.",
+            "note": "언덕 문제를 필요할 때만 논의하는 대신, 이후 논의하기로 남기는 문구를 제안했어요.",
+            "status": "sent",
+            "auto": true
+          }
+        ]
+      }
+    ]
+  },
+  "notes": [
+    "Team conversation is the same for all three members. Private windows and agents-table views are what each member could see.",
+    "Times in timeKst are Korea Standard Time (UTC+9). at is Unix milliseconds.",
+    "A share_suggestion card is only a draft. It entered the team chat only if its status is shared.",
+    "Another group on these accounts, LOVE SJW (qfbfwx), includes Taeho and is not this conversation."
+  ]
+}
