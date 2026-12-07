@@ -814,10 +814,6 @@ input:focus {
   border-color: var(--agent-line);
 }
 
-.agent-panel .thread {
-  gap: 18px;
-}
-
 .private-note {
   --thought-fill: var(--surface);
   display: grid;
@@ -1007,6 +1003,45 @@ input:focus {
   padding: 14px;
 }
 
+.chat-thread-frame {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-thread-frame > .thread {
+  display: block;
+  padding: 0;
+}
+
+.chat-thread-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100%;
+  padding: 14px;
+}
+
+.agent-panel .chat-thread-content { gap: 18px; }
+
+.jump-unread {
+  position: absolute;
+  bottom: 8px;
+  align-self: center;
+  padding: 5px 12px;
+  border: 1px solid var(--brand-line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--brand);
+  box-shadow: var(--shadow-sm);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.agent-panel .jump-unread { color: var(--agent); border-color: var(--agent-line); }
+
 .empty {
   margin: auto;
   max-width: 220px;
@@ -1167,11 +1202,6 @@ input:focus {
   background: rgba(16, 24, 40, 0.05);
 }
 
-.bubble-row.team.mine .quote-card {
-  border-left-color: rgba(255, 255, 255, 0.8);
-  background: rgba(255, 255, 255, 0.16);
-}
-
 .bubble-row.user .quote-card {
   border-left-color: rgba(255, 255, 255, 0.8);
   background: rgba(255, 255, 255, 0.16);
@@ -1222,6 +1252,19 @@ input:focus {
 .quote-card.attached .quote-author { color: var(--brand); }
 .agent-composer .quote-author { color: var(--agent); }
 .quote-card.attached:not(.open) .quote-text { -webkit-line-clamp: 1; }
+
+.quote-card.inline-quote {
+  padding: 0;
+  margin: 0 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.composer .inline-quote { margin: 0 4px 4px; }
+.inline-quote .quote-body { display: flex; align-items: baseline; gap: 6px; }
+.inline-quote .quote-author { max-width: 45%; overflow-wrap: anywhere; }
+.inline-quote .quote-text { flex: 1; min-width: 0; }
+.inline-quote:not(.open) .quote-text { -webkit-line-clamp: 1; }
 
 @keyframes pop {
   from {

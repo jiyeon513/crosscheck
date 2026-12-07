@@ -83,7 +83,9 @@ export function Bubble({
 }) {
   const drag = messageDrag("team", author, text || quote?.text || "", onDragState, messageId);
   const content = <>
-    {quote && <QuoteCard author={quote.author} text={quote.text} />}
+    {quote && (!activity && quote.text === text
+      ? <p className="quote-author">↪ {quote.author}</p>
+      : <QuoteCard author={quote.author} text={quote.text} inline={!activity} />)}
     {text && <p className="bubble-text">{text}</p>}
     {attachments?.length ? <AttachmentList items={attachments} /> : null}
   </>;
@@ -130,12 +132,14 @@ function QuoteCard({
   text,
   label = "↪",
   attached = false,
+  inline = false,
   onClear,
 }: {
   author: string;
   text: string;
   label?: string;
   attached?: boolean;
+  inline?: boolean;
   onClear?: () => void;
 }) {
   const textRef = useRef<HTMLParagraphElement | null>(null);
@@ -163,7 +167,7 @@ function QuoteCard({
   }
 
   return (
-    <div className={["quote-card", attached ? "attached" : "", open ? "open" : ""].filter(Boolean).join(" ")}>
+    <div className={["quote-card", attached ? "attached" : "", inline ? "inline-quote" : "", open ? "open" : ""].filter(Boolean).join(" ")}>
       <div
         className={expandable ? "quote-body expandable" : "quote-body"}
         onClick={expandable ? toggle : undefined}
@@ -263,6 +267,7 @@ export function Composer({
           text={quote.text}
           label={quoteLabel ?? "↪"}
           attached
+          inline={tone === "team"}
           onClear={onClearQuote}
         />
       ) : null}
@@ -359,6 +364,13 @@ export function Typing({ label, showLabel = false }: { label: string; showLabel?
 }
 
 function setDragGhost(event: DragEvent, author: string, text: string, from: Source) {
+  if (from === "agent") {
+    const speaker = event.currentTarget.closest(".private-note")?.querySelector(".private-speaker");
+    if (speaker) {
+      event.dataTransfer.setDragImage(speaker, 0, 0);
+      return;
+    }
+  }
   const ghost = document.createElement("div");
   ghost.className = `drag-ghost ${from}`;
   const head = document.createElement("div");
