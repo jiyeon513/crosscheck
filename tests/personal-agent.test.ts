@@ -131,3 +131,10 @@ test("missing or malformed live output never becomes a scripted private answer",
   await assert.rejects(personal.chat(input, undefined, returns({ reply: "" })));
   await assert.rejects(personal.chat(input, undefined, async () => { throw new Error("Provider unavailable"); }), /Provider unavailable/);
 });
+
+test("a translated draft cannot expose a private message ID", async () => {
+  const input = { ...base, stage: "ideation" as const, message: "팀에 공유할 영어 초안으로 번역해줘." };
+  await assert.rejects(personal.chat(input, undefined, returns({
+    reply_mode: "translation_draft", reply: "Count visitors as described in p_2.", share_draft: null, concern: null,
+  })), /invalid response/);
+});

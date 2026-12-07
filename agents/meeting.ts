@@ -75,6 +75,8 @@ export class Meeting {
   private typing = new Map<string, number>();
   private chatJobs = new Map<string, Promise<void>>();
   private lastProactiveAt = new Map<string, number>();
+  /** Verified source passages already used in this meeting. Kept out of cards and room views. */
+  private readonly suggestedPassages = new Set<string>();
   private anglesAsked: string[] = [];
   private userMsgsAtLastAngleRun = 0;
   private angleBusy = false;
@@ -436,9 +438,8 @@ export class Meeting {
   }
 
   private async offerCurrent(user: string, source: Exclude<ShareSuggestionCard["source"], "chat">, evidenceRequired: boolean,
-    decide: (context: ReturnType<Meeting["ownerContext"]>) => Promise<{
-      nudge: string; draft: string; evidenceIds: string[];
-    } | null>, relayedPost?: GroupMessage): Promise<boolean> {
+    decide: (context: ReturnType<Meeting["ownerContext"]>) => Promise<personal.Suggestion | null>,
+    relayedPost?: GroupMessage): Promise<boolean> {
     const initialCheck = this.check;
     const initial = this.ownerContext(user);
     const eligible = new Set([
@@ -456,7 +457,7 @@ export class Meeting {
       if (source === "group_question" && (this.stage !== "ideation" || this.check !== initialCheck)) return false;
       if (source === "react" && !this.cooledDown(user)) return false;
       if (this.group.length === context.group.length) {
-        return this.addSuggestion(user, source, result.nudge, result.draft, result.evidenceIds, {
+        return this.addSuggestion(user, source, result.nudge, result.draft, result.evidence, {
           relayedQuestion: relayedPost && { author: relayedPost.author, text: relayedPost.text },
         });
       }
@@ -851,17 +852,24 @@ export class Meeting {
 
   /** Commit a private draft after checking the latest group and private history for concurrent duplicates. */
   private addSuggestion(user: string, source: ShareSuggestionCard["source"], nudge: string, draft: string,
-                        evidenceIds: string[], context: Pick<ShareSuggestionCard, "checkId" | "relayedQuestion"> = {}): boolean {
+                        evidence: personal.Suggestion["evidence"], context: Pick<ShareSuggestionCard, "checkId" | "relayedQuestion"> = {}): boolean {
     if (source !== "chat") {
       const normalize = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]+/gu, "");
       const equivalent = (s: string) => normalize(s) === normalize(draft);
       if (this.group.some(m => equivalent(m.text)) ||
-          this.cards(user).some(c => c.kind === "share_suggestion" && c.source !== "chat" &&
-            (equivalent(c.draft) || (evidenceIds.length > 0 && c.evidenceIds?.length === evidenceIds.length &&
-             evidenceIds.every(id => c.evidenceIds!.includes(id)))))) return false;
+          this.cards(user).some(c => c.kind === "share_suggestion" && c.source !== "chat" && equivalent(c.draft))) return false;
+      if (evidence.length) {
+        // A single message may contain several ideas. Compare the specific cited passages across triggers.
+        const passages = evidence.map(({ id, quote }) => [id, quote.replace(/[.!?。！？]+$/u, "").trimEnd()]);
+        passages.sort(([a], [b]) => a.localeCompare(b));
+        const key = JSON.stringify([user, passages]);
+        if (this.suggestedPassages.has(key)) return false;
+        this.suggestedPassages.add(key);
+      }
       this.lastProactiveAt.set(user, this.now());
     }
-    this.addCard(user, { kind: "share_suggestion", id: this.nextId("card"), source, nudge, draft, status: "open", evidenceIds, ...context });
+    this.addCard(user, { kind: "share_suggestion", id: this.nextId("card"), source, nudge, draft, status: "open",
+      evidenceIds: evidence.map(e => e.id), ...context });
     return true;
   }
 

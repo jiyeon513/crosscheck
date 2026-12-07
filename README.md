@@ -11,7 +11,7 @@ Built with React 19 + Vite (web), Node 20 + TypeScript (server and agents), and 
 | Feature | What the member sees |
 |---|---|
 | **Groups and meetings** | Create a group, share the invitation code, schedule meetings. Each group has one ongoing team chat and a decision log per meeting. |
-| **Task 1 · Think privately** | A private chat with your Personal Agent. It answers in your language, and can offer a *Draft for the team* (in the team's language) or a *Concern* you can raise with your name or anonymously. |
+| **Task 1 · Think privately** | Ask your Personal Agent questions, develop an idea, or paste or select a message and ask for an English translation. To get an editable English card, ask for a translation to share with the team. You choose when to post a draft or raise a concern. |
 | **Task 2 · Missing angles** | When the chat goes quiet, or anyone presses **◆ → Ask about an angle**, the Moderator asks every Personal Agent whether its member already has an idea the team has not heard. Matching members get a private card with an editable draft. |
 | **Task 3 · Agreement check** | When the team settles on something, the Moderator asks everyone, privately, about the part people might read differently. It reports only a count ("Agreement 2/3"), never who answered what. A change in the chat opens a new version; a request to change pauses the check. |
 | **Agents' table** | After a split check, the agents look for a compromise: each agent gives its member's reason to the Moderator alone, then the agents answer the Moderator's compromise without names. Anything drawn from private notes waits for the member's approval. An accepted compromise goes back to the team as a new check. |
@@ -24,7 +24,7 @@ Built with React 19 + Vite (web), Node 20 + TypeScript (server and agents), and 
 | Reads | The team chat only | The team chat and its own member's private window | The team chat only |
 | Does | Detects decisions, runs agreement checks, finds missing angles, runs the agents' table | Replies privately, suggests drafts and concerns, answers checks and the table for its member | Reviews a check question before it opens, and the follow-up after a split |
 | Never | Reads private chats or names who said what | Posts in the team chat; only the member can share | Posts anything itself |
-| Default model | `openai/gpt-6-luna` | `openai/gpt-6-luna` | `anthropic/claude-opus-5.5` |
+| Default model | `openai/gpt-6-luna` | `openai/gpt-6.2-astra` | `anthropic/claude-opus-5.5` |
 
 The privacy boundary is enforced in code, not only in prompts: the Moderator's inputs are built from the team chat alone, and only short labels cross from a Personal Agent to the Moderator. Design notes: [docs/agents-design.md](docs/agents-design.md), [docs/design-direction.md](docs/design-direction.md).
 
@@ -91,7 +91,7 @@ Open http://localhost:5173, create an account and a group, and share the invitat
 |---|---|---|
 | `OPENROUTER_API_KEY` | — | Required for the agents |
 | `LLM_MODEL` | `openai/gpt-6-luna` | Moderator model |
-| `PERSONAL_LLM_MODEL` | `openai/gpt-6-luna` | Personal Agent model (must support strict JSON schema) |
+| `PERSONAL_LLM_MODEL` | `openai/gpt-6.2-astra` | Personal Agent model (must support strict JSON schema) |
 | `CRITIC_LLM_MODEL` | `anthropic/claude-opus-5.5` | Critic model |
 | `CRITIC_MODE` | `risk` | `risk` (only when code checks find a problem), `always`, or `off` |
 | `DATA_DIR` | `./data` | Where `crosscheck.json` and uploads are stored |

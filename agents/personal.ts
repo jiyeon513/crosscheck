@@ -25,6 +25,7 @@ function record(properties: Record<string, unknown>) {
 }
 const evidenceSchema = { type: "array", items: record({ id: string, quote: string }) };
 const chatSchema = record({
+  reply_mode: { type: "string", enum: ["conversation", "translation", "translation_draft"] },
   reply: string, share_draft: nullableString,
   concern: { anyOf: [record({ label: string, draft: string }), { type: "null" }] },
 });
@@ -180,6 +181,13 @@ export async function chat(input: ChatInput, log?: Log, generate: Generate = cal
       ...context(input, input.message), stage: input.stage, message: input.message, reference: cardContext(input.reference), intent: input.intent ?? null,
     }, chatSchema, log);
     requireFormat(isObject(data) && nonblank(data.reply), "empty reply");
+    const reply = data.reply.trim();
+    // A translation follows the requested target language, which can differ from both chat languages.
+    if (data.reply_mode === "translation" || data.reply_mode === "translation_draft") {
+      requireFormat(!containsInternalId(input, reply, input.reference), "internal id in translation");
+      return { reply, share_draft: data.reply_mode === "translation_draft" ? reply : null, concern: null };
+    }
+    requireFormat(data.reply_mode === undefined || data.reply_mode === "conversation", "unknown reply mode");
     requireFormat(data.share_draft === null || nonblank(data.share_draft), "blank share_draft");
     let concern: ChatResult["concern"] = null;
     if (data.concern !== null) {
@@ -197,11 +205,11 @@ export async function chat(input: ChatInput, log?: Log, generate: Generate = cal
       !containsInternalId(input, [data.reply, draft, concern?.draft, concern?.label].join(" "), input.reference),
       "internal id in text",
     );
-    return { reply: data.reply.trim(), share_draft: draft, concern };
+    return { reply, share_draft: draft, concern };
   });
 }
 
-type Suggestion = { nudge: string; draft: string; evidenceIds: string[] };
+export type Suggestion = { nudge: string; draft: string; evidenceIds: string[]; evidence: Evidence[] };
 function comparable(text: string) {
   return norm(text.normalize("NFKC"));
 }
@@ -238,19 +246,20 @@ async function suggest(input: Base, prompt: string, trigger: object, brainstorm:
   // If every cited private contribution is already a public post, rephrasing it is not a new contribution.
   const privateIds = new Set(input.privateHistory.filter(m => m.role === "user").map(m => m.id));
   if (evidence.length && evidence.every(e => privateIds.has(e.id) && publicTexts.has(comparable(e.quote)))) return null;
-  if (input.recentSuggestions?.some(s => comparable(s.nudge) === nudge || comparable(s.draft) === draft)) return null;
-  return { nudge: data.nudge.trim(), draft: data.draft.trim(), evidenceIds: evidence.map(e => e.id) };
+  if (input.recentSuggestions?.some(s => comparable(s.draft) === draft ||
+    (data.kind === "brainstorm" && comparable(s.nudge) === nudge))) return null;
+  return { nudge: data.nudge.trim(), draft: data.draft.trim(), evidenceIds: evidence.map(e => e.id), evidence };
 }
 
-export async function react(input: ReactInput, log?: Log, generate: Generate = callPersonalJSON): Promise<ReactResult & { evidenceIds: string[] }> {
+export async function react(input: ReactInput, log?: Log, generate: Generate = callPersonalJSON): Promise<ReactResult & Suggestion> {
   const item = input.newMessage.author === input.user ? null
     : await suggest(input, "personal/react", { newMessage: input.newMessage }, false, generate, log);
-  return item ? { suggest: true, ...item } : { suggest: false, nudge: "", draft: "", evidenceIds: [] };
+  return item ? { suggest: true, ...item } : { suggest: false, nudge: "", draft: "", evidenceIds: [], evidence: [] };
 }
 
-export async function angleReply(input: AngleReplyInput, log?: Log, generate: Generate = callPersonalJSON): Promise<AngleReply & { evidenceIds: string[] }> {
+export async function angleReply(input: AngleReplyInput, log?: Log, generate: Generate = callPersonalJSON): Promise<AngleReply & Suggestion> {
   const intent = input.intent ?? "find_contribution";
-  const none = { has_view: false, label: "", nudge: "", draft: "", evidenceIds: [] };
+  const none = { has_view: false, label: "", nudge: "", draft: "", evidenceIds: [], evidence: [] };
   const privateIds = new Set(input.privateHistory.filter(turn => turn.role === "user").map(turn => turn.id));
   if (input.requirePrivateIdea && !privateIds.size) return none;
 
