@@ -131,6 +131,7 @@ export function useFixtureGenerator(generator: FixtureGenerator): void {
 /** Personal Agent model. It must support strict JSON-schema output on OpenRouter. */
 export const PERSONAL_MODEL = "openai/gpt-6.2-astra";
 export function personalModel(): string {
+  if (process.env.RENDER === "true") return PERSONAL_MODEL;
   return process.env.PERSONAL_LLM_MODEL || PERSONAL_MODEL;
 }
 const OPENROUTER = "https://openrouter.ai/api/v1";

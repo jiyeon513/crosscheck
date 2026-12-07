@@ -161,9 +161,11 @@ export class Meeting {
     const job = (previous ?? Promise.resolve()).catch(() => {}).then(async () => {
       const check = this.checkOpen() ? this.check : null;
       const proposal = check ? { id: check.id, version: check.version, decision: check.decision } : undefined;
+      const candidate = reference ?? this.cards(user).reverse().find(c => c.kind === "share_suggestion" && c.source === "chat" && c.status === "open");
+      const currentDraft = candidate?.kind === "share_suggestion" && candidate.status === "open" ? candidate : undefined;
       const res = await personal.chat({
         ...this.ownerContext(user), stage: this.stage, message: (body + describeAttachments(attachments)).trim(),
-        reference, proposal, intent: options.intent,
+        reference, currentDraft: currentDraft?.draft, proposal, intent: options.intent,
       }, this.llmLog(`agent:${user}`)).catch((error: unknown) => {
         console.warn(`[CrossCheck] personal agent for ${user} failed:`, error instanceof Error ? error.message : error);
         throw new PersonalAgentUnavailable("Your agent could not answer just now. Please try again.");
@@ -173,7 +175,10 @@ export class Meeting {
       this.addPrivate(user, { type: "user", text: body, ...(attachments ? { attachments } : {}) });
       this.addPrivate(user, { type: "agent", text: res.reply });
       this.log("user_to_agent", `user:${user}`, `agent:${user}`, {});
-      if (res.share_draft) this.addSuggestion(user, "chat", "Draft for the team.", res.share_draft, [], { checkId: current });
+      if (res.share_draft) {
+        this.addSuggestion(user, "chat", "Draft for the team.", res.share_draft, [], { checkId: current });
+        if (res.revises_current_draft && currentDraft?.status === "open") currentDraft.status = "superseded";
+      }
       if (res.concern) this.addCard(user, { kind: "concern", id: this.nextId("card"), label: res.concern.label,
         draft: res.concern.draft, status: "open", checkId: current });
     });

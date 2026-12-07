@@ -142,6 +142,7 @@ export type Comparison = {
 export type ChatResult = {
   reply: string;
   share_draft: string | null;
+  revises_current_draft?: true;
   concern: { label: string; draft: string } | null;
 };
 
