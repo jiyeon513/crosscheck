@@ -25,11 +25,11 @@ function useRun(act: Act) {
   return { busy, error, run };
 }
 
-/** Below the team chat: the offer after a split, then the table as it happens. */
+/** Below the team chat: the offer after a split, then the table as it happens. Once it ends, it moves into the chat. */
 export function TableBelowChat({ table, act }: { table: ThreadView[]; act: Act }) {
   const [hidden, setHidden] = useState<string | null>(null);
   const latest = table[table.length - 1];
-  if (!latest || latest.status === "closed" || hidden === latest.id) return null;
+  if (!latest || latest.status === "closed" || hidden === latest.id || latest.resultMessageId) return null;
   if (latest.status === "offered") return <TableOffer thread={latest} act={act} onHide={() => setHidden(latest.id)} />;
   return <TableTalk thread={latest} onHide={latest.status === "talking" ? undefined : () => setHidden(latest.id)} />;
 }
@@ -156,7 +156,20 @@ function Compromise({ round, label, thread, latest }: { round: TableRound; label
   );
 }
 
-function TableTalk({ thread, onHide }: { thread: ThreadView; onHide?: () => void }) {
+/** In the chat, under the Moderator's result message: the finished table, folded; it opens on click. */
+export function TableResult({ thread }: { thread: ThreadView }) {
+  const n = thread.rounds.length;
+  return (
+    <details className="at-fold">
+      <summary>
+        See the agents’ table{n ? ` (${plural(n, "compromise", "compromises")})` : ""}
+      </summary>
+      <TableTalk thread={thread} inChat />
+    </details>
+  );
+}
+
+function TableTalk({ thread, onHide, inChat }: { thread: ThreadView; onHide?: () => void; inChat?: boolean }) {
   const rounds = thread.rounds;
   const latest = rounds[rounds.length - 1];
   const done = thread.status === "bridged";
@@ -188,13 +201,13 @@ function TableTalk({ thread, onHide }: { thread: ThreadView; onHide?: () => void
             {thread.bridgedBy === "agents" ? "The agents settled on a suggested edit" : `All ${thread.agents} agents accept this compromise`}
           </p>
           <p className="at-text-main">“{thread.bridge}”</p>
-          <p className="at-next">↓ Sent to the team as a new agreement check. Answer it in your own window.</p>
+          {inChat ? null : <p className="at-next">↓ Sent to the team as a new agreement check. Answer it in your own window.</p>}
         </article>
       ) : stuck ? (
         <article className="at-card">
           <p className="at-kicker">No compromise everyone accepts yet</p>
           {latest ? <p className="at-text-main">Last one: “{latest.wording}”</p> : null}
-          <p className="at-next stuck">Keep talking in the chat. When the team settles on a version, the Moderator checks it again.</p>
+          {inChat ? null : <p className="at-next stuck">Keep talking in the chat. When the team settles on a version, the Moderator checks it again.</p>}
         </article>
       ) : latest ? (
         <Compromise round={latest} label={rounds.length > 1 ? "Latest compromise" : "Compromise"} thread={thread} latest />
@@ -203,7 +216,7 @@ function TableTalk({ thread, onHide }: { thread: ThreadView; onHide?: () => void
       )}
 
       {earlier.length ? (
-        <details className="at-earlier">
+        <details className="at-earlier" open={inChat}>
           <summary>
             {done || stuck ? `How they got here (${plural(earlier.length, "compromise", "compromises")})` : `Earlier compromise (${earlier.length})`}
           </summary>

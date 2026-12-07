@@ -5,6 +5,7 @@
 // the signed-in member's own view of the room.
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { TEAM_QUESTION_NOTICE, type GroupMessage } from "../agents/protocol";
+import type { ThreadView } from "../agents/table-protocol";
 import { api, Logo, type RoomView } from "./api";
 import {
   Bubble,
@@ -27,7 +28,7 @@ import PrivateWindow, { type AgentReference } from "./PrivateWindow";
 import { Avatar } from "./ui";
 import { useRoom } from "./useRoom";
 import { useTeamTyping } from "./useTeamTyping";
-import { TableBelowChat } from "./AgentsTable";
+import { TableBelowChat, TableResult } from "./AgentsTable";
 import { ChatTimeline } from "./ChatTimeline";
 import { ChatWorkspace } from "./ChatWorkspace";
 import { ExportButton } from "./ExportButton";
@@ -321,6 +322,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                       agreement={view?.agreement ?? null}
                       discussing={view?.discussing ?? null}
                       latestCheckLine={latestCheckLine}
+                      tableResult={view?.table?.find((t) => t.resultMessageId === item.line.id)}
                       act={room.act}
                       mine={item.line.kind === "user" && !item.line.anonymous && item.line.author === me}
                       exploring={exploring === item.line.id}
@@ -407,6 +409,7 @@ function TeamLine({
   agreement,
   discussing,
   latestCheckLine,
+  tableResult,
   act,
   mine,
   exploring,
@@ -418,6 +421,8 @@ function TeamLine({
   discussing: RoomView["discussing"];
   /** The newest "Agreement check" message: the only one that can show the open check when notes carry no check id. */
   latestCheckLine: string | undefined;
+  /** The agents' table whose result this Moderator message announced: it is kept here, folded. */
+  tableResult?: ThreadView;
   act: (action: string, body: object) => Promise<void>;
   mine: boolean;
   exploring: boolean;
@@ -443,6 +448,8 @@ function TeamLine({
           </>
         )}
       </button>
+    ) : tableResult ? (
+      <TableResult thread={tableResult} />
     ) : liveCheck ? (
       <AgreementBox agreement={agreement} act={act} inline />
     ) : note?.type === "reopen_prompt" &&
@@ -456,7 +463,10 @@ function TeamLine({
       author={line.author}
       at={line.at}
       activity={line.kind === "moderator" ? moderatorActivity(note) : undefined}
-      text={legacyRelay ? TEAM_QUESTION_NOTICE : line.text}
+      text={legacyRelay ? TEAM_QUESTION_NOTICE : note?.type === "check_opened"
+        // The bubble's label already says "Agreement check · Version N".
+        ? line.text.replace(/Agreement check(?: \(version \d+\))?: /, "")
+        : line.text}
       quote={line.quote}
       variant={line.kind === "moderator" ? "moderator" : line.anonymous ? "anonymous" : undefined}
       messageId={line.id === line.clientId ? undefined : line.id}

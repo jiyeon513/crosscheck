@@ -255,7 +255,8 @@ export function AgreementBox({
         {title}
         {agreement.version > 1 ? <em> · version {agreement.version}</em> : null}
       </p>
-      <p className="agreement-decision">{agreement.decision}</p>
+      {/* In the chat, the Moderator's message above already quotes the proposal. */}
+      {inline ? null : <p className="agreement-decision">{agreement.decision}</p>}
       {status === "collecting" && agreement.whyAsked && !inline ? <p className="agreement-asked">{agreement.whyAsked}</p> : null}
       {status === "collecting" ? (
         <>
@@ -266,14 +267,14 @@ export function AgreementBox({
             {answered}/{askedOf} answered
           </p>
         </>
-      ) : status === "mismatch" ? (
+      ) : status === "mismatch" && !inline ? (
         <div className="agreement-next">
           <p>
             <strong>Next:</strong> talk it through in the chat. Once you settle, say the final version there and it
             is checked again, or revise it below.
           </p>
         </div>
-      ) : (
+      ) : status === "mismatch" ? null : (
         <p className="agreement-meta">Saved to the decision log below.</p>
       )}
 

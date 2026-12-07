@@ -339,7 +339,7 @@ export class Meeting {
     this.closeCheckCards(check);
     this.stage = "ideation";
     this.discussing = null;
-    this.moderatorSays("This agreement check was closed. Carry on.", { type: "check_closed" });
+    this.moderatorSays("Check closed. Carry on.", { type: "check_closed" });
     void this.openNextCheck().catch((error) => console.error("[CrossCheck] could not open the next check:", error));
   }
 
@@ -571,7 +571,7 @@ export class Meeting {
     if (!d.is_decision && !d.challenged) {
       if (!post || open) {
         if (trigger === "host_request" && !open) {
-          this.moderatorSays("I could not find a clear proposal to check yet. Say it in one sentence in the chat, then ask again.", { type: "no_proposal" });
+          this.moderatorSays("No clear proposal yet. Say it in one sentence, then ask again.", { type: "no_proposal" });
         }
         return;
       }
@@ -625,7 +625,7 @@ export class Meeting {
   private queueCheck(d: CheckDraft, replaces?: string): void {
     if (this.nextChecks.some((q) => sameText(q.d.decision, d.decision))) return;
     this.nextChecks.push({ d, ...(replaces ? { replaces } : {}) });
-    this.moderatorSays(`Noted: "${d.decision}". I will check it with everyone as soon as the current check is done.`, { type: "check_queued" });
+    this.moderatorSays(`Next up: "${d.decision}". I'll check it after this one.`, { type: "check_queued" });
   }
 
   /**
@@ -645,7 +645,7 @@ export class Meeting {
     this.decisions.push(record);
     if (this.discussing && (!this.discussing.recordId || this.discussing.recordId === replaces)) this.discussing = null;
     this.moderatorSays(
-      `Noted in the decision log: "${d.decision}" It reads only one way, so I did not open a check. If you read it differently, say so here.`,
+      `Logged: "${d.decision}" It reads one way, so no check. Read it differently? Say so here.`,
       { type: "decision_recorded", statement: d.decision },
     );
   }
@@ -672,7 +672,7 @@ export class Meeting {
     if (keptAt !== undefined && this.group.length - keptAt < 5) return; // just chose to keep it
     this.discussing = { decision: record.statement, status: "asking", recordId: record.id };
     this.moderatorSays(
-      `It sounds like the team may want to revisit an agreed decision: "${record.statement}". Should we discuss it again?`,
+      `Revisit "${record.statement}"?`,
       { type: "reopen_prompt", recordId: record.id, decision: record.statement },
     );
   }
@@ -687,7 +687,7 @@ export class Meeting {
     if (reopen) {
       asking.status = "open";
       this.moderatorSays(
-        `OK, let's revisit "${asking.decision}". When the team settles on a new version, say it here and I will check it with everyone. Until then the agreed version stands.`,
+        `OK, revisiting "${asking.decision}". Say the new version here and I'll check it. Until then, it stands.`,
         { type: "reopen_result", reopened: true },
       );
     } else {
@@ -732,9 +732,10 @@ export class Meeting {
     this.stage = "agreement";
     this.toAgents({ type: "check_request", checkId: check.id, decision: d.decision, question: d.question, options: d.options });
     this.moderatorSays(
-      `${replacing ? "Replacing the earlier check. " : ""}${replaces ? "New version of an agreed decision. " : ""}` +
+      // "Agreement check:" stays in the text: the Moderator's own prompts read the chat as plain text.
+      `${replacing ? "Replaces the earlier check. " : ""}${replaces ? "New version of an agreed decision. " : ""}` +
         `Agreement check${check.version > 1 ? ` (version ${check.version})` : ""}: ` +
-        `"${d.decision}" ${d.why_asked ? `${d.why_asked} ` : ""}Please answer privately in your own window.`,
+        `"${d.decision}" ${d.why_asked ? `${d.why_asked} ` : ""}Answer in your own window.`,
       { type: "check_opened", version: check.version, checkId: check.id },
     );
 
@@ -820,7 +821,7 @@ export class Meeting {
         const message = [
           `Agreement ${check.agreed}/${total}.`,
           res.anonymous_question,
-          "Keep talking here. When the team settles on a version, say it in the chat and I will check it again. Anyone can also revise the proposal.",
+          "Keep talking, then say the settled version and I'll check again.",
         ].filter(Boolean).join(" ");
         this.moderatorSays(message, { type: "agreement_count", agreed: check.agreed, total });
         split = true;

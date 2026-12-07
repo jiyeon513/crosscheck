@@ -3,6 +3,8 @@
 브랜치: `fix/moderator_logic_refine`
 근거 자료: 사용자 테스트 3회(UT1 학부생, UT2 재원 조 게임 기획, UT3 지혜 조 대학원생), TA DPM4 피드백
 
+> **이 문서는 계획이에요.** 실제로 구현된 로직과 계획과 달라진 점은 [`moderator-current-logic.md`](moderator-current-logic.md)를 보세요.
+
 ---
 
 ## 0. 한눈에 보기

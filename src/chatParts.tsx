@@ -12,7 +12,7 @@ import {
 } from "react";
 import type { Attachment } from "../agents/protocol";
 import { api } from "./api";
-import { FileIcon, PlusIcon } from "./icons";
+import { FileIcon, ModeratorIcon, PlusIcon } from "./icons";
 import { ActivityIcon, type ModeratorActivity } from "./moderatorActivity";
 import { Avatar } from "./ui";
 import { MessageTime } from "./ChatTimeline";
@@ -89,17 +89,25 @@ export function Bubble({
   </>;
 
   if (activity) {
+    // The Moderator speaks in a chat bubble like everyone else; the label names what happened.
     return (
-      <article className="bubble-row team moderator" data-activity={activity.kind} {...drag}>
-        <div className="mod-entry">
-          <details className="mod-disclosure">
-            <summary>
-              <ActivityIcon kind={activity.kind} />
-              <span><small>{author}</small><strong>{activity.title}</strong></span>
-            </summary>
-            <div className="mod-body">{content}</div>
-          </details>
-          {footer}
+      <article className="bubble-row team moderator" data-activity={activity.kind}>
+        <div className="bubble-col with-avatar">
+          <p className="bubble-author">
+            {author}
+            <em className="ai-tag">AI</em>
+          </p>
+          <span className="avatar mod-avatar" aria-hidden="true">
+            <ModeratorIcon size={15} />
+          </span>
+          <div className="bubble" {...drag}>
+            <p className="bubble-label">
+              <ActivityIcon kind={activity.kind} size={13} />
+              {activity.title}
+            </p>
+            {content}
+            {footer}
+          </div>
           <MessageTime at={at} />
         </div>
       </article>

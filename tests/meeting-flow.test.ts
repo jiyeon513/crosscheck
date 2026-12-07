@@ -50,7 +50,7 @@ test("a new decision replaces an open check that nobody has answered yet", async
   await m.postGroupMessage("Jiwoo", "Actually, let's go with crowding prediction for the library.");
   assert.equal(first.status, "cancelled");
   assert.equal(m.check!.version, 2);
-  assert.match(m.group.at(-1)!.text, /^Replacing the earlier check\. Agreement check \(version 2\)/);
+  assert.match(m.group.at(-1)!.text, /^Replaces the earlier check\. Agreement check \(version 2\)/);
 });
 
 test("a different version settled while most members answered replaces the check; old answers count for nothing", async () => {
@@ -194,7 +194,7 @@ test("a mismatch closes the check, explains the next step, and the next decision
   assert.equal(check.status, "mismatch");
   const note = m.group.at(-1)!;
   assert.match(note.text, /^Agreement 2\/3\./);
-  assert.match(note.text, /say it in the chat and I will check it again/);
+  assert.match(note.text, /say the settled version and I'll check again/);
   assert.equal(cards(m, "Jiwoo").find((c) => c.kind === "understanding_check")!.status, "closed");
 
   await m.postGroupMessage("Taeho", "OK, let's go with the library and cafeteria only.");

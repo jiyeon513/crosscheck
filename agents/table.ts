@@ -71,7 +71,7 @@ export class AgentsTable {
     thread.status = "talking";
     thread.round = 1;
     thread.messageId = h.say(
-      "I’ll talk it over with your Personal Agents: first with each one alone, then all of them together on one compromise, without names. You can follow it below the chat. If they find a compromise that could work for everyone, I’ll bring it here.",
+      "Your Personal Agents are looking for a compromise, without names. Follow it below the chat.",
       "started",
     );
     await this.startStep(thread, "position");
@@ -122,6 +122,7 @@ export class AgentsTable {
     return this.threads.map((t) => ({
       id: t.id, protocol: t.protocol, status: t.status, step: t.step, round: t.round, decision: t.decision, question: t.question,
       ...(t.bridge ? { bridge: t.bridge, bridgedBy: t.bridgedBy } : {}), ...(t.messageId ? { messageId: t.messageId } : {}),
+      ...(t.resultMessageId ? { resultMessageId: t.resultMessageId } : {}),
       agents: Object.keys(t.aliases).length || Object.keys(t.answers).length, waitingFor: t.waiting.length,
       rounds: publicRounds(t), mine: mine(t, user), drafts: [...(t.drafts[user] ?? [])],
     }));
@@ -305,15 +306,13 @@ export class AgentsTable {
     const h = this.host();
     if (!wording) {
       this.end(thread, "no_bridge");
-      h.say(`The agents could not find one compromise that works for everyone yet.${thread.wording ? ` The last one on the table was “${thread.wording}”.` : ""} Keep talking here; when the team settles on a version, I will check it again.`, "no_compromise");
+      thread.resultMessageId = h.say(`The agents could not find one compromise yet.${thread.wording ? ` Last try: “${thread.wording}”.` : ""} Keep talking; I'll check the version you settle on.`, "no_compromise");
       return;
     }
     thread.bridge = wording;
     thread.bridgedBy = by;
     this.end(thread, "bridged");
-    h.say(by === "agents"
-      ? `From the agents’ table: the agents settled on a change one of them proposed, “${wording}”. Each of you now confirms it privately.`
-      : `From the agents’ table: every agent that answered could accept “${wording}”. Each of you now confirms it privately.`, "compromise");
+    thread.resultMessageId = h.say(`Compromise: “${wording}” Confirm it in your own window.`, "compromise");
     await h.openBridgeCheck(thread);
   }
 

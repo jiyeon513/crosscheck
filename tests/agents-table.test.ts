@@ -88,7 +88,7 @@ test("table: the agents settle on one agent's change by themselves when every ot
   const round = m.view("Soyeon").table[0].rounds[0];
   assert.deepEqual([round.changes.length, round.changes[0].support, round.changes[0].object], [1, 2, 0]);
   assert.equal(m.check!.decision, round.changes[0].wording);
-  assert.match(m.group.at(-2)!.text, /the agents settled on a change one of them proposed/);
+  assert.match(m.group.at(-2)!.text, /^Compromise: “/);
   assert.deepEqual(findPrivacyLeaks(m), []);
 });
 

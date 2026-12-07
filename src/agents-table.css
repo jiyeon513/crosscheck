@@ -411,3 +411,36 @@
   height: 18px;
   font-size: 10px;
 }
+
+/* A finished table, folded under the Moderator's result message in the chat */
+.at-fold {
+  margin-top: 6px;
+}
+.at-fold summary {
+  cursor: pointer;
+  color: var(--brand);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.at-fold[open] > .agents-table {
+  margin-top: 8px;
+}
+
+/* The same green as the finished table, so the chat bubble reads as the agents' table */
+.bubble-row.moderator .bubble:has(> .at-fold) {
+  border-color: var(--brand-line);
+  border-left-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: none;
+}
+.bubble-row.moderator .bubble:has(> .at-fold) .bubble-label {
+  color: var(--brand);
+}
+.at-fold .agents-table {
+  border-color: var(--brand-line);
+  border-left-color: var(--brand);
+  background: var(--brand-soft);
+}
+.at-fold .at-head {
+  color: var(--brand);
+}

@@ -75,6 +75,8 @@ export type TableThread = {
   bridge?: string;
   bridgedBy?: "moderator" | "agents";
   messageId?: string;
+  /** The Moderator's message with the result (a compromise or none): the table stays in the chat there. */
+  resultMessageId?: string;
   createdAt: number;
   roundStartedAt: number;
 };
@@ -105,6 +107,7 @@ export type ThreadView = {
   bridge?: string;
   bridgedBy?: TableThread["bridgedBy"];
   messageId?: string;
+  resultMessageId?: string;
   agents: number;
   waitingFor: number;
   rounds: TableRound[];
