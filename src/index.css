@@ -839,30 +839,10 @@ input:focus {
   box-shadow: 0 0 0 1px var(--agent-line);
 }
 
-/* Trace the top of the crest so the outline follows the cloud. */
-.private-note.agent .private-bubble::before {
-  filter: drop-shadow(0 -1px 0 var(--agent-line));
-}
-
-/* A low, scalloped crest and two dots turn toward the speaker on either side. */
-.private-note:not(.failed) .private-bubble::before,
 .private-note:not(.failed) .private-bubble::after {
   content: "";
   position: absolute;
   pointer-events: none;
-}
-
-.private-bubble::before {
-  inset-inline-start: 9px;
-  top: -8px;
-  width: min(68px, 65%);
-  height: 12px;
-  background:
-    radial-gradient(ellipse 29% 110% at 31% 116%, var(--thought-fill) 96%, transparent 100%),
-    radial-gradient(ellipse 24% 90% at 72% 122%, var(--thought-fill) 96%, transparent 100%);
-}
-
-.private-bubble::after {
   inset-inline-start: -19px;
   top: -9px;
   width: 20px;
@@ -877,14 +857,11 @@ input:focus {
   margin-inline: 0 22px;
 }
 
-.private-note.user .private-bubble::before,
 .private-note.user .private-bubble::after {
   inset-inline-start: auto;
+  inset-inline-end: -19px;
   transform: scaleX(-1);
 }
-
-.private-note.user .private-bubble::before { inset-inline-end: 9px; }
-.private-note.user .private-bubble::after { inset-inline-end: -19px; }
 
 .private-byline {
   display: flex;
