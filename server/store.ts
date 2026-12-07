@@ -28,6 +28,8 @@ export type DecisionRecord = {
   /** "3/3": how many agreed when the Moderator recorded it. */
   agreed: string;
   version?: number;
+  /** Recorded without a check: nothing in it could be read two ways (agents/meeting.ts recordWithoutCheck). */
+  unchecked?: boolean;
   createdAt: string;
   editedBy?: string;
   editedAt?: string;

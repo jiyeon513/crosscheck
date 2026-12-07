@@ -1,0 +1,29 @@
+[
+  {
+    "id": "share_wording_anonymous",
+    "fn": "personal.chat",
+    "mock": "skip",
+    "input": {
+      "user": "Taeho", "goal": "Discuss the demo", "stage": "ideation",
+      "group": [{ "author": "Min", "text": "We are ready to begin." }], "privateHistory": [],
+      "message": "우리 화이팅해보자! 를 익명으로 보내고 싶어"
+    },
+    "expect": { "reply": "우리 화이팅해보자!", "share_draft": "우리 화이팅해보자!", "concern": { "is_null": true } }
+  },
+  {
+    "id": "share_wording_correct_legacy_card",
+    "fn": "personal.chat",
+    "mock": "skip",
+    "input": {
+      "user": "Taeho", "goal": "Discuss the demo", "stage": "ideation",
+      "group": [{ "author": "Min", "text": "We are ready to begin." }],
+      "privateHistory": [
+        { "role": "user", "text": "우리 화이팅해보자! 를 익명으로 보내고 싶어" },
+        { "role": "agent", "text": "익명으로 보내실 문구는 “우리 화이팅해보자!”예요. 카드의 버튼을 눌러 주세요." }
+      ],
+      "currentDraft": "Let's do our best!",
+      "message": "아니 한국어로 보내고 싶다니까?"
+    },
+    "expect": { "share_draft": "우리 화이팅해보자!", "revises_current_draft": true, "concern": { "is_null": true } }
+  }
+]

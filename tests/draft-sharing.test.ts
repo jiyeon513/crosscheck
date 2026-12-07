@@ -84,7 +84,7 @@ test("a long draft is retried while the private reply can be longer; a translati
     group: [{ author: "Jia", text: "When should we count?", kind: "user" as const }], stage: "ideation" as const };
   let attempts = 0;
   const result = await chat(input, undefined, async (_, context) => {
-    if (attempts++) assert.ok("correction" in context);
+    if (attempts++) assert.ok("validation_error" in context);
     return { reply: "이렇게 물어볼 수 있어.", share_draft: attempts === 1 ? long : brief, concern: null };
   });
   assert.equal(attempts, 2);

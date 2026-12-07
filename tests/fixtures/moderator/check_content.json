@@ -1,0 +1,286 @@
+[
+  {
+    "id": "content_word_two_things_korean",
+    "fn": "moderator.detectDecision",
+    "note": "One member's word can point to two different things ('포토부스': a rented machine or a decorated photo zone). Ask about what it refers to, not about a detail nobody raised (how photos are handed out).",
+    "mock": "skip",
+    "input": {
+      "goal": "학교 축제 부스 정하기",
+      "trigger": "new_message",
+      "group": [
+        {
+          "author": "민수",
+          "text": "축제 부스 뭐 할까?"
+        },
+        {
+          "author": "서연",
+          "text": "포토부스 어때?"
+        },
+        {
+          "author": "태호",
+          "text": "ㅇㅇ 좋아, 포토부스로 하자"
+        }
+      ]
+    },
+    "expect": {
+      "is_decision": true,
+      "record_only": false,
+      "ambiguity_quote": {
+        "includes_any": [
+          "포토부스"
+        ]
+      },
+      "options": {
+        "min_length": 3,
+        "max_length": 3,
+        "includes_each": [
+          [
+            "대여",
+            "업체",
+            "기계",
+            "렌탈",
+            "빌"
+          ],
+          [
+            "직접",
+            "꾸민",
+            "꾸미",
+            "만든",
+            "만들",
+            "포토존"
+          ]
+        ],
+        "not_includes_any": [
+          "폴라로이드",
+          "qr"
+        ]
+      },
+      "why_asked": {
+        "not_empty": true
+      }
+    }
+  },
+  {
+    "id": "content_two_members_said_korean",
+    "fn": "moderator.detectDecision",
+    "note": "Two members described the same part differently. The options are their two descriptions.",
+    "mock": "skip",
+    "input": {
+      "goal": "학교 축제 부스 정하기",
+      "trigger": "new_message",
+      "group": [
+        {
+          "author": "민수",
+          "text": "축제 부스 뭐 할까?"
+        },
+        {
+          "author": "서연",
+          "text": "포토부스 어때? 폴라로이드로 바로 뽑아주는 거"
+        },
+        {
+          "author": "지우",
+          "text": "포토부스 좋다. 근데 폰으로 찍어서 QR로 파일 보내주는 게 더 싸지 않아?"
+        },
+        {
+          "author": "태호",
+          "text": "ㅇㅇ 포토부스로 하자"
+        }
+      ]
+    },
+    "expect": {
+      "is_decision": true,
+      "record_only": false,
+      "options": {
+        "min_length": 3,
+        "max_length": 3,
+        "includes_each": [
+          [
+            "폴라로이드",
+            "인쇄",
+            "뽑"
+          ],
+          [
+            "qr",
+            "폰",
+            "파일",
+            "전송"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "content_collective_subject_korean",
+    "fn": "moderator.detectDecision",
+    "note": "UT2: everyone agreed to '모두가 제시어 10개' but read '모두' differently (the three organisers or every player). Ask who '모두' is.",
+    "mock": "skip",
+    "input": {
+      "goal": "동아리 게임 나이트 준비",
+      "trigger": "new_message",
+      "group": [
+        {
+          "author": "재원",
+          "text": "게임은 제시어 맞히기로 하자. 제시어가 많이 필요하겠다"
+        },
+        {
+          "author": "하린",
+          "text": "그럼 모두가 제시어 10개씩 준비해 오는 걸로 할까?"
+        },
+        {
+          "author": "도윤",
+          "text": "좋아요 그렇게 해요"
+        }
+      ]
+    },
+    "expect": {
+      "is_decision": true,
+      "record_only": false,
+      "ambiguity_quote": {
+        "includes_any": [
+          "모두"
+        ]
+      },
+      "options": {
+        "min_length": 3,
+        "max_length": 3,
+        "includes_each": [
+          [
+            "우리",
+            "기획",
+            "3명",
+            "세 명",
+            "저희",
+            "운영",
+            "준비",
+            "팀원",
+            "멤버",
+            "세 사람",
+            "대화",
+            "채팅"
+          ],
+          [
+            "참가자",
+            "전원",
+            "플레이어",
+            "모든 사람",
+            "참여자",
+            "참석자"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "content_amount_basis",
+    "fn": "moderator.detectDecision",
+    "note": "An amount can be per person or in total.",
+    "mock": "skip",
+    "input": {
+      "goal": "Plan the end-of-semester event",
+      "trigger": "new_message",
+      "group": [
+        {
+          "author": "Mina",
+          "text": "Let's do a potluck picnic next Saturday and keep it under 100 dollars."
+        },
+        {
+          "author": "Leo",
+          "text": "Sounds good, let's do that."
+        }
+      ]
+    },
+    "expect": {
+      "is_decision": true,
+      "record_only": false,
+      "options": {
+        "min_length": 3,
+        "max_length": 3,
+        "includes_each": [
+          [
+            "total",
+            "whole",
+            "team",
+            "group",
+            "all"
+          ],
+          [
+            "per person",
+            "each",
+            "per head",
+            "everyone"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "content_all_clear_record",
+    "fn": "moderator.detectDecision",
+    "note": "Every word has one reading. No check: the decision is recorded without one.",
+    "mock": "skip",
+    "input": {
+      "goal": "학교 축제 부스 준비",
+      "trigger": "new_message",
+      "group": [
+        {
+          "author": "지우",
+          "text": "부스 신청서는 내가 내일 오후 6시까지 학생회에 낼게"
+        },
+        {
+          "author": "민수",
+          "text": "고마워! 그렇게 해줘"
+        }
+      ]
+    },
+    "expect": {
+      "is_decision": true,
+      "record_only": true,
+      "question": {
+        "is_empty": true
+      },
+      "options": {
+        "length": 0
+      }
+    }
+  },
+  {
+    "id": "content_no_unsaid_details",
+    "fn": "moderator.detectDecision",
+    "note": "A meeting that only picks an idea. Nobody mentioned who builds it or when, so the check must not ask about that.",
+    "mock": "skip",
+    "input": {
+      "goal": "Pick one app idea for the class project",
+      "trigger": "new_message",
+      "group": [
+        {
+          "author": "Minsu",
+          "text": "How about an app that lets students swap used textbooks?"
+        },
+        {
+          "author": "Seoyeon",
+          "text": "Love it, let's go with that."
+        }
+      ]
+    },
+    "expect": {
+      "is_decision": true,
+      "question": {
+        "not_includes_any": [
+          "who ",
+          "when",
+          "deadline",
+          "by when",
+          "build it",
+          "part of the decision"
+        ]
+      },
+      "options": {
+        "max_length": 3,
+        "not_includes_any": [
+          "as stated",
+          "understood it differently"
+        ]
+      }
+    }
+  }
+]

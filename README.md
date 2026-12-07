@@ -91,7 +91,7 @@ Open http://localhost:5173, create an account and a group, and share the invitat
 |---|---|---|
 | `OPENROUTER_API_KEY` | — | Required for the agents |
 | `LLM_MODEL` | `openai/gpt-6-luna` | Moderator model |
-| `PERSONAL_LLM_MODEL` | `openai/gpt-6.2-astra` | Personal Agent model (must support strict JSON schema) |
+| `PERSONAL_LLM_MODEL` | `openai/gpt-6.2-astra` | Personal Agent override outside Render (must support strict JSON schema) |
 | `CRITIC_LLM_MODEL` | `anthropic/claude-opus-5.5` | Critic model |
 | `CRITIC_MODE` | `risk` | `risk` (only when code checks find a problem), `always`, or `off` |
 | `DATA_DIR` | `./data` | Where `crosscheck.json` and uploads are stored |
@@ -109,7 +109,7 @@ OPENROUTER_API_KEY=... DATA_DIR=/var/lib/crosscheck npm start
 ```
 
 - **Docker:** `docker build -t crosscheck .` then `docker run -p 8787:8787 -e OPENROUTER_API_KEY=... -v crosscheck-data:/data crosscheck`
-- **Render:** New → Blueprint, pick this repository (`render.yaml`), enter `OPENROUTER_API_KEY`. Environment values set in the Render dashboard override the code defaults. The free plan has no persistent disk.
+- **Render:** New → Blueprint, pick this repository (`render.yaml`), enter `OPENROUTER_API_KEY`. To change the deployed Personal Agent model, update `PERSONAL_MODEL` in [agents/llm.ts](agents/llm.ts) and deploy. The free plan has no persistent disk.
 
 ## Testing
 

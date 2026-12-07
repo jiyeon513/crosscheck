@@ -22,6 +22,8 @@ export function moderatorActivity(note?: ModeratorNote): ModeratorActivity {
     case "angle_requested": return { kind: "consult", title: "Asking Personal Agents" };
     case "check_opened": return { kind: "check", title: note.version > 1 ? `Agreement check · Version ${note.version}` : "Agreement check" };
     case "check_queued": return { kind: "check", title: "Agreement check queued" };
+    case "check_deleted": return { kind: "check", title: "Check deleted" };
+    case "decision_recorded": return { kind: "update", title: "Decision recorded without a check" };
     case "check_closed": return { kind: "check", title: "Agreement check closed" };
     case "no_proposal": return { kind: "check", title: "Proposal needed for a check" };
     case "agreement_count": return { kind: "discuss", title: "Agreement not reached" };

@@ -28,6 +28,11 @@ type Row = { scenario: string; msg: number; author: string; text: string; labels
 const argv = process.argv.slice(2);
 if (argv.includes("--mock") || !process.env.OPENROUTER_API_KEY) enableFixtureModels();
 const folder = argv.find((a) => !a.startsWith("--") && a !== argv[argv.indexOf("--by") + 1]) ?? "tests/scenarios/jeehye";
+// --old-rule: a proposal alone may open a check (rules.requireUptake = false), for comparing with the earlier rule.
+const requireUptake = !argv.includes("--old-rule");
+// --flow: keep the check the moderator opened as the "Open check" for the later messages of the same scenario,
+// as in a live meeting (answers are not simulated, so it stays open until a later decision replaces it).
+const flow = argv.includes("--flow");
 const annotator = argv.includes("--by") ? argv[argv.indexOf("--by") + 1] : path.basename(folder);
 
 function parseCsv(file: string): Row[] {
@@ -65,15 +70,17 @@ async function main() {
   for (const r of rows) byScenario.set(r.scenario, [...(byScenario.get(r.scenario) ?? []), r]);
 
   let correct = 0, judged = 0, falseAlarms = 0, misses = 0, borderline = 0;
-  console.log(`folder: ${folder}   annotator: ${annotator}\n`);
+  console.log(`folder: ${folder}   annotator: ${annotator}   ${flow ? "flow (open check carried)" : "each message alone"}\n`);
   for (const [name, labelled] of byScenario) {
     const scenario = JSON.parse(fs.readFileSync(path.resolve(folder, `${name}.json`), "utf8")) as Scenario;
     const group = groupMessages(scenario);
     console.log(`── ${name}`);
+    let open: string | null = null;
     for (const row of labelled) {
       const line = group[row.msg - 1];
       if (!line || line.text !== row.text) { console.log(`  #${row.msg} text in csv does not match the scenario file, skipped`); continue; }
-      const res = await detectDecision({ goal: scenario.goal, group: group.slice(0, row.msg), trigger: "new_message" });
+      const res = await detectDecision({ goal: scenario.goal, group: group.slice(0, row.msg), trigger: "new_message", requireUptake, openProposal: flow ? open : null });
+      if (flow && res.is_decision) open = res.decision;
       const human = row.labels[annotator] || "(blank)";
       const model = res.is_decision ? "yes" : "no";
       let mark = "  ";

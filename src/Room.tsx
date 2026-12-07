@@ -80,6 +80,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   const presence = useTeamTyping(view?.roomId);
   const typists = room.error ? [] : (view?.teamTyping ?? []);
   const lines: GroupMessage[] = useMemo(() => view?.group ?? [], [view]);
+  const latestCheckLine = useMemo(() => [...lines].reverse().find((line) => line.note?.type === "check_opened")?.id, [lines]);
   const people = view?.participants ?? [me];
   const log = view?.log ?? [];
 
@@ -228,7 +229,6 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
         <span className="me">
           <Avatar name={me} />
           {me}
-          {view?.isHost ? <em className="host-tag">Host</em> : null}
         </span>
       </header>
       {status ? <p className="status-bar">{status}</p> : null}
@@ -308,7 +308,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                       line={item.line}
                       agreement={view?.agreement ?? null}
                       discussing={view?.discussing ?? null}
-                      isHost={Boolean(view?.isHost)}
+                      latestCheckLine={latestCheckLine}
                       act={room.act}
                       mine={item.line.kind === "user" && !item.line.anonymous && item.line.author === me}
                       exploring={exploring === item.line.id}
@@ -368,7 +368,6 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
           flash={flash}
           agreement={view?.agreement ?? null}
           discussing={view?.discussing ?? null}
-          isHost={Boolean(view?.isHost)}
           act={room.act}
         />
 
@@ -393,7 +392,7 @@ function TeamLine({
   line,
   agreement,
   discussing,
-  isHost,
+  latestCheckLine,
   act,
   mine,
   exploring,
@@ -403,7 +402,8 @@ function TeamLine({
   line: GroupMessage;
   agreement: RoomView["agreement"];
   discussing: RoomView["discussing"];
-  isHost: boolean;
+  /** The newest "Agreement check" message: the only one that can show the open check when notes carry no check id. */
+  latestCheckLine: string | undefined;
   act: (action: string, body: object) => Promise<void>;
   mine: boolean;
   exploring: boolean;
@@ -416,7 +416,8 @@ function TeamLine({
     line.text === "I passed this question to everyone’s Personal Agent.";
   // The Moderator's "Agreement check" message carries the live status of that check, as in the decision log.
   const liveCheck =
-    note?.type === "check_opened" && agreement && agreement.version === note.version && agreement.status !== "cancelled";
+    note?.type === "check_opened" && agreement && agreement.status !== "cancelled" &&
+    (note.checkId ? note.checkId === agreement.checkId : line.id === latestCheckLine && agreement.version === note.version);
   const footer =
     note?.type === "angle_prompt" ? (
       <button className="bubble-action" type="button" onClick={onExplore} disabled={exploring}>
@@ -429,7 +430,7 @@ function TeamLine({
         )}
       </button>
     ) : liveCheck ? (
-      <AgreementBox agreement={agreement} isHost={isHost} act={act} inline />
+      <AgreementBox agreement={agreement} act={act} inline />
     ) : note?.type === "reopen_prompt" &&
       discussing?.status === "asking" &&
       discussing.recordId === note.recordId ? (

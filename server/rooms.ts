@@ -48,7 +48,7 @@ function createRoom(code: string, meetingId: string, host: string): Room {
         item.id === decision.replaces ? { ...item, replacedBy: decision.id } : item);
       records.push({
         id: decision.id, groupCode: code, meetingId: logMeetingId, version: decision.version,
-        original: decision.statement, text: decision.statement, agreed,
+        original: decision.statement, text: decision.statement, agreed, unchecked: decision.unchecked,
         createdAt: new Date(decision.at).toISOString(), replaces: decision.replaces,
       });
       store.writeDecisions(records);
@@ -58,7 +58,7 @@ function createRoom(code: string, meetingId: string, host: string): Room {
   meeting.decisions = store.db.decisions
     .filter((item) => item.groupCode === code && item.meetingId === logMeetingId)
     .map((item, index) => ({
-      id: item.id, checkId: `archived_${item.id}`, version: item.version ?? index + 1,
+      id: item.id, unchecked: item.unchecked, checkId: item.unchecked ? undefined : `archived_${item.id}`, version: item.version ?? index + 1,
       statement: item.original, at: Date.parse(item.createdAt), replaces: item.replaces, replacedBy: item.replacedBy,
     }));
 
@@ -191,8 +191,6 @@ export async function roomAction(name: string, key: string, action: string, body
       return run(room, meeting.reviseCheck(name, text(body.checkId), text(body.decision)));
     case "POST check/start":
       return run(room, meeting.startCheck(name));
-    case "POST check/compare":
-      return run(room, meeting.compareNow(name));
     case "POST table/start":
       return run(room, meeting.table.start(name, text(body.threadId)));
     case "POST table/speak":
@@ -203,8 +201,14 @@ export async function roomAction(name: string, key: string, action: string, body
       meeting.answerRevisit(name, text(body.recordId), body.reopen);
       save(room);
       return acknowledge;
+    case "POST check/compare":
+      return run(room, meeting.compareNow(name));
     case "POST check/cancel":
       meeting.cancelCheck(name, text(body.checkId));
+      save(room);
+      return acknowledge;
+    case "POST check/delete":
+      meeting.deleteCheck(name, text(body.checkId));
       save(room);
       return acknowledge;
     default:

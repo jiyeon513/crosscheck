@@ -60,6 +60,9 @@ export type MeetingOptions = {
   };
 };
 
+/** What an agreement check shows: the decision, one question with its readings, and why it is asked. */
+type CheckDraft = Pick<DecisionDetection, "decision" | "question" | "options"> & { ambiguity?: string; why_asked?: string };
+
 export class PersonalAgentUnavailable extends Error {}
 
 /** Models can quote different windows around the same words. Compare their positions in the
@@ -109,7 +112,7 @@ export class Meeting {
   /** Agreed decisions the team chose to keep when asked, and the group length at that moment. */
   private kept = new Map<string, number>();
   private comparison?: { check: Check; inputs: string };
-  private nextChecks: { d: Pick<DecisionDetection, "decision" | "question" | "options"> & { ambiguity?: string }; replaces?: string }[] = [];
+  private nextChecks: { d: CheckDraft; replaces?: string }[] = [];
   private lastCompared = "";
   private seq = 0;
   private readonly instanceId = randomUUID().slice(-12);
@@ -193,9 +196,11 @@ export class Meeting {
       const proposal = check ? { id: check.id, version: check.version, decision: check.decision } : undefined;
       const messageId = this.nextId("p");
       const owner = this.ownerContext(user);
+      const candidate = reference ?? owner.recentSuggestions.slice().reverse().find(c => c.source === "chat" && c.status === "open");
+      const currentDraft = candidate?.kind === "share_suggestion" && candidate.status === "open" ? candidate : undefined;
       const res = await personal.chat({
         ...owner, stage: this.stage, messageId, message: (body + describeAttachments(attachments)).trim(),
-        reference, proposal, intent: options.intent,
+        reference, currentDraft: currentDraft?.draft, proposal, intent: options.intent,
       }, this.llmLog(`agent:${user}`)).catch((error: unknown) => {
         console.warn(`[CrossCheck] personal agent for ${user} failed:`, error instanceof Error ? error.message : error);
         throw new PersonalAgentUnavailable("Your agent could not answer just now. Please try again.");
@@ -209,7 +214,11 @@ export class Meeting {
       this.privateChat?.append(user, exchange);
       this.windows.get(user)!.push(...exchange);
       this.log("user_to_agent", `user:${user}`, `agent:${user}`, {});
-      if (res.share_draft) this.addSuggestion(user, "chat", "Draft for the team.", res.share_draft, res.evidence, { checkId: current }, options.cardId);
+      if (res.share_draft) {
+        const added = this.addSuggestion(user, "chat", "Draft for the team.", res.share_draft, res.evidence,
+          { checkId: current }, res.revises_current_draft ? currentDraft?.id : options.cardId);
+        if (added && res.revises_current_draft && currentDraft?.status === "open") currentDraft.status = "superseded";
+      }
       if (res.concern) this.addCard(user, { kind: "concern", id: this.nextId("card"), label: res.concern.label,
         draft: res.concern.draft, status: "open", checkId: current, reviewLanguage: personal.replyLanguage(owner, body) });
     });
@@ -287,8 +296,9 @@ export class Meeting {
     await this.runDetect("host_request");
   }
 
+  /** Any member: replace the open proposal with a revised wording and ask everyone again. */
   async reviseCheck(user: string, checkId: string, decision: string): Promise<void> {
-    this.requireHost(user);
+    this.requireUser(user);
     if (!this.check || this.check.id !== checkId) throw new Error("The proposal changed; refresh before revising");
     const revised = decision.trim();
     if (!revised || revised === this.check.decision) throw new Error("Enter a revised proposal");
@@ -297,16 +307,37 @@ export class Meeting {
     await this.openCheck({ decision: revised, ...(await this.frame(user, revised)) }, previous?.id ?? this.check.replaces);
   }
 
-  /** Host only: close the open check without a result (for example a false alarm). */
+  /**
+   * Any member: delete the open check for everyone. Its cards leave every private window, no answers are compared,
+   * and no agents' table or compromise check follows. The Moderator says so in the group chat.
+   */
+  deleteCheck(user: string, checkId: string): void {
+    this.requireUser(user);
+    const check = this.check;
+    if (!check || check.id !== checkId || check.status !== "collecting") throw new Error("This check is not open");
+    check.status = "cancelled";
+    for (const member of this.participants) {
+      const items = this.windows.get(member);
+      if (items) this.windows.set(member, items.filter((i) => !(i.type === "card" && i.card.kind === "understanding_check" && i.card.checkId === checkId)));
+    }
+    this.check = null;
+    this.stage = "ideation";
+    this.discussing = null;
+    const korean = /[\uac00-\ud7a3]/.test(`${check.decision} ${this.group.slice(-20).map((m) => m.text).join(" ")}`);
+    this.moderatorSays(korean ? "투표가 삭제되었습니다." : "The agreement check was deleted.", { type: "check_deleted" });
+    void this.openNextCheck().catch((error) => console.error("[CrossCheck] could not open the next check:", error));
+  }
+
+  /** Any member: close the open check without a result (for example a false alarm). Its cards stay, marked closed. */
   cancelCheck(user: string, checkId: string): void {
-    this.requireHost(user);
+    this.requireUser(user);
     const check = this.check;
     if (!check || check.id !== checkId || check.status !== "collecting") throw new Error("This check is not open");
     check.status = "cancelled";
     this.closeCheckCards(check);
     this.stage = "ideation";
     this.discussing = null;
-    this.moderatorSays("The host closed this agreement check. Carry on.", { type: "check_closed" });
+    this.moderatorSays("This agreement check was closed. Carry on.", { type: "check_closed" });
     void this.openNextCheck().catch((error) => console.error("[CrossCheck] could not open the next check:", error));
   }
 
@@ -341,9 +372,9 @@ export class Meeting {
     await this.askAboutAngle(question, intent).catch(() => { throw new PersonalAgentUnavailable("Unable to complete the private angle checks. Please retry."); });
   }
 
-  /** Host only: stop waiting and compare the answers so far. */
+  /** Any member: stop waiting and compare the answers so far. */
   async compareNow(user: string): Promise<void> {
-    this.requireHost(user);
+    this.requireUser(user);
     if (!this.checkOpen()) throw new Error("No open check");
     if (Object.keys(this.check!.answers).length < 2) throw new Error("Need at least two answers");
     await this.runCompare();
@@ -391,6 +422,7 @@ export class Meeting {
             status: c.status,
             decision: c.decision,
             question: c.question,
+            ...(c.whyAsked ? { whyAsked: c.whyAsked } : {}),
             answered: Object.keys(c.answers).length,
             askedOf: c.askedOf.length,
             agreed: c.agreed,
@@ -517,6 +549,7 @@ export class Meeting {
     const input = {
       goal: this.goal, group, trigger, openProposal: open?.decision ?? null,
       agreed: agreed.map(record => record.statement), underDiscussion: this.discussing?.decision ?? null,
+      requireUptake: this.rules.requireUptake,
     };
     let d: DecisionDetection;
     try {
@@ -580,17 +613,42 @@ export class Meeting {
     // unless few have answered (the open check may have been a false alarm).
     if (open && !d.replaces_open && Object.keys(open.answers).length / open.askedOf.length >= this.rules.supersedeBelowAnswered) {
       const next = await this.reviewBeforeOpening(input, d, previous);
-      if (next) this.queueCheck(next);
+      // Nothing in it can be read two ways: record it now, the open check keeps collecting answers.
+      if (next?.record_only) this.recordWithoutCheck(next);
+      else if (next) this.queueCheck(next);
       return;
     }
     const reviewed = await this.reviewBeforeOpening(input, d, previous);
-    if (reviewed) await this.openCheck(reviewed, this.discussing?.recordId);
+    if (reviewed?.record_only) this.recordWithoutCheck(reviewed, this.discussing?.recordId);
+    else if (reviewed) await this.openCheck(reviewed, this.discussing?.recordId);
   }
 
-  private queueCheck(d: Pick<DecisionDetection, "decision" | "question" | "options"> & { ambiguity?: string }, replaces?: string): void {
+  private queueCheck(d: CheckDraft, replaces?: string): void {
     if (this.nextChecks.some((q) => sameText(q.d.decision, d.decision))) return;
     this.nextChecks.push({ d, ...(replaces ? { replaces } : {}) });
     this.moderatorSays(`Noted: "${d.decision}". I will check it with everyone as soon as the current check is done.`, { type: "check_queued" });
+  }
+
+  /**
+   * Every word of the decision has one reading, so there is nothing to ask (docs/moderator-refine-plan.md 2-0).
+   * It goes into the decision log marked as recorded without a check; it is never shown as agreed n/n.
+   * A member who reads it differently says so in the chat (the revisit flow) or edits it in the log.
+   */
+  private recordWithoutCheck(d: Pick<DecisionDetection, "decision">, replaces?: string): void {
+    if (this.alreadyAgreed(d.decision)) return;
+    const record: DecisionRecord = {
+      id: this.nextId("decision"), version: 0, statement: d.decision, at: this.now(), unchecked: true,
+      ...(replaces ? { replaces } : {}),
+    };
+    this.onDecision?.(record, "");
+    const earlier = replaces ? this.decisions.find((item) => item.id === replaces) : undefined;
+    if (earlier) earlier.replacedBy = record.id;
+    this.decisions.push(record);
+    if (this.discussing && (!this.discussing.recordId || this.discussing.recordId === replaces)) this.discussing = null;
+    this.moderatorSays(
+      `Noted in the decision log: "${d.decision}" It reads only one way, so I did not open a check. If you read it differently, say so here.`,
+      { type: "decision_recorded", statement: d.decision },
+    );
   }
 
   /** After a check ends, the next waiting decision is checked. An agents' table on the earlier topic keeps going. */
@@ -655,7 +713,7 @@ export class Meeting {
     }
   }
 
-  private async openCheck(d: Pick<DecisionDetection, "decision" | "question" | "options">, replaces?: string,
+  private async openCheck(d: CheckDraft, replaces?: string,
     options: { keepTable?: boolean } = {}): Promise<void> {
     const previous = this.check;
     const replacing = previous?.status === "collecting";
@@ -675,6 +733,7 @@ export class Meeting {
       decision: d.decision,
       question: d.question,
       options: d.options,
+      ...(d.why_asked ? { whyAsked: d.why_asked } : {}),
       status: "collecting",
       askedOf: [...this.participants],
       answers: Object.create(null),
@@ -691,8 +750,8 @@ export class Meeting {
     this.moderatorSays(
       `${replacing ? "Replacing the earlier check. " : ""}${replaces ? "New version of an agreed decision. " : ""}` +
         `Agreement check${check.version > 1 ? ` (version ${check.version})` : ""}: ` +
-        `"${d.decision}" Please answer privately in your own window.`,
-      { type: "check_opened", version: check.version },
+        `"${d.decision}" ${d.why_asked ? `${d.why_asked} ` : ""}Please answer privately in your own window.`,
+      { type: "check_opened", version: check.version, checkId: check.id },
     );
 
     for (const p of check.askedOf) this.addCheckCard(p, check);
@@ -715,7 +774,8 @@ export class Meeting {
 
   private addCheckCard(user: string, check: Check): void {
     this.addCard(user, { kind: "understanding_check", id: this.nextId("card"), checkId: check.id,
-      version: check.version, decision: check.decision, question: check.question, options: check.options, status: "open" });
+      version: check.version, decision: check.decision, question: check.question, options: check.options, status: "open",
+      ...(check.whyAsked ? { whyAsked: check.whyAsked } : {}) });
   }
 
   /** The answers are in. The moderator sees shuffled labels without names. */
@@ -776,7 +836,7 @@ export class Meeting {
         const message = [
           `Agreement ${check.agreed}/${total}.`,
           res.anonymous_question,
-          "Keep talking here. When the team settles on a version, say it in the chat and I will check it again. The host can also revise the proposal.",
+          "Keep talking here. When the team settles on a version, say it in the chat and I will check it again. Anyone can also revise the proposal.",
         ].filter(Boolean).join(" ");
         this.moderatorSays(message, { type: "agreement_count", agreed: check.agreed, total });
         split = true;
@@ -825,11 +885,6 @@ export class Meeting {
 
   private requireUser(user: string): void {
     if (!this.participants.includes(user)) throw new Error(`${user} has not joined this meeting`);
-  }
-
-  private requireHost(user: string): void {
-    this.requireUser(user);
-    if (user !== this.host) throw new Error("Only the host can do this");
   }
 
   private nextId(prefix: string): string {
@@ -947,10 +1002,11 @@ export class Meeting {
       say: (text, phase) => this.moderatorSays(text, { type: "agents_table", phase }),
       checkOpen: () => this.checkOpen(),
       openBridgeCheck: async (thread) => {
-        const bridge = {
-          decision: thread.bridge!, question: "Does this compromise work for you?",
-          options: ["Yes, this works for me", "It does not work for me", "Not sure yet"],
-        };
+        // In the chat's language (UT1: a Korean meeting got this question in English).
+        const korean = /[\uac00-\ud7a3]/.test(`${thread.bridge} ${this.group.slice(-20).map((m) => m.text).join(" ")}`);
+        const bridge = korean
+          ? { decision: thread.bridge!, question: "이 절충안이 괜찮으세요?", options: ["괜찮아요", "괜찮지 않아요", "아직 잘 모르겠어요"] }
+          : { decision: thread.bridge!, question: "Does this compromise work for you?", options: ["Yes, this works for me", "It does not work for me", "Not sure yet"] };
         if (this.checkOpen()) this.queueCheck(bridge, thread.replaces);
         else await this.openCheck(bridge, thread.replaces);
       },

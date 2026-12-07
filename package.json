@@ -14,7 +14,9 @@
     "test:moderator": "tsx tests/run.ts moderator",
     "test:personal": "tsx tests/run.ts personal",
     "simulate": "tsx tests/simulate.ts",
-    "start": "NODE_ENV=production node --import tsx server/index.ts"
+    "start": "NODE_ENV=production node --import tsx server/index.ts",
+    "eval:transcript": "tsx tests/eval_transcript.ts",
+    "eval:commitment": "tsx tests/eval_commitment.ts"
   },
   "dependencies": {
     "react": "^19.2.0",
