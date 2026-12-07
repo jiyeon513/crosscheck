@@ -26,10 +26,10 @@ export default function Login({ onLogin }: { onLogin: (name: string) => void }) 
 
   return (
     <main className="screen auth-screen">
-      <section className="auth-art" aria-hidden="true">
+      <section className="auth-art">
         <div className="auth-art-inner">
-          <Logo />
-          <div className="art-stack">
+          <Logo onDark />
+          <div className="art-stack" aria-hidden="true">
             <div className="art-bubble">Let's review the prototype on Monday.</div>
             <div className="art-bubble alt">Figma flow first, coding next phase.</div>
             <div className="art-decision">

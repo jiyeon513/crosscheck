@@ -117,22 +117,11 @@ export const api = {
     request<{ ok: true }>("POST", `/api/rooms/${roomKey}/${action}`, body),
 };
 
-export function Logo() {
+export function Logo({ onDark = false, compactOnMobile = false }: { onDark?: boolean; compactOnMobile?: boolean }) {
   return (
-    <div className="brand">
-      <span className="mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16">
-          <path
-            d="M6 12.5 10 16.5 18 8"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
-      <strong>CrossCheck</strong>
-    </div>
+    <picture className="brand">
+      {compactOnMobile && <source media="(max-width: 760px)" srcSet="/brand/crosscheck-icon.svg#app" />}
+      <img src={onDark ? "/brand/crosscheck.svg#on-dark" : "/brand/crosscheck.svg"} width="152" height="70" alt="CrossCheck" />
+    </picture>
   );
 }
