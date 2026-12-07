@@ -281,7 +281,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
             {...dropZone("team")}
             onClick={(event) => {
               const target = event.target as HTMLElement;
-              if (target.closest("textarea, input, button, a, .quote-card")) return;
+              if (target.closest("textarea, input, button, a, summary, .quote-card")) return;
               event.currentTarget.focus({ preventScroll: true });
             }}
             onBlur={(event) => {
@@ -439,7 +439,6 @@ function TeamLine({
     ) : null;
   return (
     <Bubble
-      from="team"
       mine={mine}
       author={line.author}
       at={line.at}
