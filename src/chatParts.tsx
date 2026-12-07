@@ -12,7 +12,7 @@ import {
 } from "react";
 import type { Attachment } from "../agents/protocol";
 import { api } from "./api";
-import { FileIcon, ModeratorIcon, PlusIcon } from "./icons";
+import { FileIcon, PlusIcon } from "./icons";
 import { ActivityIcon, type ModeratorActivity } from "./moderatorActivity";
 import { Avatar } from "./ui";
 import { MessageTime } from "./ChatTimeline";
@@ -55,104 +55,81 @@ export function clearCarried() {
   carried = null;
 }
 
+/** Both timelines carry the full original message, even when its detail is folded. */
+export function messageDrag(from: Source, author: string, text: string, onDragState: (from: Source | null) => void, messageId?: string) {
+  return {
+    draggable: true,
+    onDragStart(event: DragEvent) {
+      if ((event.target as Element).closest(".quote-card, summary, button, input, textarea, a")) {
+        event.preventDefault();
+        return;
+      }
+      carried = { from, author, text, messageId };
+      event.dataTransfer.setData("application/x-crosscheck", JSON.stringify(carried));
+      event.dataTransfer.setData("text/plain", text);
+      event.dataTransfer.effectAllowed = "copy";
+      setDragGhost(event, author, text, from);
+      onDragState(from);
+    },
+    onDragEnd() {
+      onDragState(null);
+      setTimeout(clearCarried, 0);
+    },
+  };
+}
+
 export function Bubble({
-  from,
-  mine = false,
-  author,
-  at,
-  label,
-  activity,
-  text,
-  quote,
-  forwarded = false,
-  variant,
-  messageId,
-  footer,
-  attachments,
-  onDragState,
+  mine = false, author, at, activity, text, quote, variant, messageId, footer, attachments, onDragState,
 }: {
-  from: Source;
   mine?: boolean;
   author: string;
   at: number;
-  label?: string;
   activity?: ModeratorActivity;
   text: string;
   attachments?: Attachment[];
   quote?: Quote;
-  forwarded?: boolean;
-  variant?: "moderator" | "anonymous" | "failed" | "status";
+  variant?: "moderator" | "anonymous";
   messageId?: string;
   footer?: ReactNode;
   onDragState: (from: Source | null) => void;
 }) {
-  const shownText = forwarded ? "" : text;
-  const dragText = shownText || quote?.text || text;
+  const drag = messageDrag("team", author, text || quote?.text || "", onDragState, messageId);
+  const content = <>
+    {quote && <QuoteCard author={quote.author} text={quote.text} />}
+    {text && <p className="bubble-text">{text}</p>}
+    {attachments?.length ? <AttachmentList items={attachments} /> : null}
+  </>;
 
-  function dragStart(event: DragEvent) {
-    if ((event.target as HTMLElement).closest?.(".quote-card")) {
-      event.preventDefault();
-      return;
-    }
-    carried = { from, author, text: dragText, messageId };
-    event.dataTransfer.setData("application/x-crosscheck", JSON.stringify(carried));
-    event.dataTransfer.setData("text/plain", dragText);
-    event.dataTransfer.effectAllowed = "copy";
-    setDragGhost(event, author, dragText, from);
-    onDragState(from);
+  if (activity) {
+    return (
+      <article className="bubble-row team moderator" data-activity={activity.kind} {...drag}>
+        <div className="mod-entry">
+          <details className="mod-disclosure">
+            <summary>
+              <ActivityIcon kind={activity.kind} />
+              <span><small>{author}</small><strong>{activity.title}</strong></span>
+            </summary>
+            <div className="mod-body">{content}</div>
+          </details>
+          {footer}
+          <MessageTime at={at} />
+        </div>
+      </article>
+    );
   }
 
-  const className = ["bubble-row", from, mine ? "mine" : "", variant ?? ""].join(" ");
-  const showAuthor = from === "team" && !mine;
-
   return (
-    <article
-      className={className}
-      data-activity={activity?.kind}
-      draggable
-      onDragStart={dragStart}
-      onDragEnd={() => {
-        onDragState(null);
-        setTimeout(() => {
-          carried = null;
-        }, 0);
-      }}
-    >
-      {showAuthor ? (
-        variant === "moderator" ? (
-          <span className="avatar mod-avatar" aria-hidden="true">
-            <ModeratorIcon size={17} />
-          </span>
-        ) : variant === "anonymous" ? (
-          <span className="avatar anon-avatar" aria-hidden="true">
-            ?
-          </span>
-        ) : (
-          <Avatar name={author} />
-        )
-      ) : null}
-      <div className="bubble-col">
-        {showAuthor ? (
-          <p className="bubble-author">
-            {author}
-            {variant === "moderator" ? <em className="ai-tag">AI</em> : null}
-          </p>
-        ) : null}
+    <article className={["bubble-row team", mine ? "mine" : "", variant ?? ""].join(" ")} {...drag}>
+      <div className={mine ? "bubble-col" : "bubble-col with-avatar"}>
+        {!mine && <>
+          <p className="bubble-author">{author}</p>
+          {variant === "anonymous" ? (
+            <span className="avatar anon-avatar" aria-hidden="true">?</span>
+          ) : <Avatar name={author} />}
+        </>}
         <div className="bubble">
-          <span className="grip" aria-hidden="true">
-            ⋮⋮
-          </span>
-          {label ? <p className="bubble-label">{label}</p> : null}
-          {activity ? (
-            <p className="mod-activity-title">
-              <ActivityIcon kind={activity.kind} />
-              <strong>{activity.title}</strong>
-            </p>
-          ) : null}
-          {quote ? <QuoteCard author={quote.author} text={quote.text} /> : null}
-          {shownText ? <p className="bubble-text">{shownText}</p> : null}
-          {attachments?.length ? <AttachmentList items={attachments} /> : null}
-          {footer}
+          <span className="grip" aria-hidden="true">⋮⋮</span>
+          {content}
         </div>
         <MessageTime at={at} />
       </div>

@@ -789,14 +789,107 @@ input:focus {
 }
 
 .agent-panel {
-  background: #f7f5fe;
+  background: #fcfbfe;
   border-color: var(--agent-line);
 }
 
 .agent-panel .thread {
-  background:
-    radial-gradient(circle at 100% 0%, rgba(109, 85, 199, 0.08), transparent 45%),
-    transparent;
+  gap: 14px;
+}
+
+.private-note {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  cursor: grab;
+}
+
+.private-note.user {
+  align-self: flex-end;
+  max-width: 90%;
+  text-align: end;
+  padding-block: 4px;
+}
+
+.private-byline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: var(--agent);
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.private-byline .message-time {
+  margin-inline-start: auto;
+  font-weight: 400;
+}
+
+.private-note.user .private-byline {
+  justify-content: flex-end;
+  color: var(--ink-3);
+}
+
+.private-note.user .message-time { margin-inline-start: 3px; }
+.private-note.user .bubble-files { justify-content: flex-end; }
+.private-note .bubble-image img { max-width: 100%; }
+
+.private-note.agent, .private-note.failed {
+  border-top: 1px solid var(--line);
+  padding-top: 11px;
+}
+
+.private-note.failed .private-byline { color: var(--danger); }
+.private-text, .private-lead, .reply-detail p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+.private-lead {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.reply-detail > summary, .draft-disclosure > summary, .mod-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.reply-detail > summary::-webkit-details-marker,
+.draft-disclosure > summary::-webkit-details-marker,
+.mod-disclosure > summary::-webkit-details-marker { display: none; }
+
+.reply-detail > summary::after, .draft-disclosure > summary::after, .mod-disclosure > summary::after {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.reply-detail[open] > summary::after, .draft-disclosure[open] > summary::after,
+.mod-disclosure[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+
+.reply-detail > summary, .draft-disclosure > summary {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 32px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.reply-detail > summary:hover, .draft-disclosure > summary:hover { text-decoration: underline; }
+.reply-detail p { color: var(--ink-2); }
+@media (pointer: coarse) {
+  .reply-detail > summary, .draft-disclosure > summary { min-height: 44px; }
 }
 
 .agent-head {
@@ -929,6 +1022,20 @@ input:focus {
   min-width: 0;
   display: grid;
   gap: 4px;
+}
+
+.bubble-col.with-avatar {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 7px;
+}
+
+.with-avatar > :not(.avatar) {
+  grid-column: 2;
+}
+
+.with-avatar > .avatar {
+  grid-area: 2 / 1;
+  align-self: start;
 }
 
 .bubble-author {
@@ -2123,54 +2230,23 @@ button.schedule-row.past:hover {
   font-weight: 600;
 }
 
-/* A draft from the private chat: one small row with a toggle on the right until it is opened. */
-.pcard.compact {
-  gap: 0;
+/* The published wording lives behind a separate, explicit review action. */
+.pcard.private-draft {
+  max-width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
   padding: 0;
-  max-width: 320px;
-  border-left-width: 1px;
+  gap: 0;
+  background: transparent;
   box-shadow: none;
 }
 
-.pcard.compact.expanded {
-  gap: 7px;
-  max-width: 94%;
-  padding: 0 12px 11px;
-}
-
-.pcard-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.pcard.compact.expanded .pcard-row {
-  padding: 8px 0 2px;
-}
-
-.pcard-row:hover {
-  background: var(--agent-soft);
-}
-
-.pcard.compact.expanded .pcard-row:hover {
-  background: transparent;
-}
-
-.pcard-row:focus-visible {
-  outline: 2px solid var(--agent);
-  outline-offset: 2px;
-}
-
-.pcard-row .pcard-kicker {
-  flex: 1;
+.draft-disclosure > summary { color: var(--agent); }
+.draft-disclosure .draft-review {
+  margin-top: 2px;
+  padding: 5px 0 4px 12px;
+  border-left: 2px solid var(--agent-line);
 }
 
 .pcard-row-state {
@@ -2179,18 +2255,11 @@ button.schedule-row.past:hover {
   font-weight: 600;
 }
 
-.draft-heading, .draft-anonymous {
+.draft-anonymous {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-}
-.draft-privacy {
-  color: var(--agent);
-  background: var(--agent-soft);
-  padding: 2px 7px;
-  border-radius: 8px;
-  font-size: 12px;
 }
 .draft-review:not([hidden]), .draft-field {
   display: grid;
@@ -2208,18 +2277,6 @@ button.schedule-row.past:hover {
 }
 .draft-field textarea {
   font-weight: 400;
-}
-
-.pcard-chevron {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--agent-soft);
-  color: var(--agent);
-  font-size: 9px;
-  line-height: 1;
 }
 
 .sr-only {
@@ -2889,29 +2946,28 @@ button.schedule-row.past:hover {
 [data-activity="table"]   { --activity-ink: var(--mod); --activity-tint: var(--mod-soft); }
 [data-activity="update"]  { --activity-ink: var(--ink-2); --activity-tint: var(--surface-2); }
 
-.bubble-row.moderator .bubble {
-  border: 1px solid var(--line-strong);
-  border-left: 3px solid var(--activity-ink);
-  border-radius: 12px;
-  background: var(--surface);
+.mod-entry {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
 }
 
-.mod-activity-title {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  margin: -7px -11px 7px;
-  padding: 7px 11px;
-  border-radius: 9px 11px 0 0;
-  color: var(--activity-ink);
-  background: var(--activity-tint);
-  font-size: 13px;
+.mod-disclosure {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
   overflow-wrap: anywhere;
 }
 
-.mod-activity-title svg {
-  flex: none;
-}
+.mod-disclosure > summary { padding: 8px 12px; gap: 9px; }
+.mod-disclosure > summary::after { margin-inline-start: auto; color: var(--ink-3); }
+.mod-disclosure > summary > svg { flex: none; color: var(--activity-ink); }
+.mod-disclosure small, .mod-disclosure strong { display: block; }
+.mod-disclosure small { color: var(--mod); font-weight: 600; }
+.mod-disclosure strong { font-size: 14px; }
+.mod-body { padding: 0 12px 10px; }
+.mod-entry > .bubble-action { justify-self: start; }
 
 .bubble-row[data-activity="consult"] .quote-card {
   border-left-color: var(--activity-ink);
