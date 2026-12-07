@@ -180,7 +180,7 @@ export function ModeratorTools({ act, checking, onDone }: { act: Act; checking: 
           <span className="angle-tool">
             <button
               className="btn ghost small"
-              data-activity="consult"
+              data-activity="angle"
               type="button"
               disabled={busy}
               onClick={() => void run("angle/find", {}, "The Moderator looked for a new angle.")}

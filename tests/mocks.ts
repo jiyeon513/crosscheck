@@ -7,7 +7,6 @@ import type { CompareInput, DetectDecisionInput, MissingAngleInput } from "../ag
 import type { AngleReplyInput, ChatInput, CheckSuggestInput, ReactInput } from "../agents/personal";
 import type { AngleReply, ChatResult, CheckSuggestion, Comparison, DecisionDetection, MissingAngle, PrivateTurn, ReactResult } from "../agents/protocol";
 import { useFixtureGenerator } from "../agents/llm";
-import { tableFixture } from "./table-mocks";
 import { criticFixture } from "./critic-mocks";
 
 const userTexts = (turns: PrivateTurn[]) => turns.filter((t) => t.role === "user").map((t) => t.text);
@@ -23,7 +22,6 @@ export function enableFixtureModels(delays: Record<string, number> = {}) {
 
 /** The fixture answer for one prompt. Tests can wrap it to override a single prompt. */
 export function fixtureResponse(prompt: string, context: object): unknown {
-  if (prompt.startsWith("personal/table_") || prompt === "moderator/propose_bridge") return tableFixture(prompt, context);
   if (prompt.startsWith("moderator/critic_")) return criticFixture(prompt, context);
   switch (prompt) {
     case "moderator/find_missing_angle": return findMissingAngle(context as MissingAngleInput);

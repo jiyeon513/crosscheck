@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type ClipboardEvent,
+  type CSSProperties,
   type DragEvent,
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -66,7 +67,7 @@ export function messageDrag(from: Source, author: string, text: string, onDragSt
 }
 
 /** A long team message is folded to a few lines, with a "See more" toggle. */
-function LongText({ text }: { text: string }) {
+function LongText({ text, lines = 6 }: { text: string; lines?: number }) {
   const ref = useRef<HTMLParagraphElement | null>(null);
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
@@ -83,11 +84,15 @@ function LongText({ text }: { text: string }) {
   }, [text, open]);
   return (
     <>
-      <p ref={ref} className={open ? "bubble-text" : "bubble-text folded"}>{text}</p>
+      <p ref={ref} className={open ? "bubble-text" : "bubble-text folded"}
+        style={open ? undefined : ({ WebkitLineClamp: lines, lineClamp: lines } as CSSProperties)}>{text}</p>
       {long || open ? (
         <button className="bubble-more" type="button" aria-expanded={open}
           onClick={(event) => { event.stopPropagation(); setOpen((value) => !value); }}>
           {open ? "See less" : "See more"}
+          <svg className={open ? "chev up" : "chev"} width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
       ) : null}
     </>
@@ -113,12 +118,12 @@ export function Bubble({
   const drag = messageDrag("team", author, text || quote?.text || "", onDragState, messageId);
   const content = <>
     {quote && <QuoteCard author={quote.author} text={quote.text} />}
-    {text && <LongText text={text} />}
+    {text && <LongText text={text} lines={4} />}
     {attachments?.length ? <AttachmentList items={attachments} /> : null}
   </>;
 
   if (activity) {
-    // The Moderator speaks in a chat bubble like everyone else; the label names what happened.
+    // The Moderator speaks like everyone else (avatar and name); its bubble shows a short title that opens.
     return (
       <article className="bubble-row team moderator" data-activity={activity.kind}>
         <div className="bubble-col with-avatar">
@@ -129,12 +134,19 @@ export function Bubble({
           <span className="avatar mod-avatar" aria-hidden="true">
             <ModeratorIcon size={15} />
           </span>
-          <div className="bubble" {...drag}>
-            <p className="bubble-label">
-              <ActivityIcon kind={activity.kind} size={13} />
-              {activity.title}
-            </p>
-            {content}
+          {/* Like main: a short title only; the full message opens on click. Buttons stay visible. */}
+          <div className="bubble mod-card" {...drag}>
+            <details className="mod-disclosure">
+              <summary>
+                <ActivityIcon kind={activity.kind} size={15} />
+                <strong>{activity.title}</strong>
+              </summary>
+              <div className="mod-body">
+                {quote && <QuoteCard author={quote.author} text={quote.text} />}
+                {text && <p className="bubble-text">{text}</p>}
+                {attachments?.length ? <AttachmentList items={attachments} /> : null}
+              </div>
+            </details>
             {footer}
           </div>
           <MessageTime at={at} />
@@ -252,6 +264,7 @@ export function joinDraft(current: string, text: string) {
 
 export function Composer({
   tone,
+  textSize = 100,
   active,
   over,
   zone,
@@ -274,6 +287,8 @@ export function Composer({
   /** Extra buttons on the left of the input, after "+". */
   leading?: ReactNode;
   tone: "team" | "agent";
+  /** Text size in percent: the box re-measures its height when it changes. */
+  textSize?: number;
   active: boolean;
   over: boolean;
   zone: Zone;
@@ -307,6 +322,7 @@ export function Composer({
         {leading}
         <form className="composer-message" onSubmit={onSubmit}>
           <GrowingInput
+            textSize={textSize}
             value={value}
             onChange={onChange}
             placeholder={over ? dropLabel : quote ? quotePlaceholder : placeholder}
@@ -326,11 +342,13 @@ export function Composer({
  * Enter sends, Shift+Enter adds a line; Enter while composing Korean/Japanese text is left alone.
  */
 export function GrowingInput({
+  textSize = 100,
   value,
   onChange,
   placeholder,
   label,
 }: {
+  textSize?: number;
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
@@ -343,7 +361,7 @@ export function GrowingInput({
     if (!box) return;
     box.style.height = "auto";
     box.style.height = `${Math.min(box.scrollHeight, 132)}px`;
-  }, [value]);
+  }, [value, textSize]);
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLTextAreaElement>) {
     if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;

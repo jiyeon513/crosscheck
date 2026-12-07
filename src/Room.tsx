@@ -5,7 +5,6 @@
 // the signed-in member's own view of the room.
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { TEAM_QUESTION_NOTICE, type GroupMessage } from "../agents/protocol";
-import type { ThreadView } from "../agents/table-protocol";
 import { api, Logo, type RoomView } from "./api";
 import {
   Bubble,
@@ -28,10 +27,10 @@ import PrivateWindow, { type AgentReference } from "./PrivateWindow";
 import { Avatar } from "./ui";
 import { useRoom } from "./useRoom";
 import { useTeamTyping } from "./useTeamTyping";
-import { TableBelowChat, TableResult } from "./AgentsTable";
 import { ChatTimeline } from "./ChatTimeline";
 import { ChatWorkspace } from "./ChatWorkspace";
 import { ExportButton } from "./ExportButton";
+import { useChatTextSize } from "./useChatTextSize";
 import { bubbleKey, newSendId, useOutgoingChat } from "./useOutgoingChat";
 
 type Target = "team" | "agent";
@@ -41,6 +40,7 @@ const LOG_OPEN_KEY = "crosscheck.logOpen.v2";
 const GROUP_POLL_MS = 20_000;
 
 export default function Room({ code, me, onBack }: { code: string; me: string; onBack: () => void }) {
+  const teamTextSize = useChatTextSize("team");
   const [detail, setDetail] = useState<GroupDetail | null>(null);
   const [teamDraft, setTeamDraft] = useState("");
   const [teamQuote, setTeamQuote] = useState<Quote | null>(null);
@@ -256,13 +256,14 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
         <p className="status-bar warn">Agents are off: the server has no OPENROUTER_API_KEY.</p>
       ) : null}
       <ChatWorkspace team={
-        <section id="team-chat-panel" className="chat-panel team-panel">
+        <section id="team-chat-panel" className="chat-panel team-panel" style={teamTextSize.style}>
           <header className="panel-head">
             <div>
               <h2>Team conversation</h2>
               <p>{current ? `${current.title} · ` : ""}Moderator is listening</p>
             </div>
             <div className="team-head-actions">
+              {teamTextSize.controls}
               <People people={people} />
               <button
                 className={[
@@ -322,7 +323,6 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                       agreement={view?.agreement ?? null}
                       discussing={view?.discussing ?? null}
                       latestCheckLine={latestCheckLine}
-                      tableResult={view?.table?.find((t) => t.resultMessageId === item.line.id)}
                       act={room.act}
                       mine={item.line.kind === "user" && !item.line.anonymous && item.line.author === me}
                       exploring={exploring === item.line.id}
@@ -332,7 +332,6 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                   )
                 }</ChatTimeline>
               )}
-              <TableBelowChat table={view?.table ?? []} act={room.act} />
               <div ref={teamEnd} />
             </div>
             <div className="team-typing" role="status" aria-atomic="true">
@@ -343,6 +342,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
             </div>
             <Composer
               tone="team"
+              textSize={teamTextSize.percent}
               active={dragging !== null}
               zone={dropZone("team")}
               over={over === "team"}
@@ -409,7 +409,6 @@ function TeamLine({
   agreement,
   discussing,
   latestCheckLine,
-  tableResult,
   act,
   mine,
   exploring,
@@ -421,8 +420,6 @@ function TeamLine({
   discussing: RoomView["discussing"];
   /** The newest "Agreement check" message: the only one that can show the open check when notes carry no check id. */
   latestCheckLine: string | undefined;
-  /** The agents' table whose result this Moderator message announced: it is kept here, folded. */
-  tableResult?: ThreadView;
   act: (action: string, body: object) => Promise<void>;
   mine: boolean;
   exploring: boolean;
@@ -448,8 +445,6 @@ function TeamLine({
           </>
         )}
       </button>
-    ) : tableResult ? (
-      <TableResult thread={tableResult} />
     ) : liveCheck ? (
       <AgreementBox agreement={agreement} act={act} inline />
     ) : note?.type === "reopen_prompt" &&

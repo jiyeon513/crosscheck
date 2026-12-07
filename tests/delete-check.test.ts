@@ -1,5 +1,5 @@
 // Any member can delete the open check for everyone: its cards disappear, nothing is compared,
-// no compromise check follows, and the Moderator says so in the group chat.
+// no follow-up check opens, and the Moderator says so in the group chat.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { useFixtureGenerator } from "../agents/llm";
@@ -39,9 +39,8 @@ test("a member who is not the host deletes the open check: it disappears for eve
   const last = m.group.at(-1)!;
   assert.equal(last.note?.type, "check_deleted");
   assert.equal(last.text, "The agreement check was deleted.");
-  // Nothing was agreed or recorded, and no agents' table or compromise check follows.
+  // Nothing was agreed or recorded, and no follow-up check opens.
   assert.equal(m.decisions.length, 0);
-  assert.equal(m.view("Minsu").table.length, 0);
 });
 
 test("a deleted check cannot be answered or deleted again", async () => {

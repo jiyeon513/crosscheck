@@ -12,7 +12,6 @@ for (const file of readdirSync(dir).sort().filter(f => f.endsWith(".json"))) {
   features.set(file.slice(0, -5), { description: name, scenario });
 }
 features.set("history", { description: "Private chat export, decision log and recovery after restart", suite: "tests/rooms-api.test.ts" });
-features.set("table", { description: "Agents’ Table, compromise and privacy checks", suite: "tests/agents-table.test.ts" });
 features.set("typing", { description: "Team typing indicators, simultaneous writers and private chat isolation", suite: "tests/typing.test.ts" });
 features.set("drafts", { description: "One private English draft for a Korean idea, edited and shared once", suite: "tests/draft-sharing.test.ts" });
 features.set("dates", { description: "Chat timestamps and local calendar day boundaries", suite: "tests/chat-timeline.test.ts" });
