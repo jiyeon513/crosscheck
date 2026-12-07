@@ -266,8 +266,10 @@ function useCardAction(act: Act) {
     setError("");
     try {
       await act(action, body);
+      return true;
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "That did not work. Try again.");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -341,22 +343,30 @@ function ShareCard({ card, act, onAsk }: { card: ShareSuggestionCard | ConcernCa
 }
 
 function CheckCard({ card, act, onAsk }: { card: UnderstandingCheckCard; act: Act; onAsk: (text: string) => void }) {
-  const [choice, setChoice] = useState(card.answer ?? "");
+  const [choice, setChoice] = useState("");
   const [own, setOwn] = useState("");
-  const [editing, setEditing] = useState(card.status === "open");
+  const [editing, setEditing] = useState(false);
   const { busy, error, run } = useCardAction(act);
   const closed = card.status === "closed";
+  const answering = card.status === "open" || (!closed && editing);
   const label = choice === "__own__" ? own.trim() : choice;
+  const approve = Boolean(label) && !isUnsure(label);
+
+  function changeAnswer() {
+    const answer = card.answer ?? "";
+    const custom = Boolean(answer) && !card.options.includes(answer);
+    setChoice(custom ? "__own__" : answer);
+    setOwn(custom ? answer : "");
+    setEditing(true);
+  }
 
   async function remove() {
-    if (!window.confirm("이 버튼을 누르면 모두에게서 투표가 삭제됩니다. 삭제하시겠습니까?")) return;
+    if (!window.confirm("Delete this agreement check for everyone?")) return;
     await run("check/delete", { checkId: card.checkId });
   }
 
   async function submit() {
-    // Picking a reading means "I agree, as I read it"; "Not sure yet" does not count as agreeing.
-    await run("check/answer", { checkId: card.checkId, label, approve: !isUnsure(label) });
-    setEditing(false);
+    if (await run("check/answer", { checkId: card.checkId, label, approve })) setEditing(false);
   }
 
   return (
@@ -364,67 +374,71 @@ function CheckCard({ card, act, onAsk }: { card: UnderstandingCheckCard; act: Ac
       <p className="pcard-kicker">
         Agreement check{card.version > 1 ? ` · version ${card.version}` : ""}
       </p>
-      <blockquote className="pcard-decision">{card.decision}</blockquote>
-      <p className="pcard-question">{card.question}</p>
-      {card.whyAsked ? <p className="pcard-asked">{card.whyAsked}</p> : null}
-      {card.why ? (
-        <p className="pcard-why">
-          <AgentIcon size={13} className="inline-icon" />{" "}
-          {card.why}
-        </p>
-      ) : null}
+      <h3 className="pcard-question">{card.question}</h3>
+      <details className="check-details">
+        <summary>View proposal &amp; details</summary>
+        <dl>
+          <dt>Proposal</dt>
+          <dd>{card.decision}</dd>
+          {card.whyAsked && <><dt>Why the Moderator asked</dt><dd>{card.whyAsked}</dd></>}
+          {(card.suggested || card.why) && <>
+            <dt>Your Personal Agent</dt>
+            {card.suggested && <dd>Suggested answer: {card.suggested}</dd>}
+            {card.why && <dd>{card.why}</dd>}
+          </>}
+        </dl>
+        {!closed && <button className="pcard-delete" type="button" disabled={busy} onClick={remove}>
+          Delete this check for everyone
+        </button>}
+      </details>
 
       {closed ? (
         <p className="pcard-status">
           {card.answer ? `You answered: ${card.answer}. ` : ""}This version is closed.
         </p>
-      ) : editing ? (
+      ) : answering ? (
         <>
           <div className="pcard-options" role="radiogroup" aria-label={card.question}>
             {card.options.map((option) => (
               <label key={option} className={choice === option ? "option on" : "option"}>
                 <input type="radio" name={card.id} checked={choice === option} onChange={() => setChoice(option)} />
                 <span>{option}</span>
-                {card.suggested === option ? <em className="guess">agent's guess</em> : null}
               </label>
             ))}
-            <label className={choice === "__own__" ? "option on" : "option"}>
-              <input type="radio" name={card.id} checked={choice === "__own__"} onChange={() => setChoice("__own__")} />
+            <div className={choice === "__own__" ? "option on" : "option"}>
+              <input type="radio" name={card.id} aria-label="In my own words" checked={choice === "__own__"} onChange={() => setChoice("__own__")} />
               <input
                 className="own"
+                aria-label="Your answer in your own words"
                 value={own}
                 placeholder="In my own words"
                 onFocus={() => setChoice("__own__")}
                 onChange={(event) => setOwn(event.target.value)}
               />
-            </label>
+            </div>
           </div>
-          <div className="pcard-actions">
-            <button className="btn primary small" type="button" disabled={busy || !label} onClick={submit}>
-              {card.status === "answered" ? "Update answer" : "Send answer"}
-            </button>
-          </div>
-          <p className="fine-left">Sent without your name. “Not sure yet” means not agreed.</p>
+          {label && !approve && <p className="check-answer-note">This won’t count as agreement.</p>}
         </>
       ) : (
         <div className="pcard-answered">
           <p>
             You answered <strong>{card.answer}</strong>
           </p>
-          <button className="btn ghost small" type="button" onClick={() => setEditing(true)}>
+          <button className="btn ghost small" type="button" onClick={changeAnswer}>
             Change
           </button>
         </div>
       )}
-      {error ? <p className="error small-note">{error}</p> : null}
-      <button className="pcard-ask" type="button" onClick={() => onAsk(card.question)}>
-        Talk it through with my agent
-      </button>
-      {closed ? null : (
-        <button className="pcard-delete" type="button" disabled={busy} onClick={remove}>
-          Delete this check for everyone
+      {error && <p className="error small-note" role="alert">{error}</p>}
+      <div className="pcard-actions check-actions">
+        {answering &&
+          <button className="btn primary small" type="button" disabled={busy || !label} onClick={submit}>
+            {approve ? "Agree anonymously" : "Reply anonymously"}
+          </button>}
+        <button className="pcard-ask" type="button" onClick={() => onAsk(card.question)}>
+          Ask my agent
         </button>
-      )}
+      </div>
     </article>
   );
 }

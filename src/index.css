@@ -2185,7 +2185,12 @@ button.schedule-row.past:hover {
 }
 
 .pcard.check {
-  border-left-color: var(--log);
+  min-width: 0;
+  padding: 14px;
+  gap: 8px;
+  border: 1px solid var(--brand-line);
+  box-shadow: var(--shadow-sm);
+  overflow-wrap: anywhere;
 }
 
 .pcard.concern {
@@ -2211,7 +2216,7 @@ button.schedule-row.past:hover {
 }
 
 .pcard.check .pcard-kicker {
-  color: var(--log);
+  color: var(--brand);
 }
 
 .pcard.concern .pcard-kicker {
@@ -2256,10 +2261,6 @@ button.schedule-row.past:hover {
 .pcard.share .btn.primary,
 .pcard.concern .btn.primary {
   background: var(--agent);
-}
-
-.pcard.check .btn.primary {
-  background: var(--log);
 }
 
 .pcard-status {
@@ -2365,16 +2366,47 @@ button.schedule-row.past:hover {
 }
 
 .pcard-question {
+  font-size: 1.1em;
+  line-height: 1.35;
   font-weight: 650;
 }
 
-.pcard-why {
+.check-details {
+  color: var(--ink-2);
+  font-size: .92em;
+}
+
+.check-details summary {
+  width: fit-content;
+  padding-block: 3px;
+  cursor: pointer;
+}
+
+.check-details summary:hover { color: var(--brand); }
+
+.check-details dl {
+  margin: 5px 0 4px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.check-details dt { color: var(--ink); font-weight: 650; }
+.check-details dd { margin: 2px 0 0; }
+.check-details dd + dt { margin-top: 8px; }
+.check-details .pcard-delete { padding-block: 4px; }
+
+.check-actions {
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.check-actions .pcard-ask {
+  padding-block: 5px;
   color: var(--agent);
-  font-size: calc(12.5px * var(--chat-scale, 1));
 }
 
 /* The Moderator's one line on why it asks this question. */
-.pcard-asked,
 .agreement-asked {
   color: var(--mod);
   font-size: calc(12.5px * var(--chat-scale, 1));
@@ -2382,7 +2414,9 @@ button.schedule-row.past:hover {
 
 .pcard-options {
   display: grid;
-  gap: 5px;
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
 }
 
 .option {
@@ -2390,43 +2424,34 @@ button.schedule-row.past:hover {
   align-items: center;
   gap: 8px;
   padding: 6px 9px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
   color: var(--ink);
   font-size: calc(13px * var(--chat-scale, 1));
   font-weight: 500;
   cursor: pointer;
 }
 
+.option + .option { border-top: 1px solid var(--line); }
+.option:first-child { border-radius: 9px 9px 0 0; }
+.option:last-child { border-radius: 0 0 9px 9px; }
+
 .option.on {
-  border-color: var(--log);
-  background: var(--log-soft);
+  background: var(--brand-soft);
 }
 
 .option input[type="radio"] {
   width: auto;
   margin: 0;
-  accent-color: var(--log);
+  accent-color: var(--brand);
 }
 
 .option .own {
   flex: 1;
+  min-width: 0;
   padding: 2px 4px;
   border: 0;
   background: transparent;
   font-size: calc(13px * var(--chat-scale, 1));
   box-shadow: none;
-}
-
-.guess {
-  margin-left: auto;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--agent-soft);
-  color: var(--agent);
-  font-size: 10px;
-  font-style: normal;
-  font-weight: 700;
 }
 
 .approve {
@@ -2442,9 +2467,9 @@ button.schedule-row.past:hover {
   accent-color: var(--brand);
 }
 
-.fine-left {
+.check-answer-note {
   color: var(--ink-3);
-  font-size: 11px;
+  font-size: .9em;
 }
 
 .pcard-answered {
@@ -2680,7 +2705,6 @@ button.schedule-row.past:hover {
 .decision-meta,
 .bubble-author,
 .pcard-ask,
-.fine-left,
 .small-note,
 .quote-author,
 .row-count,
@@ -3026,7 +3050,7 @@ button.schedule-row.past:hover {
 }
 
 .mod-disclosure {
-  border: 1px solid var(--line);
+  border: 1px solid var(--brand-line);
   border-radius: 10px;
   background: var(--surface);
   overflow-wrap: anywhere;
@@ -3036,7 +3060,7 @@ button.schedule-row.past:hover {
 .mod-disclosure > summary::after { margin-inline-start: auto; color: var(--ink-3); }
 .mod-disclosure > summary > svg { flex: none; color: var(--activity-ink); }
 .mod-disclosure small, .mod-disclosure strong { display: block; }
-.mod-disclosure small { color: var(--mod); font-weight: 600; }
+.mod-disclosure small { color: var(--brand); font-weight: 600; }
 .mod-disclosure strong { font-size: calc(14px * var(--chat-scale, 1)); }
 .mod-body { padding: 0 12px 10px; }
 .mod-entry > .bubble-action { justify-self: start; }
@@ -3046,7 +3070,7 @@ button.schedule-row.past:hover {
 }
 
 .bubble-row[data-activity="check"] .agreement.inline.collecting {
-  border-color: var(--line);
+  border-color: var(--brand-line);
 }
 
 .bubble-row[data-activity="check"] .agreement-meter {
@@ -3113,7 +3137,7 @@ button.schedule-row.past:hover {
   z-index: 20;
   width: min(380px, 80vw);
   padding: 10px;
-  border: 1px solid var(--mod-line);
+  border: 1px solid var(--brand-line);
   border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--shadow-lg);
