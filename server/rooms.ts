@@ -180,6 +180,7 @@ export async function roomAction(name: string, key: string, action: string, body
         groupMessageId: text(body.groupMessageId) || undefined,
         intent,
         attachments: readAttachments(name, body.attachments),
+        quote: readQuote(body.quote),
       });
       return acknowledge;
     }

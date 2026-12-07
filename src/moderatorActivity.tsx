@@ -15,28 +15,33 @@ export type ActivityKind = keyof typeof paths;
 export type ModeratorActivity = { kind: ActivityKind; title: string };
 
 /** Public event metadata selects the presentation, independently of the generated message text. */
-export function moderatorActivity(note?: ModeratorNote): ModeratorActivity {
-  if (!note) return { kind: "update", title: "Moderator update" };
+export function moderatorActivity(note?: ModeratorNote, text = ""): ModeratorActivity {
+  // The Moderator writes in the team chat's language, and the bubble's title follows it.
+  const ko = /[\uac00-\ud7a3]/.test(text);
+  const t = (en: string, kr: string) => (ko ? kr : en);
+  if (!note) return { kind: "update", title: t("Moderator update", "모더레이터 알림") };
   switch (note.type) {
-    case "angle_prompt": return { kind: "angle", title: note.angle ? `Missing angle · ${note.angle}` : "Missing angle" };
-    case "angle_requested": return { kind: "consult", title: "Asking Personal Agents" };
-    case "check_opened": return { kind: "check", title: note.version > 1 ? `Agreement check · Version ${note.version}` : "Agreement check" };
-    case "check_queued": return { kind: "check", title: "Agreement check queued" };
-    case "check_deleted": return { kind: "check", title: "Check deleted" };
-    case "decision_recorded": return { kind: "update", title: "Decision recorded without a check" };
-    case "check_closed": return { kind: "check", title: "Agreement check closed" };
-    case "no_proposal": return { kind: "check", title: "Proposal needed for a check" };
-    case "agreement_count": return { kind: "discuss", title: "Agreement not reached" };
-    case "concern": return { kind: "discuss", title: "Concern for discussion" };
-    case "agreed": return { kind: "agreed", title: "Decision agreed" };
-    case "reopen_prompt": return { kind: "revisit", title: "Revisit this decision?" };
-    case "reopen_result": return { kind: "revisit", title: note.reopened ? "Decision reopened for discussion" : "Decision kept" };
+    case "angle_prompt": return { kind: "angle", title: note.angle ? `${t("Missing angle", "빠진 관점")} · ${note.angle}` : t("Missing angle", "빠진 관점") };
+    case "angle_requested": return { kind: "consult", title: t("Asking Personal Agents", "Personal Agent에게 묻는 중") };
+    case "check_opened": return { kind: "check", title: note.version > 1 ? t(`Agreement check · Version ${note.version}`, `합의 확인 · 버전 ${note.version}`) : t("Agreement check", "합의 확인") };
+    case "check_queued": return { kind: "check", title: t("Agreement check queued", "합의 확인 대기") };
+    case "check_deleted": return { kind: "check", title: t("Check deleted", "확인 삭제됨") };
+    case "decision_recorded": return { kind: "update", title: t("Decision recorded without a check", "확인 없이 기록된 결정") };
+    case "check_closed": return { kind: "check", title: t("Agreement check closed", "합의 확인 닫힘") };
+    case "no_proposal": return { kind: "check", title: t("Proposal needed for a check", "확인하려면 제안이 필요해요") };
+    case "agreement_count": return { kind: "discuss", title: t("Agreement not reached", "아직 합의되지 않음") };
+    case "concern": return { kind: "discuss", title: t("Concern for discussion", "논의할 우려") };
+    case "agreed": return { kind: "agreed", title: t("Decision agreed", "합의된 결정") };
+    case "reopen_prompt": return { kind: "revisit", title: t("Revisit this decision?", "이 결정을 다시 논의할까요?") };
+    case "reopen_result": return { kind: "revisit", title: note.reopened ? t("Decision reopened for discussion", "결정을 다시 논의해요") : t("Decision kept", "결정 유지") };
     case "agents_table": {
-      const titles = {
-        started: "Agents’ table opened",
-        compromise: "Agents’ table · Proposed compromise",
-        no_compromise: "Agents’ table · No compromise reached",
-      };
+      const titles = ko
+        ? { started: "에이전트 테이블 시작", compromise: "에이전트 테이블 · 절충안 제안", no_compromise: "에이전트 테이블 · 절충안 없음" }
+        : {
+          started: "Agents’ table opened",
+          compromise: "Agents’ table · Proposed compromise",
+          no_compromise: "Agents’ table · No compromise reached",
+        };
       return { kind: "table", title: titles[note.phase] };
     }
   }

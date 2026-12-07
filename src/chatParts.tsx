@@ -65,6 +65,35 @@ export function messageDrag(from: Source, author: string, text: string, onDragSt
   };
 }
 
+/** A long team message is folded to a few lines, with a "See more" toggle. */
+function LongText({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement | null>(null);
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const measure = () => {
+      if (!open) setLong(node.scrollHeight > node.clientHeight + 1);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [text, open]);
+  return (
+    <>
+      <p ref={ref} className={open ? "bubble-text" : "bubble-text folded"}>{text}</p>
+      {long || open ? (
+        <button className="bubble-more" type="button" aria-expanded={open}
+          onClick={(event) => { event.stopPropagation(); setOpen((value) => !value); }}>
+          {open ? "See less" : "See more"}
+        </button>
+      ) : null}
+    </>
+  );
+}
+
 export function Bubble({
   mine = false, author, at, activity, text, quote, variant, messageId, clientId, footer, attachments, onDragState,
 }: {
@@ -84,7 +113,7 @@ export function Bubble({
   const drag = messageDrag("team", author, text || quote?.text || "", onDragState, messageId);
   const content = <>
     {quote && <QuoteCard author={quote.author} text={quote.text} />}
-    {text && <p className="bubble-text">{text}</p>}
+    {text && <LongText text={text} />}
     {attachments?.length ? <AttachmentList items={attachments} /> : null}
   </>;
 
@@ -133,7 +162,7 @@ export function Bubble({
 }
 
 /** A quoted card. Long text is clamped; clicking it shows the original in full. */
-function QuoteCard({
+export function QuoteCard({
   author,
   text,
   label = "↪",

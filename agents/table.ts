@@ -6,7 +6,7 @@
 import { callJSON, callPersonalJSON, type LLMRecord } from "./llm";
 import { isUnsure, norm, str } from "./format";
 import { approvalReason } from "./membrane";
-import { replyLanguage } from "./personal";
+import { chatLanguage, isInLanguage, replyLanguage } from "./personal";
 import type { Check, ChatLine, ModeratorNote, PrivateTurn, TraceEvent } from "./protocol";
 import type { Bridge, SpeechAct, TableDraft, TableMessage, TableRound, TableStep, TableThread, ThreadView } from "./table-protocol";
 
@@ -30,6 +30,8 @@ export type TableHost = {
   privateNotes(user: string): { id: string; text: string }[];
   publicTexts(): string[];
   say(text: string, phase: Extract<ModeratorNote, { type: "agents_table" }>["phase"]): string;
+  /** The team chat is written in Korean, so the table's public text is too. */
+  korean(): boolean;
   checkOpen(): boolean;
   /** Open an agreement check on the bridge, as the next version of the split one (or next in line, if a check is open). */
   openBridgeCheck(thread: TableThread): Promise<void>;
@@ -71,7 +73,9 @@ export class AgentsTable {
     thread.status = "talking";
     thread.round = 1;
     thread.messageId = h.say(
-      "Your Personal Agents are looking for a compromise, without names. Follow it below the chat.",
+      h.korean()
+        ? "각자의 Personal Agent가 이름 없이 절충안을 찾고 있어요. 채팅 아래에서 볼 수 있어요."
+        : "Your Personal Agents are looking for a compromise, without names. Follow it below the chat.",
       "started",
     );
     await this.startStep(thread, "position");
@@ -119,7 +123,9 @@ export class AgentsTable {
   }
 
   view(user: string): ThreadView[] {
+    const korean = this.threads.length ? this.host().korean() : false;
     return this.threads.map((t) => ({
+      ...(korean ? { lang: "ko" as const } : {}),
       id: t.id, protocol: t.protocol, status: t.status, step: t.step, round: t.round, decision: t.decision, question: t.question,
       ...(t.bridge ? { bridge: t.bridge, bridgedBy: t.bridgedBy } : {}), ...(t.messageId ? { messageId: t.messageId } : {}),
       ...(t.resultMessageId ? { resultMessageId: t.resultMessageId } : {}),
@@ -282,8 +288,16 @@ export class AgentsTable {
     const input = {
       goal: h.goal, decision: thread.decision, question: thread.question, options: thread.options,
       positions: this.positions(thread), rounds: publicRounds(thread), lastRound: thread.wordings.length + 1 >= this.rules.bridgeRounds,
+      language: h.korean() ? "Korean" as const : "English" as const,
     };
     let res = await proposeBridge(input, h.llmLog("moderator"));
+    // The wording is shown in the team chat: in another language, it is asked for once more (UT: an English compromise
+    // next to Korean edits). If it is still in another language, it is used anyway rather than ending the table.
+    if (res.action === "bridge" && !isInLanguage(res.bridge, input.language)) {
+      console.warn(`[CrossCheck] table: the wording was not in ${input.language}; asking once more`);
+      const again = await proposeBridge({ ...input, wrongLanguage: true }, h.llmLog("moderator"));
+      if (again.action === "bridge") res = again;
+    }
     // The wording goes to everyone: it may not repeat what a member said only privately, even to the Moderator.
     if (res.action === "bridge" && this.leaksPrivate(thread, res.bridge)) {
       console.warn("[CrossCheck] table: a wording quoted a reason or a private detail; asking once more");
@@ -306,13 +320,17 @@ export class AgentsTable {
     const h = this.host();
     if (!wording) {
       this.end(thread, "no_bridge");
-      thread.resultMessageId = h.say(`The agents could not find one compromise yet.${thread.wording ? ` Last try: “${thread.wording}”.` : ""} Keep talking; I'll check the version you settle on.`, "no_compromise");
+      thread.resultMessageId = h.say(h.korean()
+        ? `아직 모두가 받아들이는 절충안을 찾지 못했어요.${thread.wording ? ` 마지막 안: “${thread.wording}”` : ""} 계속 이야기하시면, 정해진 안으로 다시 확인할게요.`
+        : `The agents could not find one compromise yet.${thread.wording ? ` Last try: “${thread.wording}”.` : ""} Keep talking; I'll check the version you settle on.`, "no_compromise");
       return;
     }
     thread.bridge = wording;
     thread.bridgedBy = by;
     this.end(thread, "bridged");
-    thread.resultMessageId = h.say(`Compromise: “${wording}” Confirm it in your own window.`, "compromise");
+    thread.resultMessageId = h.say(h.korean()
+      ? `절충안: “${wording}” 각자 창에서 확인해 주세요.`
+      : `Compromise: “${wording}” Confirm it in your own window.`, "compromise");
     await h.openBridgeCheck(thread);
   }
 
@@ -437,9 +455,14 @@ const reactSchema = record({
   reactions: { type: "array", items: record({ id: string, act: { type: "string", enum: ["support", "object"] } }) }, note: string, evidence,
 });
 
+/** What everyone sees at the table (a changed wording) is written in the team chat's language. */
+function teamLanguage(input: Base) {
+  return chatLanguage(input.group, replyLanguage(input));
+}
+
 function payload(input: Base) {
   return {
-    reply_language: replyLanguage(input), user: input.user, goal: input.goal,
+    reply_language: replyLanguage(input), team_language: teamLanguage(input), user: input.user, goal: input.goal,
     group: input.group.map(({ id, author, kind, text }) => ({ id, author, kind, text })),
     privateHistory: input.privateHistory.map(({ id, role, text }) => ({ id, role, text })),
     decision: input.decision, question: input.question, options: input.options, own_answer: input.ownAnswer,
@@ -504,6 +527,7 @@ export function tableRespond(input: RespondInput, log?: Log, generate: Generate 
     const note = clean(data.note, 300) ?? "";
     if (!["accept", "counter", "reject"].includes(String(data.act))) return "unknown act";
     const act: SpeechAct = data.act === "counter" && (!wording || norm(wording) === norm(input.wording)) ? "reject" : data.act as SpeechAct;
+    if (act === "counter" && wording && !isInLanguage(wording, teamLanguage(input))) return `wording not in ${teamLanguage(input)}`;
     return { act, wording: act === "counter" ? wording : null, note, evidenceIds: evidenceIds(data) };
   });
 }
@@ -532,6 +556,10 @@ export type ProposeBridgeInput = {
   rounds: TableRound[];
   lastRound: boolean;
   retry?: boolean;
+  /** The team chat's language: the wording and the message are shown there. */
+  language?: "Korean" | "English";
+  /** The last wording was in another language. */
+  wrongLanguage?: boolean;
 };
 
 export function formatPositions(positions: ProposeBridgeInput["positions"]): string {
@@ -555,9 +583,12 @@ export async function proposeBridge(input: ProposeBridgeInput, log?: Log): Promi
     {
       goal: input.goal, decision: input.decision, question: input.question, options: input.options.join(" / "),
       positions: formatPositions(input.positions), table: formatRounds(input.rounds), lastRound: input.lastRound ? "yes" : "no",
+      language: input.language ?? "the language most of the decision is written in",
       retryNote: input.retry
         ? "Your last wording quoted a member’s private reason or a personal detail. Write it again: keep what each member needs, in your own general words."
-        : "",
+        : input.wrongLanguage && input.language
+          ? `Your last wording was not in ${input.language}. Write "bridge" and "message" again, in ${input.language}.`
+          : "",
     },
     input, log,
   );

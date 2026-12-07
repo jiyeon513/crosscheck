@@ -16,4 +16,4 @@ Rules:
 - note: one short sentence to the owner only, saying what you did and why, in plain words. Never mention message IDs.
 - evidence: {id, quote} pairs from the owner's private user turns or their named group posts that support a change. Quote a contiguous span exactly and copy its real ID. Use [] when you accept or reject, or when the change follows only from own_answer.
 
-Write wording and note in reply_language (the language the owner writes in).
+Write wording in team_language (the language of the team chat), because every member sees it there, even if the owner writes to you in another language. Write note in reply_language (the language the owner writes in).

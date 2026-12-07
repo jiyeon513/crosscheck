@@ -19,7 +19,7 @@ import { AgentsTable, type TableHost } from "./table";
 // A stronger model reviews a check before it opens and the follow-up after a split (off unless CRITIC_LLM_MODEL is set).
 import { compareUnderstandingReviewed, detectDecisionReviewed, reviewCheck } from "./critic";
 import { isUnsure, norm } from "./format";
-import { TEAM_QUESTION_NOTICE } from "./protocol";
+import { TEAM_QUESTION_NOTICE, TEAM_QUESTION_NOTICE_KO } from "./protocol";
 import type {
   AgentToModerator,
   Attachment,
@@ -33,6 +33,7 @@ import type {
   GroupMessage,
   ModeratorNote,
   ModeratorToAgent,
+  Quote,
   PrivateItem,
   PrivateMessage,
   PrivateTurn,
@@ -181,6 +182,8 @@ export class Meeting {
   /** A participant talks to their own agent (Task 1). Only that agent is called. */
   async sendPrivateMessage(user: string, text: string, options: {
     cardId?: string; groupMessageId?: string; intent?: "invite_brainstorm"; attachments?: Attachment[]; clientId?: string;
+    /** What the member dragged in, shown above their message. Text with no card or team message behind it is read by the agent too. */
+    quote?: Quote;
   } = {}): Promise<void> {
     this.requireUser(user);
     const body = text.trim();
@@ -192,6 +195,9 @@ export class Meeting {
     if (options.groupMessageId && !groupMessage) throw new Error("Referenced group message not found");
     if (options.intent && groupMessage?.note?.type !== "angle_prompt") throw new Error("Choose a public moderator angle");
     const reference = card ?? groupMessage;
+    const quote = options.quote;
+    // A dragged private message has no id: the agent reads it as quoted text before the member's words.
+    const asked = quote && !reference ? `"${quote.text}"\n\n${body}` : body;
     // Serialize only direct turns from the same member. Passive model calls use independent promises.
     const previous = this.chatJobs.get(user);
     const sentAt = this.now();
@@ -204,7 +210,7 @@ export class Meeting {
       const candidate = reference ?? owner.recentSuggestions.slice().reverse().find(c => c.source === "chat" && c.status === "open");
       const currentDraft = candidate?.kind === "share_suggestion" && candidate.status === "open" ? candidate : undefined;
       const res = await personal.chat({
-        ...owner, stage: this.stage, messageId, message: (body + describeAttachments(attachments)).trim(),
+        ...owner, stage: this.stage, messageId, message: (asked + describeAttachments(attachments)).trim(),
         reference, currentDraft: currentDraft?.draft, proposal, intent: options.intent,
       }, this.llmLog(`agent:${user}`)).catch((error: unknown) => {
         console.warn(`[CrossCheck] personal agent for ${user} failed:`, error instanceof Error ? error.message : error);
@@ -213,7 +219,7 @@ export class Meeting {
       // Keep the exchange even if a new version opened meanwhile; a concern then belongs to the current check.
       const current = this.checkOpen() ? this.check!.id : undefined;
       const exchange: PrivateMessage[] = [
-        { id: messageId, at: sentAt, type: "user", text: body, ...(attachments ? { attachments } : {}),
+        { id: messageId, at: sentAt, type: "user", text: body, ...(attachments ? { attachments } : {}), ...(quote ? { quote } : {}),
           ...(options.clientId ? { clientId: options.clientId } : {}) },
         { id: this.nextId("p"), at: this.now(), type: "agent", text: res.reply },
       ];
@@ -329,8 +335,7 @@ export class Meeting {
     this.check = null;
     this.stage = "ideation";
     this.discussing = null;
-    const korean = /[\uac00-\ud7a3]/.test(`${check.decision} ${this.group.slice(-20).map((m) => m.text).join(" ")}`);
-    this.moderatorSays(korean ? "투표가 삭제되었습니다." : "The agreement check was deleted.", { type: "check_deleted" });
+    this.moderatorSays(this.say("The agreement check was deleted.", "투표가 삭제되었습니다."), { type: "check_deleted" });
     void this.openNextCheck().catch((error) => console.error("[CrossCheck] could not open the next check:", error));
   }
 
@@ -343,7 +348,7 @@ export class Meeting {
     this.closeCheckCards(check);
     this.stage = "ideation";
     this.discussing = null;
-    this.moderatorSays("Check closed. Carry on.", { type: "check_closed" });
+    this.moderatorSays(this.say("Check closed. Carry on.", "확인을 닫았어요. 계속 이야기하세요."), { type: "check_closed" });
     void this.openNextCheck().catch((error) => console.error("[CrossCheck] could not open the next check:", error));
   }
 
@@ -386,7 +391,8 @@ export class Meeting {
     this.requireUser(user);
     const question = angle.trim();
     if (!question) throw new Error("An angle is required");
-    this.moderatorSays(`I asked everyone’s Personal Agent about “${question}”`, { type: "angle_requested" });
+    this.moderatorSays(this.say(`I asked everyone’s Personal Agent about “${question}”`, `모두의 Personal Agent에게 “${question}”에 대해 물어봤어요.`),
+      { type: "angle_requested" });
     await this.askAboutAngle(question, intent).catch(() => { throw new PersonalAgentUnavailable("Unable to complete the private angle checks. Please retry."); });
   }
 
@@ -448,7 +454,6 @@ export class Meeting {
             agreed: c.agreed,
             total: c.total,
             statement: c.statement,
-            ...(c.answers[user] ? { myAnswer: c.answers[user] } : {}),
             ...(c.status === "aligned" || c.status === "mismatch" ? { tally: tallyAnswers(c) } : {}),
           }
         : null,
@@ -502,7 +507,8 @@ export class Meeting {
         this.moderatorSays(res.group_prompt, { type: "angle_prompt", angle: res.angle });
       } else if (options.manual) {
         // A member asked: say that it was done, without the angle (it may come from someone's private notes).
-        this.moderatorSays("I looked for an angle the team has not covered and asked everyone’s Personal Agent privately.",
+        this.moderatorSays(this.say("I looked for an angle the team has not covered and asked everyone’s Personal Agent privately.",
+          "팀이 아직 다루지 않은 관점을 찾아서, 모두의 Personal Agent에게 따로 물어봤어요."),
           { type: "angle_requested" });
       }
       return true;
@@ -600,14 +606,15 @@ export class Meeting {
     if (!d.is_decision && !d.challenged) {
       if (!post || open) {
         if (trigger === "host_request" && !open) {
-          this.moderatorSays("No clear proposal yet. Say it in one sentence, then ask again.", { type: "no_proposal" });
+          this.moderatorSays(this.say("No clear proposal yet. Say it in one sentence, then ask again.",
+            "아직 분명한 제안이 없어요. 한 문장으로 말한 뒤 다시 요청해 주세요."), { type: "no_proposal" });
         }
         return;
       }
       const { message, sender } = post;
       if (this.stage === "ideation" && d.invitation_quote && message.text.includes(d.invitation_quote)) {
         // Use the actual public wording and display name, including for anonymous posts.
-        this.moderatorSays(TEAM_QUESTION_NOTICE, { type: "angle_requested" },
+        this.moderatorSays(this.say(TEAM_QUESTION_NOTICE, TEAM_QUESTION_NOTICE_KO), { type: "angle_requested" },
           { author: message.author, text: message.text });
         await this.askAboutAngle(message.text, "find_contribution", message);
       } else {
@@ -654,7 +661,8 @@ export class Meeting {
   private queueCheck(d: CheckDraft, replaces?: string): void {
     if (this.nextChecks.some((q) => sameText(q.d.decision, d.decision))) return;
     this.nextChecks.push({ d, ...(replaces ? { replaces } : {}) });
-    this.moderatorSays(`Next up: "${d.decision}". I'll check it after this one.`, { type: "check_queued" });
+    this.moderatorSays(this.say(`Next up: "${d.decision}". I'll check it after this one.`, `다음 차례: "${d.decision}". 지금 확인이 끝나면 확인할게요.`),
+      { type: "check_queued" });
   }
 
   /**
@@ -675,7 +683,8 @@ export class Meeting {
     this.anglesThisRound = 0; // a new round of ideas starts after each recorded decision
     if (this.discussing && (!this.discussing.recordId || this.discussing.recordId === replaces)) this.discussing = null;
     this.moderatorSays(
-      `Logged: "${d.decision}" It reads one way, so no check. Read it differently? Say so here.`,
+      this.say(`Logged: "${d.decision}" It reads one way, so no check. Read it differently? Say so here.`,
+        `기록했어요: "${d.decision}" 한 가지로만 읽혀서 확인 없이 기록했어요. 다르게 이해했다면 여기서 말해 주세요.`),
       { type: "decision_recorded", statement: d.decision },
     );
   }
@@ -702,7 +711,7 @@ export class Meeting {
     if (keptAt !== undefined && this.group.length - keptAt < 5) return; // just chose to keep it
     this.discussing = { decision: record.statement, status: "asking", recordId: record.id };
     this.moderatorSays(
-      `Revisit "${record.statement}"?`,
+      this.say(`Revisit "${record.statement}"?`, `"${record.statement}"을(를) 다시 논의할까요?`),
       { type: "reopen_prompt", recordId: record.id, decision: record.statement },
     );
   }
@@ -717,13 +726,15 @@ export class Meeting {
     if (reopen) {
       asking.status = "open";
       this.moderatorSays(
-        `OK, revisiting "${asking.decision}". Say the new version here and I'll check it. Until then, it stands.`,
+        this.say(`OK, revisiting "${asking.decision}". Say the new version here and I'll check it. Until then, it stands.`,
+          `좋아요, "${asking.decision}"을(를) 다시 논의해요. 새 안을 여기서 말해 주면 확인할게요. 그때까지는 기존 결정이 유지돼요.`),
         { type: "reopen_result", reopened: true },
       );
     } else {
       this.kept.set(recordId, this.group.length);
       this.discussing = null;
-      this.moderatorSays(`OK, "${asking.decision}" stays as agreed.`, { type: "reopen_result", reopened: false });
+      this.moderatorSays(this.say(`OK, "${asking.decision}" stays as agreed.`, `좋아요, "${asking.decision}"은(는) 합의한 대로 유지해요.`),
+        { type: "reopen_result", reopened: false });
     }
   }
 
@@ -763,9 +774,13 @@ export class Meeting {
     this.toAgents({ type: "check_request", checkId: check.id, decision: d.decision, question: d.question, options: d.options });
     this.moderatorSays(
       // "Agreement check:" stays in the text: the Moderator's own prompts read the chat as plain text.
-      `${replacing ? "Replaces the earlier check. " : ""}${replaces ? "New version of an agreed decision. " : ""}` +
-        `Agreement check${check.version > 1 ? ` (version ${check.version})` : ""}: ` +
-        `"${d.decision}" ${d.why_asked ? `${d.why_asked} ` : ""}Answer in your own window.`,
+      this.teamKorean()
+        ? `${replacing ? "이전 확인을 대신해요. " : ""}${replaces ? "합의한 결정의 새 버전이에요. " : ""}` +
+          `합의 확인${check.version > 1 ? ` (버전 ${check.version})` : ""}: ` +
+          `"${d.decision}" ${d.why_asked ? `${d.why_asked} ` : ""}각자 창에서 답해 주세요.`
+        : `${replacing ? "Replaces the earlier check. " : ""}${replaces ? "New version of an agreed decision. " : ""}` +
+          `Agreement check${check.version > 1 ? ` (version ${check.version})` : ""}: ` +
+          `"${d.decision}" ${d.why_asked ? `${d.why_asked} ` : ""}Answer in your own window.`,
       { type: "check_opened", version: check.version, checkId: check.id },
     );
 
@@ -807,7 +822,7 @@ export class Meeting {
     try {
       const labels = shuffle(Object.values(check.answers));
       const res = await compareUnderstandingReviewed(
-        { decision: check.decision, question: check.question, labels, concerns: [...check.concerns] },
+        { decision: check.decision, question: check.question, options: check.options, labels, concerns: [...check.concerns] },
         this.llmLog("moderator"),
       );
       // Check revisions and follow-up answers can arrive while the comparison runs.
@@ -817,13 +832,16 @@ export class Meeting {
       check.agreed = approved;
       check.total = total;
       if (approved === total && res.aligned) {
+        // The log keeps what the team agreed on, made concrete by their shared answer ("after both fixes" → whose fixes).
+        const statement = res.final_statement.trim() || check.decision;
         const record: DecisionRecord = {
-          id: this.nextId("decision"), checkId: check.id, version: check.version, statement: check.decision, at: this.now(),
+          id: this.nextId("decision"), checkId: check.id, version: check.version, statement, at: this.now(),
+          ...(statement !== check.decision ? { proposal: check.decision } : {}),
           ...(check.replaces ? { replaces: check.replaces } : {}),
         };
         this.onDecision?.(record, `${approved}/${total}`);
         check.status = "aligned";
-        check.statement = check.decision;
+        check.statement = statement;
         const earlier = check.replaces ? this.decisions.find((item) => item.id === check.replaces) : undefined;
         if (earlier) {
           earlier.replacedBy = record.id;
@@ -835,7 +853,8 @@ export class Meeting {
         this.discussing = null;
         // Back to ideas: the next topic can be brainstormed and decided in the same meeting.
         this.stage = "ideation";
-        this.moderatorSays(`All ${total} agreed. ${check.decision}${earlier ? " This replaces the earlier decision." : ""}`, {
+        this.moderatorSays(this.say(`All ${total} agreed. ${statement}${earlier ? " This replaces the earlier decision." : ""}`,
+          `${total}명 모두 합의했어요. ${statement}${earlier ? " 이전 결정을 대신해요." : ""}`), {
           type: "agreed", agreed: approved, total, statement: check.decision,
         });
       } else {
@@ -850,9 +869,9 @@ export class Meeting {
         // Keep the proposal in mind: the next messages are about it, even when they do not repeat it.
         this.discussing = { decision: check.decision, status: "open", ...(check.replaces ? { recordId: check.replaces } : {}) };
         const message = [
-          `${check.agreed} of ${total} read it the same way.`,
+          this.say(`${check.agreed} of ${total} read it the same way.`, `${total}명 중 ${check.agreed}명이 같은 뜻으로 이해했어요.`),
           res.anonymous_question,
-          "Keep talking, then say the settled version and I'll check again.",
+          this.say("Keep talking, then say the settled version and I'll check again.", "더 이야기한 뒤 정해진 안을 말해 주면 다시 확인할게요."),
         ].filter(Boolean).join(" ");
         this.moderatorSays(message, { type: "agreement_count", agreed: check.agreed, total });
         split = true;
@@ -880,7 +899,8 @@ export class Meeting {
   }
 
   private agreedStatements(): string[] {
-    return this.agreedRecords().map((record) => record.statement);
+    // The checked wording counts too: the team may repeat it after it was logged in more concrete words.
+    return this.agreedRecords().flatMap((record) => record.proposal ? [record.statement, record.proposal] : [record.statement]);
   }
 
   private alreadyAgreed(text: string): boolean {
@@ -1006,6 +1026,16 @@ export class Meeting {
 
   // ---------- hooks for the agents' table ----------
 
+  /** The team chat is in Korean: most recent member messages are (the Moderator's fixed lines follow the chat's language). */
+  private teamKorean(): boolean {
+    return personal.chatLanguage(this.group, "English") === "Korean";
+  }
+
+  /** A fixed Moderator line in the team chat's language. */
+  private say(english: string, korean: string): string {
+    return this.teamKorean() ? korean : english;
+  }
+
   private tableHost(): TableHost {
     return {
       goal: this.goal,
@@ -1016,10 +1046,11 @@ export class Meeting {
       privateNotes: (user) => this.privateTurns(user).flatMap((t) => (t.role === "user" && t.id ? [{ id: t.id, text: t.text }] : [])),
       publicTexts: () => this.group.map((m) => m.text),
       say: (text, phase) => this.moderatorSays(text, { type: "agents_table", phase }),
+      korean: () => this.teamKorean(),
       checkOpen: () => this.checkOpen(),
       openBridgeCheck: async (thread) => {
         // In the chat's language (UT1: a Korean meeting got this question in English).
-        const korean = /[\uac00-\ud7a3]/.test(`${thread.bridge} ${this.group.slice(-20).map((m) => m.text).join(" ")}`);
+        const korean = this.teamKorean();
         const bridge = korean
           ? { decision: thread.bridge!, question: "이 절충안이 괜찮으세요?", options: ["괜찮아요", "괜찮지 않아요", "아직 잘 모르겠어요"] }
           : { decision: thread.bridge!, question: "Does this compromise work for you?", options: ["Yes, this works for me", "It does not work for me", "Not sure yet"] };

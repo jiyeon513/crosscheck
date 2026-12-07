@@ -9,6 +9,8 @@ export type Stage = "ideation" | "agreement" | "done";
 
 export const TEAM_QUESTION_NOTICE =
   "What are we missing? I’m asking your Personal Agents for ideas you haven’t shared yet.";
+export const TEAM_QUESTION_NOTICE_KO =
+  "놓친 게 있을까요? 아직 공유하지 않은 아이디어가 있는지 각자의 Personal Agent에게 물어볼게요.";
 
 /** One line of the group chat, as the agents read it. */
 export type ChatLine = { id?: string; author: string; text: string; kind?: "user" | "moderator" };
@@ -105,7 +107,11 @@ export type ConcernCard = DraftReview & {
 
 export type Card = ShareSuggestionCard | UnderstandingCheckCard | ConcernCard;
 
-export type PrivateMessage = { id: string; clientId?: string; at: number; type: "user" | "agent"; text: string; attachments?: Attachment[] };
+export type PrivateMessage = {
+  id: string; clientId?: string; at: number; type: "user" | "agent"; text: string; attachments?: Attachment[];
+  /** A message the member dragged into their window to ask about; shown above their own words. */
+  quote?: Quote;
+};
 export type PrivateItem =
   | PrivateMessage
   | { id: string; at: number; type: "card"; card: Card };
@@ -212,6 +218,8 @@ export type DecisionRecord = {
   unchecked?: boolean;
   supersededBy?: number;
   statement: string;
+  /** The wording that was checked, when the logged statement was made more concrete from the members' shared answer. */
+  proposal?: string;
   at: number;
   /** Id of the earlier agreed decision this one replaces (after the team revisited it). */
   replaces?: string;
@@ -252,8 +260,6 @@ export type UserView = {
     agreed?: number;
     total?: number;
     statement?: string;
-    /** This member's own answer, so they can see it went in. */
-    myAnswer?: string;
     /** Once compared: how many picked each option, without names. Answers in a member's own words are only counted. */
     tally?: { label: string; count: number; unsure: boolean }[];
   };

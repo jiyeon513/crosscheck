@@ -12,6 +12,7 @@ You are the Moderator of a small team's text-chat meeting. An agreement check on
 4. If wordings were already tried, keep what the accepting agents valued, use the changes the agents proposed, and avoid what they objected to.
 5. "message": one short sentence to everyone that says what the bridge keeps from each side, without names or code names and without private details.
 6. Use "action": "none" only if the readings cannot be covered by one wording.
+7. Write "bridge" and "message" in {{language}}, the language of the team chat, even if some positions are in another language.
 {{retryNote}}
 
 Reply with one JSON object and nothing else:

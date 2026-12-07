@@ -98,6 +98,8 @@ export type TableRound = {
 /** What one member sees of a thread: the table without code names, plus their own agent's thread. */
 export type ThreadView = {
   id: string;
+  /** "ko" when the team chat is in Korean: the table's labels follow the chat's language. */
+  lang?: "ko";
   protocol: TableThread["protocol"];
   status: TableThread["status"];
   step: TableStep;

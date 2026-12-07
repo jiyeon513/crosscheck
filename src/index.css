@@ -1166,6 +1166,29 @@ input:focus {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* A long message shows its first lines; "See more" opens the rest. */
+.bubble-text.folded {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  overflow: hidden;
+}
+.bubble-more {
+  display: block;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2, #475467);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bubble-more:hover {
+  text-decoration: underline;
+}
 
 /* ---------- Quote card (dragged messages) ---------- */
 
@@ -2425,9 +2448,43 @@ button.schedule-row.past:hover {
 .pcard-answered {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12.5px;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+}
+.pcard-answered-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pcard-answered-body {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.pcard-answered-label {
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 600;
+}
+.pcard-answered-text {
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pcard-status + .pcard-answered,
+.pcard-answered + .pcard-status {
+  margin-top: 6px;
 }
 
 /* ---------- Login, inputs, host tools, decision edits ---------- */
@@ -3347,15 +3404,6 @@ button.schedule-row.past:hover {
 }
 
 /* The check, as everyone sees it: your own answer, and the counts once compared */
-.agreement-mine {
-  margin: 0;
-  color: var(--ink-3);
-  font-size: 11.5px;
-}
-.agreement-mine.done {
-  color: var(--brand);
-  font-weight: 600;
-}
 .agreement-tally {
   display: grid;
   gap: 3px;

@@ -36,22 +36,24 @@ export function TableBelowChat({ table, act }: { table: ThreadView[]; act: Act }
 
 function TableOffer({ thread, act, onHide }: { thread: ThreadView; act: Act; onHide: () => void }) {
   const { busy, error, run } = useRun(act);
+  const ko = thread.lang === "ko";
   return (
     <section className="agents-table offer" aria-label="Agents' table">
       <header className="at-head">
         <ActivityIcon kind="table" size={17} />
-        <strong>Let the agents talk it over?</strong>
-        <button className="at-close" type="button" onClick={onHide} aria-label="Not now" title="Not now">
+        <strong>{say(ko, "Let the agents talk it over?", "에이전트끼리 이야기해 보게 할까요?")}</strong>
+        <button className="at-close" type="button" onClick={onHide} aria-label={say(ko, "Not now", "나중에")} title={say(ko, "Not now", "나중에")}>
           ×
         </button>
       </header>
       <p className="at-note">
-        Each Personal Agent first tells the Moderator, alone, why its member read “{thread.decision}” that way. Then the agents
-        work out one compromise together, without names. Anything from your private notes is sent only if you approve it.
+        {ko
+          ? `각자의 Personal Agent가 먼저 모더레이터에게만 “${thread.decision}”을(를) 왜 그렇게 이해했는지 알려요. 그다음 에이전트들이 이름 없이 함께 절충안 하나를 찾아요. 개인 메모의 내용은 내가 허락할 때만 보내져요.`
+          : `Each Personal Agent first tells the Moderator, alone, why its member read “${thread.decision}” that way. Then the agents work out one compromise together, without names. Anything from your private notes is sent only if you approve it.`}
       </p>
       <div className="at-actions">
         <button className="btn primary small" type="button" disabled={busy} onClick={() => run("table/start", { threadId: thread.id })}>
-          Let our agents talk it over
+          {say(ko, "Let our agents talk it over", "에이전트끼리 이야기해 보기")}
         </button>
       </div>
       {error ? <p className="error small-note">{error}</p> : null}
@@ -60,6 +62,8 @@ function TableOffer({ thread, act, onHide }: { thread: ThreadView; act: Act; onH
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** The table's public labels follow the team chat's language (thread.lang). */
+const say = (ko: boolean, en: string, kr: string) => (ko ? kr : en);
 
 /** Where the table is, as four steps: 0 reasons, 1 compromise, 2 agents answer, 3 team check. */
 function currentStep(thread: ThreadView): number {
@@ -69,12 +73,13 @@ function currentStep(thread: ThreadView): number {
 }
 
 const STEPS = ["Reasons", "Compromise", "Agents answer", "Team check"];
+const STEPS_KO = ["이유", "절충안", "에이전트 답변", "팀 확인"];
 
 function Steps({ thread }: { thread: ThreadView }) {
   const now = currentStep(thread);
   return (
     <ol className="at-steps" aria-label="Progress">
-      {STEPS.map((label, i) => (
+      {(thread.lang === "ko" ? STEPS_KO : STEPS).map((label, i) => (
         <li key={label} className={i < now ? "ok" : i === now ? "now" : ""} aria-current={i === now ? "step" : undefined}>
           <span className="at-dot" aria-hidden="true">{i < now ? "✓" : i + 1}</span>
           {label}
@@ -85,7 +90,7 @@ function Steps({ thread }: { thread: ThreadView }) {
 }
 
 /** One circle per agent: ✓ accepted, ✎ suggested an edit, ✕ rejected, – no answer, … still answering. */
-function Votes({ round, agents, waitingFor }: { round: TableRound; agents: number; waitingFor?: number }) {
+function Votes({ round, agents, waitingFor, ko }: { round: TableRound; agents: number; waitingFor?: number; ko: boolean }) {
   if (!round.answered) {
     const answered = Math.max(0, agents - (waitingFor ?? agents));
     return (
@@ -93,7 +98,7 @@ function Votes({ round, agents, waitingFor }: { round: TableRound; agents: numbe
         {Array.from({ length: agents }, (_, i) => (
           <span key={i} className={`at-v ${i < answered ? "in" : "wait"}`} aria-hidden="true">{i < answered ? "•" : "…"}</span>
         ))}
-        <span>{answered} of {agents} agents answered</span>
+        <span>{say(ko, `${answered} of ${agents} agents answered`, `에이전트 ${agents}명 중 ${answered}명 답함`)}</span>
       </p>
     );
   }
@@ -104,12 +109,17 @@ function Votes({ round, agents, waitingFor }: { round: TableRound; agents: numbe
     ...Array(round.silent).fill(["none", "–"]),
   ] as [string, string][];
   const total = marks.length || agents;
-  const parts = [
+  const parts = (ko ? [
+    `${total}명 중 ${round.accepted}명 수락`,
+    round.changed ? `${round.changed}명 수정 제안` : "",
+    round.rejected ? `${round.rejected}명 거절` : "",
+    round.silent ? `${round.silent}명 답 없음` : "",
+  ] : [
     `${round.accepted} of ${total} ${round.accepted === 1 ? "agent accepts" : "agents accept"}`,
     round.changed ? `${plural(round.changed, "suggested an edit", "suggested edits")}` : "",
     round.rejected ? `${round.rejected} rejected it` : "",
     round.silent ? `${round.silent} did not answer` : "",
-  ].filter(Boolean);
+  ]).filter(Boolean);
   return (
     <p className="at-votes">
       {marks.map(([kind, mark], i) => (
@@ -120,23 +130,30 @@ function Votes({ round, agents, waitingFor }: { round: TableRound; agents: numbe
   );
 }
 
-function Edits({ round }: { round: TableRound }) {
+function Edits({ round, ko }: { round: TableRound; ko: boolean }) {
   if (!round.changes.length) return null;
   return (
     <ul className="at-edits">
       {round.changes.map((change) => (
         <li key={change.id}>
           <p className="at-edit-text">
-            <b>Suggested edit:</b> “{change.wording}”
+            <b>{say(ko, "Suggested edit:", "수정 제안:")}</b> “{change.wording}”
           </p>
           <p className="at-react">
             {round.reacted ? (
-              <>
-                Other agents: <b className="yes">✓ {change.support} {change.support === 1 ? "agrees" : "agree"}</b>
-                <b className="no">✕ {change.object} {change.object === 1 ? "disagrees" : "disagree"}</b>
-              </>
+              ko ? (
+                <>
+                  다른 에이전트: <b className="yes">✓ {change.support}명 찬성</b>
+                  <b className="no">✕ {change.object}명 반대</b>
+                </>
+              ) : (
+                <>
+                  Other agents: <b className="yes">✓ {change.support} {change.support === 1 ? "agrees" : "agree"}</b>
+                  <b className="no">✕ {change.object} {change.object === 1 ? "disagrees" : "disagree"}</b>
+                </>
+              )
             ) : (
-              "The other agents are reacting."
+              say(ko, "The other agents are reacting.", "다른 에이전트들이 의견을 내고 있어요.")
             )}
           </p>
         </li>
@@ -150,8 +167,8 @@ function Compromise({ round, label, thread, latest }: { round: TableRound; label
     <article className={latest ? "at-card" : "at-card earlier"}>
       <p className="at-kicker">{label}</p>
       <p className="at-text-main">“{round.wording}”</p>
-      <Votes round={round} agents={thread.agents} waitingFor={latest ? thread.waitingFor : 0} />
-      <Edits round={round} />
+      <Votes round={round} agents={thread.agents} waitingFor={latest ? thread.waitingFor : 0} ko={thread.lang === "ko"} />
+      <Edits round={round} ko={thread.lang === "ko"} />
     </article>
   );
 }
@@ -159,10 +176,11 @@ function Compromise({ round, label, thread, latest }: { round: TableRound; label
 /** In the chat, under the Moderator's result message: the finished table, folded; it opens on click. */
 export function TableResult({ thread }: { thread: ThreadView }) {
   const n = thread.rounds.length;
+  const ko = thread.lang === "ko";
   return (
     <details className="at-fold">
       <summary>
-        See the agents’ table{n ? ` (${plural(n, "compromise", "compromises")})` : ""}
+        {ko ? `에이전트 테이블 보기${n ? ` (절충안 ${n}개)` : ""}` : `See the agents’ table${n ? ` (${plural(n, "compromise", "compromises")})` : ""}`}
       </summary>
       <TableTalk thread={thread} inChat />
     </details>
@@ -175,17 +193,19 @@ function TableTalk({ thread, onHide, inChat }: { thread: ThreadView; onHide?: ()
   const done = thread.status === "bridged";
   const stuck = thread.status === "no_bridge";
   const earlier = done || stuck ? rounds : rounds.slice(0, -1);
+  const ko = thread.lang === "ko";
   return (
     <section className={`agents-table ${thread.status}`} aria-label="Agents' table">
       <header className="at-head">
         <ActivityIcon kind="table" size={17} />
-        <strong>Agents’ table</strong>
+        <strong>{say(ko, "Agents’ table", "에이전트 테이블")}</strong>
         <span
           className="at-lock"
           tabIndex={0}
-          title="Each agent told the Moderator its member’s reasons alone. Only compromises and answers are shown here, without names."
+          title={say(ko, "Each agent told the Moderator its member’s reasons alone. Only compromises and answers are shown here, without names.",
+            "각 에이전트는 멤버의 이유를 모더레이터에게만 따로 알렸어요. 여기에는 절충안과 답만 이름 없이 보여요.")}
         >
-          🔒 Reasons stay private
+          🔒 {say(ko, "Reasons stay private", "이유는 공개되지 않아요")}
         </span>
         {onHide ? (
           <button className="at-close" type="button" onClick={onHide} aria-label="Hide" title="Hide">
@@ -198,30 +218,34 @@ function TableTalk({ thread, onHide, inChat }: { thread: ThreadView; onHide?: ()
       {done ? (
         <article className="at-card">
           <p className="at-kicker">
-            {thread.bridgedBy === "agents" ? "The agents settled on a suggested edit" : `All ${thread.agents} agents accept this compromise`}
+            {thread.bridgedBy === "agents"
+              ? say(ko, "The agents settled on a suggested edit", "에이전트들이 수정 제안으로 정했어요")
+              : say(ko, `All ${thread.agents} agents accept this compromise`, `에이전트 ${thread.agents}명 모두 이 절충안을 수락했어요`)}
           </p>
           <p className="at-text-main">“{thread.bridge}”</p>
-          {inChat ? null : <p className="at-next">↓ Sent to the team as a new agreement check. Answer it in your own window.</p>}
+          {inChat ? null : <p className="at-next">{say(ko, "↓ Sent to the team as a new agreement check. Answer it in your own window.", "↓ 팀에 새 합의 확인으로 보냈어요. 각자 창에서 답해 주세요.")}</p>}
         </article>
       ) : stuck ? (
         <article className="at-card">
-          <p className="at-kicker">No compromise everyone accepts yet</p>
-          {latest ? <p className="at-text-main">Last one: “{latest.wording}”</p> : null}
-          {inChat ? null : <p className="at-next stuck">Keep talking in the chat. When the team settles on a version, the Moderator checks it again.</p>}
+          <p className="at-kicker">{say(ko, "No compromise everyone accepts yet", "아직 모두가 받아들이는 절충안이 없어요")}</p>
+          {latest ? <p className="at-text-main">{say(ko, "Last one:", "마지막 안:")} “{latest.wording}”</p> : null}
+          {inChat ? null : <p className="at-next stuck">{say(ko, "Keep talking in the chat. When the team settles on a version, the Moderator checks it again.", "채팅에서 계속 이야기해 주세요. 팀이 안을 정하면 모더레이터가 다시 확인해요.")}</p>}
         </article>
       ) : latest ? (
-        <Compromise round={latest} label={rounds.length > 1 ? "Latest compromise" : "Compromise"} thread={thread} latest />
+        <Compromise round={latest} label={rounds.length > 1 ? say(ko, "Latest compromise", "최근 절충안") : say(ko, "Compromise", "절충안")} thread={thread} latest />
       ) : (
-        <p className="at-wait">The Moderator is asking each agent, alone, why its member read it that way.</p>
+        <p className="at-wait">{say(ko, "The Moderator is asking each agent, alone, why its member read it that way.", "모더레이터가 각 에이전트에게 따로, 멤버가 왜 그렇게 이해했는지 묻고 있어요.")}</p>
       )}
 
       {earlier.length ? (
         <details className="at-earlier" open={inChat}>
           <summary>
-            {done || stuck ? `How they got here (${plural(earlier.length, "compromise", "compromises")})` : `Earlier compromise (${earlier.length})`}
+            {ko
+              ? (done || stuck ? `여기까지 온 과정 (절충안 ${earlier.length}개)` : `이전 절충안 (${earlier.length})`)
+              : (done || stuck ? `How they got here (${plural(earlier.length, "compromise", "compromises")})` : `Earlier compromise (${earlier.length})`)}
           </summary>
           {earlier.map((round, i) => (
-            <Compromise key={round.round} round={round} label={`Compromise ${i + 1}`} thread={thread} latest={false} />
+            <Compromise key={round.round} round={round} label={say(ko, `Compromise ${i + 1}`, `절충안 ${i + 1}`)} thread={thread} latest={false} />
           ))}
         </details>
       ) : null}

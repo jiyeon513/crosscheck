@@ -462,10 +462,10 @@ function TeamLine({
       mine={mine}
       author={line.author}
       at={line.at}
-      activity={line.kind === "moderator" ? moderatorActivity(note) : undefined}
+      activity={line.kind === "moderator" ? moderatorActivity(note, line.text) : undefined}
       text={legacyRelay ? TEAM_QUESTION_NOTICE : note?.type === "check_opened"
         // The bubble's label already says "Agreement check · Version N".
-        ? line.text.replace(/Agreement check(?: \(version \d+\))?: /, "")
+        ? line.text.replace(/(?:Agreement check(?: \(version \d+\))?|합의 확인(?: \(버전 \d+\))?): /, "")
         : line.text}
       quote={line.quote}
       variant={line.kind === "moderator" ? "moderator" : line.anonymous ? "anonymous" : undefined}

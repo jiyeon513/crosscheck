@@ -6,6 +6,7 @@ import type {
   Card,
   ConcernCard,
   PrivateItem,
+  Quote,
   ShareSuggestionCard,
   UnderstandingCheckCard,
 } from "../agents/protocol";
@@ -13,7 +14,7 @@ import type { RoomView } from "./api";
 import { TableDrafts } from "./AgentsTable";
 import { isUnsure } from "./model";
 import { ReplyText } from "./PrivateReply";
-import { AttachmentList, Composer, Typing, messageDrag, joinDraft, pasteToDraft, useAttachments, type Source, type Zone } from "./chatParts";
+import { AttachmentList, Composer, QuoteCard, Typing, messageDrag, joinDraft, pasteToDraft, useAttachments, type Source, type Zone } from "./chatParts";
 import { AgentIcon, FileIcon } from "./icons";
 import { ChatTimeline, MessageTime } from "./ChatTimeline";
 import { Avatar } from "./ui";
@@ -88,7 +89,7 @@ export default function PrivateWindow({
       ...(attached.length ? { attachments: attached.map((file) => file.id) } : {}),
     };
     setFailure(null);
-    chat.enqueue({ id: clientId, clientId, at: Date.now(), type: "user", text: body.text, attachments: attached });
+    chat.enqueue({ id: clientId, clientId, at: Date.now(), type: "user", text: body.text, attachments: attached, quote: body.quote });
     setDraft("");
     files.clear();
     onReference(null);
@@ -178,14 +179,15 @@ export default function PrivateWindow({
   );
 }
 
-function messageFor(typed: string, reference: AgentReference | null) {
+function messageFor(typed: string, reference: AgentReference | null): { text: string; quote?: Quote; groupMessageId?: string; cardId?: string } {
   if (!reference) return { text: typed };
+  // The dragged message stays visible above the member's words in their window.
+  const quote = { author: reference.author, text: reference.text };
   if (reference.kind === "group") {
-    return { text: typed || "What do you make of this message?", groupMessageId: reference.id };
+    return { text: typed || "What do you make of this message?", groupMessageId: reference.id, quote };
   }
-  if (reference.kind === "card") return { text: typed || "Tell me more about this.", cardId: reference.id };
-  const quoted = `"${reference.text}"`;
-  return { text: typed ? `${quoted}\n\n${typed}` : `${quoted}\n\nWhat do you make of this?` };
+  if (reference.kind === "card") return { text: typed || "Tell me more about this.", cardId: reference.id, quote };
+  return { text: typed || "What do you make of this?", quote };
 }
 
 function PrivateEntry({
@@ -203,7 +205,7 @@ function PrivateEntry({
 }) {
   if (item.type !== "card") {
     return <PrivateNote type={item.type} author={item.type === "user" ? me : "Personal Agent"} at={item.at}
-      clientId={item.type === "user" ? item.clientId : undefined}
+      clientId={item.type === "user" ? item.clientId : undefined} quote={item.type === "user" ? item.quote : undefined}
       text={item.text} attachments={item.type === "failed" ? undefined : item.attachments} onDragState={onDragState} />;
   }
   const { card } = item;
@@ -218,13 +220,14 @@ function PrivateEntry({
   );
 }
 
-function PrivateNote({ type, author, at, text, clientId, attachments, onDragState }: {
+function PrivateNote({ type, author, at, text, clientId, attachments, quote, onDragState }: {
   type: "user" | "agent" | "failed";
   author: string;
   at: number;
   text: string;
   clientId?: string;
   attachments?: Attachment[];
+  quote?: Quote;
   onDragState: (from: Source | null) => void;
 }) {
   const mine = type === "user";
@@ -232,10 +235,25 @@ function PrivateNote({ type, author, at, text, clientId, attachments, onDragStat
     <article className={`private-note ${type}`} data-send-id={clientId}>
       <PrivateByline type={type} author={author} at={at} />
       <div className="private-bubble" {...messageDrag(mine ? "user" : "agent", author, text, onDragState)}>
+        {quote ? <QuoteCard author={quote.author} text={quote.text} /> : null}
         {type === "agent" ? <ReplyText text={text} /> : text && <p className="private-text">{text}</p>}
         {attachments?.length ? <AttachmentList items={attachments} /> : null}
       </div>
     </article>
+  );
+}
+
+/** The member's own answer, shown only in their window (the team chat never shows it). */
+function MyAnswer({ answer, children }: { answer: string; children?: React.ReactNode }) {
+  return (
+    <div className="pcard-answered">
+      <span className="pcard-answered-check" aria-hidden="true">✓</span>
+      <div className="pcard-answered-body">
+        <span className="pcard-answered-label">Your answer · sent without your name</span>
+        <strong className="pcard-answered-text">{answer}</strong>
+      </div>
+      {children}
+    </div>
   );
 }
 
@@ -372,9 +390,10 @@ function CheckCard({ card, act, onAsk }: { card: UnderstandingCheckCard; act: Ac
       ) : null}
 
       {closed ? (
-        <p className="pcard-status">
-          {card.answer ? `You answered: ${card.answer}. ` : ""}This version is closed.
-        </p>
+        <>
+          {card.answer ? <MyAnswer answer={card.answer} /> : null}
+          <p className="pcard-status">This version is closed.</p>
+        </>
       ) : editing ? (
         <>
           <div className="pcard-options" role="radiogroup" aria-label={card.question}>
@@ -404,14 +423,11 @@ function CheckCard({ card, act, onAsk }: { card: UnderstandingCheckCard; act: Ac
           <p className="fine-left">Sent without your name.</p>
         </>
       ) : (
-        <div className="pcard-answered">
-          <p>
-            You answered <strong>{card.answer}</strong>
-          </p>
+        <MyAnswer answer={card.answer ?? ""}>
           <button className="btn ghost small" type="button" onClick={() => setEditing(true)}>
             Change
           </button>
-        </div>
+        </MyAnswer>
       )}
       {error ? <p className="error small-note">{error}</p> : null}
       {compact ? null : (

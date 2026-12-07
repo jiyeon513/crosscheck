@@ -63,7 +63,12 @@ export function isInLanguage(text: string, language: Language): boolean {
  * one breaking a tie. Drafts are posted there, so they are written in it. With no messages yet, the owner's.
  */
 export function draftLanguage(input: Base, fallback: Language): Language {
-  const recent = input.group.filter((m) => m.kind !== "moderator" && m.text.trim()).slice(-10);
+  return chatLanguage(input.group, fallback);
+}
+
+/** The language most recent member messages in the group chat are written in (the newest breaks a tie). */
+export function chatLanguage(group: { kind?: string; text: string }[], fallback: Language): Language {
+  const recent = group.filter((m) => m.kind !== "moderator" && m.text.trim()).slice(-10);
   if (!recent.length) return fallback;
   const korean = recent.filter((m) => isInLanguage(m.text, "Korean")).length;
   if (korean * 2 !== recent.length) return korean * 2 > recent.length ? "Korean" : "English";
@@ -244,9 +249,10 @@ export async function chat(input: ChatInput, log?: Log, generate: Generate = cal
     // The reply is for the owner, the draft is for the group chat. A reply in the wrong language is asked again.
     const language = languages(input, input.message);
     requireFormat(isInLanguage(data.reply, language.reply), `reply not in ${language.reply}`);
-    const target = requested;
-    requireFormat(!draft || !target || draftInLanguage(draft, target), `Write only the postable message in ${target}.`);
-    requireFormat(!concern || !target || draftInLanguage(concern.draft, target), `concern draft not in ${target}`);
+    // A draft the agent composes is posted in the team chat, so it is always in the chat's language.
+    const target = language.draft;
+    requireFormat(!draft || draftInLanguage(draft, target), `Write only the postable message in ${target}.`);
+    requireFormat(!concern || draftInLanguage(concern.draft, target), `concern draft not in ${target}`);
     requireFormat(
       !containsInternalId(input, [data.reply, draft, concern?.draft, concern?.label].join(" "), input.reference),
       "internal id in text",

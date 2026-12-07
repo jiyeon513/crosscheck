@@ -203,6 +203,8 @@ const ownWords = (text: string): string => text.replace(/^\(replying to [^:]*: "
 export type CompareInput = {
   decision: string;
   question: string;
+  /** The choices the members were offered; an answer such as "both" refers to them. */
+  options?: string[];
   /** Anonymous, already shuffled. The moderator never learns who said what. */
   labels: string[];
   concerns: string[];
@@ -214,6 +216,7 @@ export async function compareUnderstanding(input: CompareInput, log?: Log): Prom
     {
       decision: input.decision,
       question: input.question,
+      options: formatList((input.options ?? []).filter((o) => !isUnsure(o))),
       answers: formatList(input.labels),
       concerns: formatList(input.concerns),
     },

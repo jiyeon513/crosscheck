@@ -181,7 +181,8 @@ test("a public amendment after two approvals requires three fresh approvals of t
   }
   assert.equal(next.status, "aligned");
   assert.equal(m.view("Taeho").agreement?.approvedCount, 3);
-  assert.deepEqual(m.decisions.map(r => [r.checkId, r.version, r.statement]), [[next.id, 2, full]]);
+  // The log keeps the Moderator's concrete statement (the fixture adds the shared reading) and the checked wording.
+  assert.deepEqual(m.decisions.map(r => [r.checkId, r.version, r.statement, r.proposal]), [[next.id, 2, `${full} Everyone means: Yes.`, full]]);
 });
 
 test("a mismatch closes the check, explains the next step, and the next decision opens a new version", async () => {

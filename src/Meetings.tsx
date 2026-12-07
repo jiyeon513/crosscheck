@@ -278,12 +278,6 @@ export function AgreementBox({
           <p className="agreement-meta">
             {answered} of {askedOf} answered
           </p>
-          {/* Your own answer, so you can see it went in. Nobody else's answer is ever shown. */}
-          <p className={agreement.myAnswer ? "agreement-mine done" : "agreement-mine"}>
-            {agreement.myAnswer
-              ? <>✓ Your answer is in: <strong>{agreement.myAnswer}</strong></>
-              : "You have not answered yet. Answer in your Personal agent window."}
-          </p>
         </>
       ) : status === "mismatch" && !inline ? (
         <div className="agreement-next">
