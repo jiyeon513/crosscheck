@@ -218,12 +218,14 @@ function PrivateNote({ type, author, at, text, attachments, onDragState }: {
   return (
     <article className={`private-note ${type}`} {...messageDrag(mine ? "user" : "agent", author, text, onDragState)}>
       <header className="private-byline">
-        {!mine && <AgentIcon size={15} />}
         <strong>{mine ? "You" : failed ? "Agent unavailable" : "Personal Agent"}</strong>
         <MessageTime at={at} />
       </header>
-      {type === "agent" ? <ReplyText text={text} /> : text && <p className="private-text">{text}</p>}
-      {attachments?.length ? <AttachmentList items={attachments} /> : null}
+      {!mine && <span className="private-speaker"><AgentIcon size={16} /></span>}
+      <div className="private-bubble">
+        {type === "agent" ? <ReplyText text={text} /> : text && <p className="private-text">{text}</p>}
+        {attachments?.length ? <AttachmentList items={attachments} /> : null}
+      </div>
     </article>
   );
 }
