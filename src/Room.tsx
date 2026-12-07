@@ -74,6 +74,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   const room = useRoom(code, current?.id ?? null, detail !== null);
   const view = room.view;
   const lines: GroupMessage[] = useMemo(() => view?.group ?? [], [view]);
+  const latestCheckLine = useMemo(() => [...lines].reverse().find((line) => line.note?.type === "check_opened")?.id, [lines]);
   const people = view?.participants ?? [me];
   const log = view?.log ?? [];
 
@@ -291,6 +292,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                       line={item.line}
                       agreement={view?.agreement ?? null}
                       discussing={view?.discussing ?? null}
+                      latestCheckLine={latestCheckLine}
                       act={room.act}
                       mine={item.line.kind === "user" && !item.line.anonymous && item.line.author === me}
                       exploring={exploring === item.line.id}
@@ -378,6 +380,7 @@ function TeamLine({
   line,
   agreement,
   discussing,
+  latestCheckLine,
   act,
   mine,
   exploring,
@@ -387,6 +390,8 @@ function TeamLine({
   line: GroupMessage;
   agreement: RoomView["agreement"];
   discussing: RoomView["discussing"];
+  /** The newest "Agreement check" message: the only one that can show the open check when notes carry no check id. */
+  latestCheckLine: string | undefined;
   act: (action: string, body: object) => Promise<void>;
   mine: boolean;
   exploring: boolean;
@@ -399,7 +404,8 @@ function TeamLine({
     line.text === "I passed this question to everyone’s Personal Agent.";
   // The Moderator's "Agreement check" message carries the live status of that check, as in the decision log.
   const liveCheck =
-    note?.type === "check_opened" && agreement && agreement.version === note.version && agreement.status !== "cancelled";
+    note?.type === "check_opened" && agreement && agreement.status !== "cancelled" &&
+    (note.checkId ? note.checkId === agreement.checkId : line.id === latestCheckLine && agreement.version === note.version);
   const footer =
     note?.type === "angle_prompt" ? (
       <button className="bubble-action" type="button" onClick={onExplore} disabled={exploring}>

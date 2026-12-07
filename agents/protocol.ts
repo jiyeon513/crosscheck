@@ -17,7 +17,7 @@ export type ChatLine = { id?: string; author: string; text: string; kind?: "user
 export type ModeratorNote =
   | { type: "angle_prompt"; angle: string }
   | { type: "angle_requested" }
-  | { type: "check_opened"; version: number }
+  | { type: "check_opened"; version: number; checkId?: string }
   | { type: "check_closed" }
   | { type: "check_deleted" }
   | { type: "no_proposal" }
