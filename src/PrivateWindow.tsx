@@ -1,6 +1,6 @@
 // The private window: this person's chat with their personal agent, and the cards the agent offers.
 // Nothing here reaches the group unless the person presses Share / Raise themselves.
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type {
   Attachment,
   Card,
@@ -17,6 +17,7 @@ import { useChatTextSize } from "./useChatTextSize";
 import { AttachmentList, Composer, Typing, messageDrag, joinDraft, pasteToDraft, useAttachments, type Source, type Zone } from "./chatParts";
 import { AgentIcon, FileIcon } from "./icons";
 import { ChatTimeline, MessageTime } from "./ChatTimeline";
+import { ChatThread } from "./ChatThread";
 import { Avatar } from "./ui";
 import { bubbleKey, newSendId, useOutgoingChat } from "./useOutgoingChat";
 
@@ -59,8 +60,9 @@ export default function PrivateWindow({
   const [draft, setDraft] = useState("");
   const files = useAttachments();
   const [failure, setFailure] = useState<FailedSend | null>(null);
-  const end = useRef<HTMLDivElement | null>(null);
   const chat = useOutgoingChat(view?.roomId ?? "", view?.private ?? emptyThread, "private");
+  const incomingIds = useMemo(() => (view?.private ?? emptyThread)
+    .filter(item => item.type !== "user").map(item => item.id), [view?.private]);
   const items = failure ? [...chat.messages, failure] : chat.messages;
   const typing = sending || Boolean(view?.agentTyping);
   const [thinkingReady, setThinkingReady] = useState(false);
@@ -73,10 +75,6 @@ export default function PrivateWindow({
     const timer = window.setTimeout(() => setThinkingReady(true), 280);
     return () => window.clearTimeout(timer);
   }, [typing, view?.roomId]);
-
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
-  }, [items.length, showThinking]);
 
   async function send(event: FormEvent) {
     event.preventDefault();
@@ -133,7 +131,7 @@ export default function PrivateWindow({
         }}
         onPaste={(event) => pasteToDraft(event, (text) => setDraft((current) => joinDraft(current, text)))}
       >
-        <div className="thread" ref={chat.thread}>
+        <ChatThread thread={chat.thread} incomingIds={incomingIds}>
           {items.length === 0 ? (
             <div className="empty">
               <p>Ask a question, develop an idea, or paste a message to translate.</p>
@@ -156,8 +154,7 @@ export default function PrivateWindow({
             </div>
           )}
           <TableDrafts table={view?.table ?? []} act={act} />
-          <div ref={end} />
-        </div>
+        </ChatThread>
         <Composer
           tone="agent"
           textSize={textSize.percent}

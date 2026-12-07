@@ -29,6 +29,7 @@ import { useRoom } from "./useRoom";
 import { useTeamTyping } from "./useTeamTyping";
 import { TableBelowChat } from "./AgentsTable";
 import { ChatTimeline } from "./ChatTimeline";
+import { ChatThread } from "./ChatThread";
 import { ChatWorkspace } from "./ChatWorkspace";
 import { useChatTextSize } from "./useChatTextSize";
 import { ExportButton } from "./ExportButton";
@@ -62,7 +63,6 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
     }
   });
   const [flash, setFlash] = useState(false);
-  const teamEnd = useRef<HTMLDivElement | null>(null);
 
   const loadGroup = useCallback(async () => {
     try {
@@ -89,13 +89,12 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   const savedLines = useMemo(() => view?.group ?? [], [view]);
   const teamChat = useOutgoingChat(expectedRoom, savedLines, "team");
   const lines = teamChat.messages;
+  const incomingIds = useMemo(() => savedLines
+    .filter(line => line.kind !== "user" || line.anonymous || line.author !== me)
+    .map(line => line.id), [savedLines, me]);
   const latestCheckLine = useMemo(() => [...lines].reverse().find((line) => line.note?.type === "check_opened")?.id, [lines]);
   const people = view?.participants ?? [me];
   const log = view?.log ?? [];
-
-  useEffect(() => {
-    teamEnd.current?.scrollIntoView({ block: "end" });
-  }, [lines.length]);
 
   // A new agreed decision: flash the collapsed panel so it is not missed.
   const logCount = useRef(0);
@@ -303,7 +302,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
             }}
             onPaste={(event) => pasteToDraft(event, (text) => editTeamDraft(joinDraft(teamDraft, text)))}
           >
-            <div className="thread" ref={teamChat.thread}>
+            <ChatThread key={expectedRoom} thread={teamChat.thread} incomingIds={incomingIds}>
               {timeline.length === 0 ? (
                 <p className="empty">Say hello to the team.</p>
               ) : (
@@ -334,8 +333,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                 }</ChatTimeline>
               )}
               <TableBelowChat table={view?.table ?? []} act={room.act} />
-              <div ref={teamEnd} />
-            </div>
+            </ChatThread>
             <div className="team-typing" role="status" aria-atomic="true">
               {typists.length > 0 && (
                 <Typing showLabel label={typists.length > 2 ? `${typists.length} people are typing` :
