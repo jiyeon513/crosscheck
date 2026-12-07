@@ -18,6 +18,8 @@ export type Rules = {
   privateContextTurns: number;
   /** A decision about something else replaces the open check only while fewer than this share of members have answered it; otherwise it is checked next. */
   supersedeBelowAnswered: number;
+  /** A proposal opens a check only after a different member takes it up (false = the old rule: a proposal is enough). */
+  requireUptake: boolean;
 };
 
 export const DEFAULT_RULES: Rules = {
@@ -29,4 +31,5 @@ export const DEFAULT_RULES: Rules = {
   groupContextMessages: 60,
   privateContextTurns: 30,
   supersedeBelowAnswered: 0.5,
+  requireUptake: true,
 };

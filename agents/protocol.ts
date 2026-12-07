@@ -19,6 +19,7 @@ export type ModeratorNote =
   | { type: "angle_requested" }
   | { type: "check_opened"; version: number }
   | { type: "check_closed" }
+  | { type: "check_deleted" }
   | { type: "no_proposal" }
   | { type: "check_queued" }
   /** The Moderator asks whether to revisit an agreed decision. Members answer with buttons. */
@@ -26,6 +27,8 @@ export type ModeratorNote =
   | { type: "reopen_result"; reopened: boolean }
   | { type: "agreement_count"; agreed: number; total: number }
   | { type: "agreed"; agreed: number; total: number; statement: string }
+  /** Every word of the decision has one reading, so it was recorded without a check. */
+  | { type: "decision_recorded"; statement: string }
   | { type: "concern" };
 
 export type GroupMessage = {
@@ -73,6 +76,8 @@ export type UnderstandingCheckCard = {
   options: string[];
   suggested?: string; // the personal agent's guess, from this user's own words
   why?: string;
+  /** The Moderator's one line on why it asks this question (names the words that can be read two ways). */
+  whyAsked?: string;
   version: number;
   evidenceIds?: string[];
   approved?: boolean;
@@ -118,8 +123,22 @@ export type DecisionDetection = {
   /** Words in the newest post adopting a concrete change to the open proposal. */
   revision_quote?: string;
   is_decision: boolean;
+  /** Words of the member who proposed the decision, copied from the chat. */
+  proposal_quote?: string;
+  /** Words of a different member who took the proposal up (or closed it), copied from the chat. */
+  uptake_quote?: string;
+  /** Set by code when the model saw a decision but the uptake check failed (kept for logs and evals). */
+  held_back?: string;
   decision: string;
   ambiguity: string;
+  /** The words in the chat that can be read two ways, copied verbatim. Empty when nothing can. */
+  ambiguity_quote?: string;
+  /** One line for the members on why the Moderator asks (names the words). */
+  why_asked?: string;
+  /** Set by code when ambiguity_quote is not in the chat (the check still opens; the critic reviews it). */
+  ambiguity_unverified?: boolean;
+  /** Nothing in the decision can be read two ways: record it without a check (no question or options). */
+  record_only?: boolean;
   question: string;
   options: string[];
   reason: string;
@@ -161,6 +180,8 @@ export type Check = {
   decision: string;
   question: string;
   options: string[];
+  /** Why the Moderator asks this question, shown with the check. */
+  whyAsked?: string;
   status: "collecting" | "aligned" | "mismatch" | "cancelled";
   askedOf: string[]; // participants when the check started
   answers: Record<string, string>; // participant -> label. Names never reach the moderator LLM.
@@ -175,8 +196,11 @@ export type Check = {
 
 export type DecisionRecord = {
   id: string;
-  checkId: string;
+  /** The check the members agreed in. Absent when the decision was recorded without a check. */
+  checkId?: string;
   version: number;
+  /** Recorded without a check, because nothing in it could be read two ways. Not counted as agreed n/n. */
+  unchecked?: boolean;
   supersededBy?: number;
   statement: string;
   at: number;
@@ -213,6 +237,7 @@ export type UserView = {
     status: Check["status"];
     decision: string;
     question: string;
+    whyAsked?: string;
     answered: number;
     askedOf: number;
     agreed?: number;

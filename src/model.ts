@@ -25,6 +25,8 @@ export type Decision = {
   text: string;
   original: string;
   agreed: string;
+  /** Recorded without a check, because nothing in it could be read two ways. */
+  unchecked?: boolean;
   createdAt: string;
   editedBy?: string;
   editedAt?: string;

@@ -26,8 +26,9 @@ const hangul = (text: string) => /[가-힣]/.test(text);
 // ---------- a check about to open ----------
 
 export function checkProblems(input: DetectDecisionInput, d: DecisionDetection): string[] {
-  if (!d.is_decision) return [];
+  if (!d.is_decision || d.record_only) return [];
   const problems: string[] = [];
+  if (d.ambiguity_unverified) problems.push("the words the question is about are not in the chat");
   const real = d.options.filter((o) => !isUnsure(o));
   const generic = d.options.some((o) => GENERIC.test(o));
   if (!generic && real.length < 2) problems.push("fewer than two readings to choose from");
@@ -42,7 +43,7 @@ export function checkProblems(input: DetectDecisionInput, d: DecisionDetection):
 }
 
 export function checkRisks(input: DetectDecisionInput, d: DecisionDetection): string[] {
-  if (!d.is_decision) return [];
+  if (!d.is_decision || d.record_only) return [];
   const risks: string[] = [];
   const newest = input.group[input.group.length - 1]?.text ?? "";
   const userMessages = input.group.filter((m) => m.kind !== "moderator").length;
@@ -51,7 +52,10 @@ export function checkRisks(input: DetectDecisionInput, d: DecisionDetection): st
   return risks;
 }
 
-type CheckReview = { verdict: "ok" | "revise" | "not_decision"; problems: string[]; decision: string; ambiguity: string; question: string; options: string[] };
+type CheckReview = {
+  verdict: "ok" | "revise" | "not_decision"; problems: string[];
+  decision: string; ambiguity: string; ambiguity_quote?: string; question: string; options: string[]; why_asked?: string;
+};
 
 /** Review a drafted check before it opens. Returns the draft, or a correction that passes the code checks. */
 export async function reviewCheck(input: DetectDecisionInput, d: DecisionDetection, log?: Log): Promise<DecisionDetection> {
@@ -66,7 +70,8 @@ export async function reviewCheck(input: DetectDecisionInput, d: DecisionDetecti
     earlierChat: formatChat(input.group.slice(0, -1)),
     newestMessage: newest ? `[${newest.author}] ${newest.text}` : "(none)",
     openProposal: input.openProposal?.trim() || "(none)",
-    decision: d.decision, ambiguity: d.ambiguity || "(none)", question: d.question, options: formatList(d.options),
+    decision: d.decision, ambiguity: d.ambiguity || "(none)", ambiguityQuote: d.ambiguity_quote || "(none)",
+    question: d.question, options: formatList(d.options), whyAsked: d.why_asked || "(none)",
     found: formatList([...problems, ...risks]),
   }, input, log, model).catch((error: unknown) => {
     console.warn("[CrossCheck] critic unavailable, the draft stands:", error instanceof Error ? error.message : error);
@@ -77,15 +82,23 @@ export async function reviewCheck(input: DetectDecisionInput, d: DecisionDetecti
     return { ...d, is_decision: false, decision: "", ambiguity: "", question: "", options: [], revision_quote: "" };
   }
   if (data.verdict !== "revise") return d;
-  const options = strList(data.options).slice(0, 4);
-  if (!options.some(isUnsure)) options.push(hangul(options.join(" ")) ? "아직 잘 모르겠어요" : "Not sure yet");
+  // A member's own proposal and a revision of the open check keep their exact wording; only the question and options are reviewed.
+  const decision = (input.trigger === "host_request" || d.revision_quote) && d.decision ? d.decision : str(data.decision) || d.decision;
+  const readings = strList(data.options).filter((o) => !isUnsure(o)).slice(0, 3);
+  const asked = input.trigger === "host_request" || Boolean(d.revision_quote) || Boolean(d.replaces_open);
+  // The critic found nothing that can be read two ways: record the decision without a check (docs/moderator-refine-plan.md 2-0).
+  if (!asked && !readings.length && !str(data.question)) {
+    return { ...d, decision, record_only: true, ambiguity: "", ambiguity_quote: "", ambiguity_unverified: undefined, why_asked: "", question: "", options: [] };
+  }
+  const options = [...readings, hangul(readings.join(" ") || d.decision) ? "아직 잘 모르겠어요" : "Not sure yet"];
+  const quote = str(data.ambiguity_quote);
   const revised: DecisionDetection = {
-    ...d,
-    // A member's own proposal and a revision of the open check keep their exact wording; only the question and options are reviewed.
-    decision: (input.trigger === "host_request" || d.revision_quote) && d.decision ? d.decision : str(data.decision) || d.decision,
-    ambiguity: str(data.ambiguity), question: str(data.question) || d.question, options,
+    ...d, decision, record_only: false,
+    ambiguity: str(data.ambiguity), ambiguity_quote: quote, ambiguity_unverified: quote && moderator.saidInChat(input.group, quote) ? undefined : true,
+    question: str(data.question) || d.question, options, why_asked: str(data.why_asked),
   };
-  return checkProblems(input, revised).length ? d : revised;
+  const remaining = checkProblems(input, revised).filter((p) => p !== "the words the question is about are not in the chat");
+  return remaining.length ? d : revised;
 }
 
 export async function detectDecisionReviewed(input: DetectDecisionInput, log?: Log): Promise<DecisionDetection> {

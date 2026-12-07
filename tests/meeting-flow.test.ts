@@ -21,10 +21,10 @@ const openCheckCard = (m: Meeting, user: string) =>
 
 /** A member states a proposal in the team chat and the Moderator detects exactly that text. */
 async function proposeInChat(m: Meeting, user: string, text: string) {
-  useFixtureGenerator((prompt, context) => prompt === "moderator/detect_decision"
+  useFixtureGenerator((prompt, context) => prompt === "moderator/detect_decision" || prompt === "moderator/frame_check"
     ? {
-      is_decision: true, decision: text, ambiguity: "", challenged: 0, reason: "test proposal",
-      question: "Is this how you understood the decision?", options: ["Yes, as stated", "I understood it differently", "Not sure yet"],
+      is_decision: true, decision: text, ambiguity: "wording", ambiguity_quote: text, challenged: 0, reason: "test proposal",
+      question: "What do you take this to mean?", options: ["Exactly as written", "Something broader", "Not sure yet"],
     }
     : fixtureResponse(prompt, context));
   try {
@@ -35,7 +35,8 @@ async function proposeInChat(m: Meeting, user: string, text: string) {
 }
 
 function room(rules: ConstructorParameters<typeof Meeting>[0]["rules"] = {}) {
-  const m = new Meeting({ goal: "Pick a project topic", host: "Minsu", rules });
+  // These tests are about what happens once a check opens, so one message may open it (the uptake rule has its own tests).
+  const m = new Meeting({ goal: "Pick a project topic", host: "Minsu", rules: { requireUptake: false, ...rules } });
   m.join("Jiwoo");
   m.join("Taeho");
   return m;
@@ -150,7 +151,7 @@ test("a public amendment after two approvals requires three fresh approvals of t
   for (const user of ["Minsu", "Jiwoo"]) await m.answerCheck(user, first.id, "Yes", true);
   assert.equal(m.view("Taeho").agreement?.approvedCount, 2);
 
-  useFixtureGenerator((prompt) => prompt === "moderator/detect_decision"
+  useFixtureGenerator((prompt) => prompt === "moderator/detect_decision" || prompt === "moderator/frame_check"
     ? { is_decision: true, decision: full, revision_quote: revision, options: ["Yes", "No"] }
     : { suggested_option: null, why: "Please choose your reading.", evidence: [] });
   try {
@@ -226,14 +227,24 @@ test("re-confirming an agreed decision does not open another check", async () =>
   assert.equal(m.decisions.length, 1);
 });
 
-test("the host can cancel a check; other members cannot", async () => {
+test("any member can close a check; its cards stay, marked closed", async () => {
   const m = room();
   await proposeInChat(m, "Taeho", "Meet every Monday at 7 pm");
-  assert.equal(m.check!.decision, "Meet every Monday at 7 pm");
-  assert.throws(() => m.cancelCheck("Taeho", m.check!.id), /Only the host/);
-  m.cancelCheck("Minsu", m.check!.id);
+  m.cancelCheck("Taeho", m.check!.id);
   assert.equal(m.check!.status, "cancelled");
   assert.equal(openCheckCard(m, "Jiwoo"), undefined);
+  assert.equal(m.group.at(-1)?.note?.type, "check_closed");
+});
+
+test("any member can compare the answers so far once two have answered", async () => {
+  const m = room();
+  await proposeInChat(m, "Taeho", "Meet every Monday at 7 pm");
+  const id = m.check!.id;
+  await m.answerCheck("Taeho", id, "Exactly as written", true);
+  await assert.rejects(m.compareNow("Jiwoo"), /two answers/);
+  await m.answerCheck("Jiwoo", id, "Exactly as written", true);
+  await m.compareNow("Jiwoo");
+  assert.notEqual(m.check!.status, "collecting");
 });
 
 test("a revised proposal gets a real question with several readings", async () => {
@@ -252,6 +263,7 @@ test("agents read quoted replies, and suggestion cards pause while a check colle
       seen.push(c.group.at(-1)!.text);
       return { is_decision: /let's go/i.test(c.group.at(-1)!.text), decision: "Go", ambiguity: "", question: "Q?", options: ["A", "B"], reason: "" };
     }
+    if (prompt === "moderator/frame_check") return { question: "Q?", options: ["A", "B"] };
     if (prompt === "personal/react") {
       seen.push("react");
       return { kind: "none", nudge: "", draft: "", evidence: [] };
@@ -550,6 +562,8 @@ function revisitModels(seenUnderDiscussion: (string | null)[]) {
         }
         return { is_decision: false, decision: "", ambiguity: "", question: "", options: [], challenged: 0, reason: "" };
       }
+      case "moderator/frame_check":
+        return { ambiguity: "scope", question: "Which places?", options: ["Library only", "Library and cafeteria"] };
       case "moderator/compare_understanding": {
         const labels = c.labels ?? [];
         const same = labels.every((label) => label === labels[0]);

@@ -416,6 +416,11 @@ function CheckCard({ card, act, onAsk }: { card: UnderstandingCheckCard; act: Ac
   const closed = card.status === "closed";
   const label = choice === "__own__" ? own.trim() : choice;
 
+  async function remove() {
+    if (!window.confirm("이 버튼을 누르면 모두에게서 투표가 삭제됩니다. 삭제하시겠습니까?")) return;
+    await run("check/delete", { checkId: card.checkId });
+  }
+
   async function submit() {
     // Picking a reading means "I agree, as I read it"; "Not sure yet" does not count as agreeing.
     await run("check/answer", { checkId: card.checkId, label, approve: !isUnsure(label) });
@@ -429,6 +434,7 @@ function CheckCard({ card, act, onAsk }: { card: UnderstandingCheckCard; act: Ac
       </p>
       <blockquote className="pcard-decision">{card.decision}</blockquote>
       <p className="pcard-question">{card.question}</p>
+      {card.whyAsked ? <p className="pcard-asked">{card.whyAsked}</p> : null}
       {card.why ? (
         <p className="pcard-why">
           <AgentIcon size={13} className="inline-icon" />{" "}
@@ -482,6 +488,11 @@ function CheckCard({ card, act, onAsk }: { card: UnderstandingCheckCard; act: Ac
       <button className="pcard-ask" type="button" onClick={() => onAsk(card.question)}>
         Talk it through with my agent
       </button>
+      {closed ? null : (
+        <button className="pcard-delete" type="button" disabled={busy} onClick={remove}>
+          Delete this check for everyone
+        </button>
+      )}
     </article>
   );
 }
