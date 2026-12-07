@@ -252,6 +252,10 @@ export type UserView = {
     agreed?: number;
     total?: number;
     statement?: string;
+    /** This member's own answer, so they can see it went in. */
+    myAnswer?: string;
+    /** Once compared: how many picked each option, without names. Answers in a member's own words are only counted. */
+    tally?: { label: string; count: number; unsure: boolean }[];
   };
   decisions: DecisionRecord[];
   /** A decision the team is talking about again, if any. */

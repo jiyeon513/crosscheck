@@ -257,8 +257,8 @@ export function AgreementBox({
     status === "collecting"
       ? "Checking agreement"
       : status === "aligned"
-        ? `Agreed ${total}/${total}`
-        : `Not agreed yet · Agreement ${agreement.agreed ?? 0}/${total}`;
+        ? `All ${total} agreed`
+        : `Not agreed yet · ${agreement.agreed ?? 0} of ${total} read it the same way`;
 
   return (
     <div className={`agreement ${status}${inline ? " inline" : ""}`}>
@@ -276,7 +276,13 @@ export function AgreementBox({
             <span style={{ width: `${askedOf ? (answered / askedOf) * 100 : 0}%` }} />
           </div>
           <p className="agreement-meta">
-            {answered}/{askedOf} answered
+            {answered} of {askedOf} answered
+          </p>
+          {/* Your own answer, so you can see it went in. Nobody else's answer is ever shown. */}
+          <p className={agreement.myAnswer ? "agreement-mine done" : "agreement-mine"}>
+            {agreement.myAnswer
+              ? <>✓ Your answer is in: <strong>{agreement.myAnswer}</strong></>
+              : "You have not answered yet. Answer in your Personal agent window."}
           </p>
         </>
       ) : status === "mismatch" && !inline ? (
@@ -290,6 +296,17 @@ export function AgreementBox({
         <p className="agreement-meta">Saved to the decision log below.</p>
       )}
 
+      {agreement.tally?.length ? (
+        <ul className="agreement-tally" aria-label="Answers, without names">
+          {agreement.tally.map((row) => (
+            <li key={row.label} className={row.unsure ? "unsure" : undefined}>
+              <span className="tally-label">{row.label}</span>
+              <span className="tally-count">{row.count} {row.count === 1 ? "vote" : "votes"}</span>
+              {row.unsure ? <em>not counted as agreeing</em> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {status !== "aligned" ? (
         revising ? (
           <div className="agreement-revise">

@@ -193,7 +193,7 @@ test("a mismatch closes the check, explains the next step, and the next decision
   await m.answerCheck("Taeho", check.id, "Library and cafeteria only", true);
   assert.equal(check.status, "mismatch");
   const note = m.group.at(-1)!;
-  assert.match(note.text, /^Agreement 2\/3\./);
+  assert.match(note.text, /^2 of 3 read it the same way\./);
   assert.match(note.text, /say the settled version and I'll check again/);
   assert.equal(cards(m, "Jiwoo").find((c) => c.kind === "understanding_check")!.status, "closed");
 

@@ -3345,3 +3345,40 @@ button.schedule-row.past:hover {
 .angle-own:hover:not(:disabled) {
   color: #8a5a12;
 }
+
+/* The check, as everyone sees it: your own answer, and the counts once compared */
+.agreement-mine {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.agreement-mine.done {
+  color: var(--brand);
+  font-weight: 600;
+}
+.agreement-tally {
+  display: grid;
+  gap: 3px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.agreement-tally li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.agreement-tally .tally-label {
+  color: var(--ink);
+}
+.agreement-tally .tally-count {
+  color: var(--ink-2);
+  font-weight: 700;
+}
+.agreement-tally li.unsure .tally-label,
+.agreement-tally em {
+  color: var(--ink-3);
+  font-style: normal;
+}

@@ -444,3 +444,8 @@
 .at-fold .at-head {
   color: var(--brand);
 }
+.at-said-note {
+  margin: 4px 0 2px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}

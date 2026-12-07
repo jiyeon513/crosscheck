@@ -448,6 +448,8 @@ export class Meeting {
             agreed: c.agreed,
             total: c.total,
             statement: c.statement,
+            ...(c.answers[user] ? { myAnswer: c.answers[user] } : {}),
+            ...(c.status === "aligned" || c.status === "mismatch" ? { tally: tallyAnswers(c) } : {}),
           }
         : null,
       decisions: this.decisions,
@@ -833,7 +835,7 @@ export class Meeting {
         this.discussing = null;
         // Back to ideas: the next topic can be brainstormed and decided in the same meeting.
         this.stage = "ideation";
-        this.moderatorSays(`Agreed ${approved}/${total}. ${check.decision}${earlier ? " This replaces the earlier decision." : ""}`, {
+        this.moderatorSays(`All ${total} agreed. ${check.decision}${earlier ? " This replaces the earlier decision." : ""}`, {
           type: "agreed", agreed: approved, total, statement: check.decision,
         });
       } else {
@@ -848,7 +850,7 @@ export class Meeting {
         // Keep the proposal in mind: the next messages are about it, even when they do not repeat it.
         this.discussing = { decision: check.decision, status: "open", ...(check.replaces ? { recordId: check.replaces } : {}) };
         const message = [
-          `Agreement ${check.agreed}/${total}.`,
+          `${check.agreed} of ${total} read it the same way.`,
           res.anonymous_question,
           "Keep talking, then say the settled version and I'll check again.",
         ].filter(Boolean).join(" ");
@@ -1103,4 +1105,13 @@ export function findPrivacyLeaks(meeting: Meeting): string[] {
     }
   }
   return leaks;
+}
+
+/** Counts per option, in the order the options were offered; answers in a member's own words are grouped and never quoted. */
+function tallyAnswers(check: Check): { label: string; count: number; unsure: boolean }[] {
+  const given = Object.values(check.answers);
+  const rows = check.options.map((label) => ({ label, count: given.filter((a) => a === label).length, unsure: isUnsure(label) }));
+  const own = given.filter((a) => !check.options.includes(a)).length;
+  if (own) rows.push({ label: "In their own words", count: own, unsure: false });
+  return rows.filter((row) => row.count > 0);
 }

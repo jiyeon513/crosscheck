@@ -258,14 +258,16 @@ export function TableDrafts({ table, act }: { table: ThreadView[]; act: Act }) {
       {table.map((thread) => {
         const waiting = thread.drafts.filter((d) => d.status === "waiting");
         const done = thread.drafts.filter((d) => d.status !== "waiting");
-        if (!waiting.length && !done.length) return null;
+        // Once the table is over, its log goes away here; the result stays in the team chat.
+        if (!waiting.length && (!done.length || thread.status !== "talking")) return null;
         return (
           <div className="at-drafts" key={thread.id}>
-            {done.length ? (
-              <details className="at-said" open={thread.status === "talking"}>
+            {done.length && thread.status === "talking" ? (
+              <details className="at-said" open>
                 <summary>
-                  <AgentIcon size={13} className="inline-icon" /> Your agent at the agents’ table ({done.length})
+                  <AgentIcon size={13} className="inline-icon" /> What your agent said for you at the agents’ table ({done.length})
                 </summary>
+                <p className="at-said-note">Your agent speaks for you while the agents look for a compromise, without your name. This goes away when they finish.</p>
                 <ul className="at-log">
                   {done.map((d) => {
                     const line = logLine(d);
