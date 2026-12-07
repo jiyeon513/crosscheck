@@ -13,6 +13,7 @@ import {
 import type { Attachment } from "../agents/protocol";
 import { api } from "./api";
 import { FileIcon, ModeratorIcon, PlusIcon } from "./icons";
+import { ActivityIcon, type ModeratorActivity } from "./moderatorActivity";
 import { Avatar } from "./ui";
 
 export type Source = "team" | "agent" | "user";
@@ -58,6 +59,7 @@ export function Bubble({
   mine = false,
   author,
   label,
+  activity,
   text,
   quote,
   forwarded = false,
@@ -71,6 +73,7 @@ export function Bubble({
   mine?: boolean;
   author: string;
   label?: string;
+  activity?: ModeratorActivity;
   text: string;
   attachments?: Attachment[];
   quote?: Quote;
@@ -102,6 +105,7 @@ export function Bubble({
   return (
     <article
       className={className}
+      data-activity={activity?.kind}
       draggable
       onDragStart={dragStart}
       onDragEnd={() => {
@@ -136,6 +140,12 @@ export function Bubble({
             ⋮⋮
           </span>
           {label ? <p className="bubble-label">{label}</p> : null}
+          {activity ? (
+            <p className="mod-activity-title">
+              <ActivityIcon kind={activity.kind} />
+              <strong>{activity.title}</strong>
+            </p>
+          ) : null}
           {quote ? <QuoteCard author={quote.author} text={quote.text} /> : null}
           {shownText ? <p className="bubble-text">{shownText}</p> : null}
           {attachments?.length ? <AttachmentList items={attachments} /> : null}
@@ -367,12 +377,13 @@ export function People({ people }: { people: string[] }) {
   );
 }
 
-export function Typing({ label }: { label: string }) {
+export function Typing({ label, showLabel = false }: { label: string; showLabel?: boolean }) {
   return (
-    <div className="typing" aria-label={label}>
-      <span />
-      <span />
-      <span />
+    <div className="typing" aria-label={showLabel ? undefined : label}>
+      <span aria-hidden="true" />
+      <span aria-hidden="true" />
+      <span aria-hidden="true" />
+      {showLabel && <small>{label}</small>}
     </div>
   );
 }

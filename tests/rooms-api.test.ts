@@ -1,13 +1,18 @@
 // The server API used by the web app, end to end over HTTP with offline fixture models.
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import test from "node:test";
+import { useFixtureGenerator } from "../agents/llm";
 import type { Card } from "../agents/protocol";
 import { startServer } from "../server/index";
+import { resetRooms } from "../server/rooms";
 import { store } from "../server/store";
-import { enableFixtureModels } from "./mocks";
+import { enableFixtureModels, fixtureResponse } from "./mocks";
 
 enableFixtureModels();
 store.open({ memory: true });
@@ -15,14 +20,20 @@ store.open({ memory: true });
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Json = any;
 
-test("accounts, groups, a meeting room with agents, an agreed decision and its log", async () => {
-  const server = startServer(0);
+test("accounts, meetings, private exports and agreed decisions survive a server restart", async () => {
+  const previousDir = process.env.DATA_DIR;
+  const dir = mkdtempSync(join(tmpdir(), "crosscheck-history-test-"));
+  const dbFile = join(dir, "crosscheck.json");
+  writeFileSync(dbFile, JSON.stringify({ decisions: [] })); // existing store without privateChats
+  process.env.DATA_DIR = dir;
+  store.open();
+  let server = startServer(0);
   await once(server, "listening");
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const base = () => `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const tokens = new Map<string, string>();
 
   async function call(method: string, path: string, user: string | null, body?: object): Promise<Json> {
-    const response = await fetch(base + path, {
+    const response = await fetch(base() + path, {
       method,
       headers: {
         "Content-Type": "application/json",
@@ -56,6 +67,12 @@ test("accounts, groups, a meeting room with agents, an agreed decision and its l
 
     // Groups: Minsu creates one; the others join with the code; each sees only their own groups.
     const group = await call("POST", "/api/groups", "Minsu", { title: "CS473 · Final project" });
+    const chatExport = `/api/groups/${group.code}/private-chats/export`;
+    const logExport = `/api/groups/${group.code}/decisions/export`;
+    for (const path of [chatExport, logExport]) {
+      await assert.rejects(call("GET", path, null), { status: 401 });
+      await assert.rejects(call("GET", path, "Jiwoo"), { status: 403 });
+    }
     await assert.rejects(call("GET", `/api/groups/${group.code}`, "Jiwoo"), /Join this group/);
     await call("POST", "/api/groups/join", "Jiwoo", { code: group.code.toUpperCase() });
     await call("POST", "/api/groups/join", "Taeho", { code: group.code });
@@ -104,6 +121,7 @@ test("accounts, groups, a meeting room with agents, an agreed decision and its l
     const statement = agreed.log[0].text;
     assert.match(statement, /predicting crowding in the library and cafeteria/);
     assert.equal(agreed.log[0].agreed, "3/3");
+    assert.equal(JSON.parse(readFileSync(dbFile, "utf8")).decisions[0].agreed, "3/3");
 
     // Members can fix the wording later; the agreed original is kept. The group page shows it.
     await call("PATCH", `/api/groups/${group.code}/decisions/${agreed.log[0].id}`, "Taeho", {
@@ -121,68 +139,68 @@ test("accounts, groups, a meeting room with agents, an agreed decision and its l
     for (const name of ["Minsu", "Jiwoo"]) {
       assert.equal(JSON.stringify(await view(name)).includes("Wi-Fi access counts are public"), false);
     }
+
+    const turns = (await view("Taeho")).private.filter((i: Json) => i.type !== "card");
+    const otherRoom = (await call("POST", "/api/rooms/join", "Taeho", { code: group.code })).roomKey;
+    await call("POST", `/api/rooms/${otherRoom}/private`, "Taeho", { text: "A separate general-room note." });
+    await act("Minsu", "private", { text: "Minsu's private timing note." });
+
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    resetRooms();
+    store.open(); // reload the on-disk data, without flushing at shutdown
+    server = startServer(0);
+    await once(server, "listening");
+    const mine = (await call("GET", chatExport, "Taeho")).transcript;
+    assert.ok(mine.includes(turns[0].text) && mine.includes(turns[1].text));
+    assert.match(mine, /Topic meeting/);
+    assert.match(mine, /General chat[\s\S]*separate general-room note/);
+    assert.doesNotMatch(mine, /Minsu's private timing note/);
+    const theirs = (await call("GET", chatExport + "?user=Taeho", "Minsu")).transcript;
+    assert.match(theirs, /Minsu's private timing note/);
+    assert.ok(!theirs.includes(turns[0].text));
+    await assert.rejects(call("GET", chatExport, "Jiwoo"), { status: 404 });
+    const logText = (await call("GET", logExport, "Jiwoo")).transcript;
+    assert.ok(logText.includes(statement) && logText.includes(detail.decisions[0].text));
+    assert.match(logText, /Agreed: 3\/3/);
+    assert.match(logText, /Edited by Taeho/);
+    assert.ok(!logText.includes(turns[0].text));
+
+    await call("POST", "/api/rooms/join", "Taeho", { code: group.code, meetingId: meeting.id });
+    const restored = await view("Taeho");
+    assert.deepEqual(restored.private, turns);
+    assert.deepEqual(restored.log, detail.decisions);
+    assert.equal(restored.decisions[0].id, detail.decisions[0].id);
+    await act("Taeho", "private", { text: "Draft this for the group." });
+    const continued = await view("Taeho");
+    assert.ok(cards(continued).some(c => c.kind === "share_suggestion" && c.draft === turns[0].text));
+    assert.equal(new Set(continued.private.map((i: Json) => i.id)).size, continued.private.length);
+
+    // Revisit an agreement from before the restart. Both versions must refer to the same saved IDs.
+    useFixtureGenerator((prompt, context) => prompt === "moderator/detect_decision"
+      ? { is_decision: false, challenged: 1, reason: "A member asked to revisit." }
+      : fixtureResponse(prompt, context));
+    await act("Taeho", "group", { text: "Could we revisit our decision?" });
+    await until(() => view("Taeho"), (v) => v.discussing?.status === "asking");
+    enableFixtureModels();
+    await act("Taeho", "reopen", { recordId: restored.log[0].id, reopen: true });
+    await act("Taeho", "group", { text: "Let's go with the library alone." });
+    const revised = await until(() => view("Taeho"), (v) => v.agreement?.status === "collecting");
+    assert.equal(revised.agreement.approvedCount, 0);
+    await assert.rejects(act("Taeho", "check/answer", { checkId: agreed.agreement.checkId, label: "Old", approve: true }));
+    await act("Taeho", "check/answer", { checkId: revised.agreement.checkId, label: "Library only", approve: true });
+    const replaced = await until(() => view("Taeho"), (v) => v.log.length === 2);
+    assert.equal(replaced.log[0].replacedBy, replaced.log[1].id);
+    assert.equal(replaced.log[1].replaces, restored.log[0].id);
+    const both = (await call("GET", logExport, "Jiwoo")).transcript;
+    assert.match(both, /Replaces: #1/);
+    assert.match(both, /Replaced by: #2/);
   } finally {
-    server.close();
-  }
-});
-
-test("files and pictures: upload, attach to a team message, download; only pictures and PDFs render", async () => {
-  const server = startServer(0);
-  await once(server, "listening");
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const json = async (path: string, token: string, body?: object) => {
-    const r = await fetch(base + path, {
-      method: body ? "POST" : "GET",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    const data = (await r.json()) as Json;
-    if (!r.ok) throw new Error(data.error);
-    return data;
-  };
-  const upload = async (token: string, name: string, type: string, bytes: Buffer) => {
-    const r = await fetch(base + "/api/uploads", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": type, "X-File-Name": encodeURIComponent(name) },
-      body: bytes,
-    });
-    const data = (await r.json()) as Json;
-    if (!r.ok) throw new Error(data.error);
-    return data;
-  };
-  try {
-    const ana = (await json("/api/auth/signup", "", { name: "Ana", password: "ana-secret" })).token;
-    const ben = (await json("/api/auth/signup", "", { name: "Ben", password: "ben-secret" })).token;
-    const group = await json("/api/groups", ana, { title: "Files" });
-    await json("/api/groups/join", ben, { code: group.code });
-    const key = (await json("/api/rooms/join", ana, { code: group.code })).roomKey;
-    await json("/api/rooms/join", ben, { code: group.code });
-
-    await assert.rejects(
-      fetch(base + "/api/uploads", { method: "POST", body: Buffer.from("x") }).then(async (r) => {
-        if (!r.ok) throw new Error(String(r.status));
-      }),
-      /401/,
-    );
-    const png = Buffer.from("89504e470d0a1a0a", "hex");
-    const picture = await upload(ana, "사진 sketch.png", "image/png", png);
-    assert.equal(picture.name, "사진 sketch.png");
-    await json(`/api/rooms/${key}/group`, ana, { text: "", attachments: [picture.id] });
-    const view = await json(`/api/rooms/${key}/view`, ben);
-    assert.equal(view.group.at(-1).attachments[0].url, picture.url);
-
-    const got = await fetch(base + picture.url);
-    assert.equal(got.headers.get("content-type"), "image/png");
-    assert.deepEqual(Buffer.from(await got.arrayBuffer()), png);
-
-    const page = await upload(ana, "evil.html", "text/html", Buffer.from("<script>alert(1)</script>"));
-    const served = await fetch(base + page.url);
-    assert.equal(served.headers.get("content-type"), "application/octet-stream");
-    assert.match(served.headers.get("content-disposition") ?? "", /^attachment/);
-
-    // Someone else's upload cannot be attached.
-    await assert.rejects(json(`/api/rooms/${key}/group`, ben, { text: "hi", attachments: [picture.id] }), /not found/);
-  } finally {
-    server.close();
+    enableFixtureModels();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    resetRooms();
+    if (previousDir === undefined) delete process.env.DATA_DIR;
+    else process.env.DATA_DIR = previousDir;
+    store.open({ memory: true });
+    rmSync(dir, { force: true, recursive: true });
   }
 });

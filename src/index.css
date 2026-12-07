@@ -1817,6 +1817,31 @@ button.schedule-row.past:hover {
   animation-delay: 0.3s;
 }
 
+.team-typing .typing {
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 14px;
+  border: 0;
+  color: var(--ink-3);
+}
+
+.team-typing .typing span {
+  flex-shrink: 0;
+  background: var(--brand);
+}
+
+.team-typing small {
+  margin-left: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing span { animation: none; opacity: 0.7; }
+}
+
 @keyframes blink {
   40% {
     opacity: 1;
@@ -2130,6 +2155,37 @@ button.schedule-row.past:hover {
   color: var(--ink-3);
   font-size: 11.5px;
   font-weight: 600;
+}
+
+.draft-heading, .draft-anonymous {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.draft-privacy {
+  color: var(--agent);
+  background: var(--agent-soft);
+  padding: 2px 7px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.draft-review:not([hidden]), .draft-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.draft-field, .draft-anonymous {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.draft-anonymous input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--agent);
+}
+.draft-field textarea {
+  font-weight: 400;
 }
 
 .pcard-chevron {
@@ -2780,12 +2836,55 @@ button.schedule-row.past:hover {
   max-width: 90%;
 }
 
+[data-activity="angle"]   { --activity-ink: #825008; --activity-tint: #fff5db; }
+[data-activity="consult"] { --activity-ink: #6343a4; --activity-tint: #f4effc; }
+[data-activity="check"]   { --activity-ink: #285798; --activity-tint: #edf4ff; }
+[data-activity="discuss"] { --activity-ink: #97411e; --activity-tint: #fff0e8; }
+[data-activity="revisit"] { --activity-ink: #8a3b58; --activity-tint: #fff0f5; }
+[data-activity="agreed"]  { --activity-ink: var(--brand); --activity-tint: var(--brand-soft); }
+[data-activity="table"]   { --activity-ink: var(--mod); --activity-tint: var(--mod-soft); }
+[data-activity="update"]  { --activity-ink: var(--ink-2); --activity-tint: var(--surface-2); }
+
 .bubble-row.moderator .bubble {
-  border: 1px solid var(--mod-line);
-  border-left: 4px solid var(--mod);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--activity-ink);
   border-radius: 12px;
-  background: linear-gradient(180deg, #f0fdff 0%, #e6f8fb 100%);
-  box-shadow: 0 2px 8px -4px rgba(14, 116, 144, 0.35);
+  background: var(--surface);
+}
+
+.mod-activity-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: -7px -11px 7px;
+  padding: 7px 11px;
+  border-radius: 9px 11px 0 0;
+  color: var(--activity-ink);
+  background: var(--activity-tint);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.mod-activity-title svg {
+  flex: none;
+}
+
+.bubble-row[data-activity="consult"] .quote-card {
+  border-left-color: var(--activity-ink);
+}
+
+.bubble-row[data-activity="check"] .agreement.inline.collecting {
+  border-color: var(--line);
+}
+
+.bubble-row[data-activity="check"] .agreement-meter {
+  background: var(--activity-tint);
+}
+
+.bubble-row[data-activity="check"] .collecting .agreement-dot,
+.bubble-row[data-activity="check"] .agreement-meter span,
+.bubble-row[data-activity="revisit"] .revisit-actions .btn.primary {
+  background: var(--activity-ink);
 }
 
 .bubble-row.moderator .bubble-author {
@@ -2861,10 +2960,14 @@ button.schedule-row.past:hover {
   color: var(--mod);
 }
 
-.mod-popover .host-buttons .btn {
-  background: var(--mod-soft);
-  border-color: var(--mod-line);
-  color: var(--mod);
+.mod-popover .host-buttons .btn[data-activity]:enabled {
+  background: var(--activity-tint);
+  border-color: var(--line);
+  color: var(--activity-ink);
+}
+
+.mod-popover .host-buttons .btn[data-activity]:hover:enabled {
+  border-color: var(--activity-ink);
 }
 
 /* ---------- Attachments ---------- */

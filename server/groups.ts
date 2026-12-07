@@ -110,15 +110,50 @@ export function editDecision(name: string, code: string, id: string, body: Body)
   if (!decision) throw new HttpError(404, "Decision not found.");
   const next = text(body.text).slice(0, 500);
   if (!next) throw new HttpError(400, "A decision cannot be empty.");
-  if (next !== decision.text) {
-    decision.text = next;
-    decision.editedBy = name;
-    decision.editedAt = new Date().toISOString();
-    store.save();
-  }
-  return decision;
+  if (next === decision.text) return decision;
+  const updated = { ...decision, text: next, editedBy: name, editedAt: new Date().toISOString() };
+  store.writeDecisions(store.db.decisions.map((item) => item === decision ? updated : item));
+  return updated;
 }
 
 export function findMeeting(code: string, meetingId: string): MeetingRecord | undefined {
   return store.db.meetings.find((m) => m.groupCode === code && m.id === meetingId);
+}
+
+/** Export only the signed-in member's conversations, including meetings the room UI has moved past. */
+export function exportPrivateChats(name: string, code: string) {
+  const group = memberGroup(code, name);
+  const chats = Object.entries(store.privateChatsFor(group.code, name))
+    .filter(([, messages]) => messages.length)
+    .sort(([, a], [, b]) => a[0].at - b[0].at);
+  if (!chats.length) throw new HttpError(404, "You have no saved Personal Agent conversations in this group yet.");
+
+  const lines = [`CrossCheck · ${group.title}`, `Private conversations of ${name}`];
+  for (const [id, messages] of chats) {
+    const meeting = findMeeting(group.code, id);
+    lines.push("", meeting ? `Meeting: ${meeting.title} (${meeting.startsAt})` : "General chat");
+    for (const message of messages) {
+      lines.push("", `[${new Date(message.at).toISOString()}] ${message.type === "user" ? name : "Personal Agent"}`, message.text);
+      for (const file of message.attachments ?? []) lines.push(`Attachment: ${file.name}`);
+    }
+  }
+  return { transcript: lines.join("\n") + "\n" };
+}
+
+export function exportDecisionLog(name: string, code: string) {
+  const group = memberGroup(code, name);
+  const decisions = decisionsOf(group.code);
+  if (!decisions.length) throw new HttpError(404, "This group has no agreed decisions to export yet.");
+
+  const lines = [`CrossCheck · ${group.title}`, "Decision log"];
+  const numbers = new Map(decisions.map((d, i) => [d.id, i + 1]));
+  for (const [index, decision] of decisions.entries()) {
+    const meeting = decision.meetingId && findMeeting(group.code, decision.meetingId);
+    lines.push("", `#${index + 1} · ${meeting ? meeting.title : "General chat"} · ${decision.createdAt}`, decision.text);
+    if (decision.agreed) lines.push(`Agreed: ${decision.agreed}`);
+    if (decision.editedAt) lines.push(`Originally agreed: ${decision.original}`, `Edited by ${decision.editedBy} at ${decision.editedAt}`);
+    if (decision.replaces) lines.push(`Replaces: #${numbers.get(decision.replaces) ?? decision.replaces}`);
+    if (decision.replacedBy) lines.push(`Replaced by: #${numbers.get(decision.replacedBy) ?? decision.replacedBy}`);
+  }
+  return { transcript: lines.join("\n") + "\n" };
 }

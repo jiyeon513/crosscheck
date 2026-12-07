@@ -1,0 +1,12 @@
+{
+  "name": "Only the member with a relevant idea gets a card and shares the edited text anonymously",
+  "goal": "Find a source of data for a campus crowding study",
+  "host": "Minsu",
+  "participants": ["Minsu", "Soyeon", "Taeho"],
+  "steps": [
+    { "do": "private", "user": "Taeho", "text": "Campus Wi-Fi access counts could estimate crowding. Just remember it.", "expect": { "memberPosts": 0, "members": { "Taeho": { "openSuggestions": 0 } } } },
+    { "do": "private", "user": "Soyeon", "text": "I like designing logos. Just remember it.", "expect": { "members": { "Soyeon": { "openSuggestions": 0 } } } },
+    { "do": "group", "user": "Minsu", "text": "What other campus data could we use to estimate how crowded the cafeterias are?", "expect": { "memberPosts": 1, "members": { "Taeho": { "openSuggestions": 1 }, "Soyeon": { "openSuggestions": 0 }, "Minsu": { "openSuggestions": 0 } } } },
+    { "do": "share", "user": "Taeho", "mode": "anonymous", "text": "Could we try anonymous Wi-Fi counts for the pilot?", "expect": { "memberPosts": 2, "lastPost": { "author": "Anonymous", "text": "Could we try anonymous Wi-Fi counts for the pilot?" }, "members": { "Taeho": { "openSuggestions": 0 } } } }
+  ]
+}

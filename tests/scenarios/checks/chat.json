@@ -1,0 +1,11 @@
+{
+  "name": "The Personal Agent remembers a private note and answers while a draft is open",
+  "goal": "Decide where to start a campus foot traffic survey",
+  "host": "Minsu",
+  "participants": ["Minsu", "Taeho"],
+  "steps": [
+    { "do": "private", "user": "Taeho", "text": "I can count visitors at North Gate. Just remember it for now.", "expect": { "members": { "Taeho": { "replies": 1, "openSuggestions": 0 }, "Minsu": { "replies": 0 } }, "memberPosts": 0 } },
+    { "do": "private", "user": "Taeho", "text": "Please draft that idea for the team using the gate name I mentioned.", "expect": { "members": { "Taeho": { "replies": 2, "openSuggestions": 1, "latestDraft": { "contains": "North Gate" } } }, "memberPosts": 0 } },
+    { "do": "private", "user": "Taeho", "text": "Separate question: what has the team discussed in the group chat so far?", "expect": { "members": { "Taeho": { "replies": 3, "openSuggestions": 1 }, "Minsu": { "replies": 0, "openSuggestions": 0 } }, "memberPosts": 0 } }
+  ]
+}

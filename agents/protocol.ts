@@ -26,6 +26,7 @@ export type ModeratorNote =
   | { type: "reopen_result"; reopened: boolean }
   | { type: "agreement_count"; agreed: number; total: number }
   | { type: "agreed"; agreed: number; total: number; statement: string }
+  | { type: "agents_table"; phase: "started" | "compromise" | "no_compromise" }
   | { type: "concern" };
 
 export type GroupMessage = {
@@ -51,7 +52,12 @@ export type Attachment = { id: string; name: string; type: string; size: number;
 export type PrivateTurn = { id?: string; role: "user" | "agent"; text: string };
 
 /** The agent offers a message the user could post in the group chat. Nothing is posted until the user shares it. */
-export type ShareSuggestionCard = {
+type DraftReview = {
+  reviewLanguage?: "English" | "Korean";
+  shared?: { text: string; mode: "named" | "anonymous" };
+};
+
+export type ShareSuggestionCard = DraftReview & {
   kind: "share_suggestion";
   id: string;
   source: "chat" | "missing_angle" | "react" | "group_question";
@@ -81,7 +87,7 @@ export type UnderstandingCheckCard = {
 };
 
 /** The agent helped the user pin down a concern. The user chooses how to raise it. */
-export type ConcernCard = {
+export type ConcernCard = DraftReview & {
   kind: "concern";
   id: string;
   label: string;
@@ -92,8 +98,9 @@ export type ConcernCard = {
 
 export type Card = ShareSuggestionCard | UnderstandingCheckCard | ConcernCard;
 
+export type PrivateMessage = { id: string; at: number; type: "user" | "agent"; text: string; attachments?: Attachment[] };
 export type PrivateItem =
-  | { id: string; at: number; type: "user" | "agent"; text: string; attachments?: Attachment[] }
+  | PrivateMessage
   | { id: string; at: number; type: "card"; card: Card };
 
 // ---------- messages between the moderator and the personal agents ----------

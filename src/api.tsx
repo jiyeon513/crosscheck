@@ -2,7 +2,7 @@
 import type { Attachment, UserView } from "../agents/protocol";
 import type { Decision, Group, GroupDetail, GroupSummary, Meeting } from "./model";
 
-export type RoomView = UserView & { meetingId: string; log: Decision[] };
+export type RoomView = UserView & { meetingId: string; log: Decision[]; teamTyping: string[] };
 
 export class ApiError extends Error {
   constructor(
@@ -89,6 +89,8 @@ export const api = {
   createGroup: (title: string) => request<Group>("POST", "/api/groups", { title }),
   joinGroup: (code: string) => request<Group>("POST", "/api/groups/join", { code }),
   group: (code: string) => request<GroupDetail>("GET", `/api/groups/${code}`),
+  exportText: (code: string, kind: "private-chats" | "decisions") =>
+    request<{ transcript: string }>("GET", `/api/groups/${code}/${kind}/export`),
   scheduleMeeting: (code: string, title: string, startsAt: string) =>
     request<Meeting>("POST", `/api/groups/${code}/meetings`, { title, startsAt }),
   editDecision: (code: string, id: string, text: string) =>

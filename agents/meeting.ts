@@ -34,6 +34,7 @@ import type {
   ModeratorNote,
   ModeratorToAgent,
   PrivateItem,
+  PrivateMessage,
   PrivateTurn,
   Quote,
   ShareSuggestionCard,
@@ -52,9 +53,32 @@ export type MeetingOptions = {
   now?: () => number;
   /** Opt in only for local diagnostic fixtures that explicitly inspect prompt isolation. */
   tracePrompts?: boolean;
+  onDecision?: (record: DecisionRecord, agreed: string) => void;
+  privateChat?: {
+    load(user: string): PrivateMessage[];
+    append(user: string, exchange: PrivateMessage[]): void;
+  };
 };
 
 export class PersonalAgentUnavailable extends Error {}
+
+/** Models can quote different windows around the same words. Compare their positions in the
+ * verified source, so two separate ideas in one turn can still produce separate cards. */
+function samePassage(source: string, first: string, second: string): boolean {
+  const a = first.trim().replace(/[.!?。！？]+$/u, "");
+  const b = second.trim().replace(/[.!?。！？]+$/u, "");
+  if (a === b) return true;
+  const startA = source.indexOf(a), startB = source.indexOf(b);
+  if (startA < 0 || startB < 0) return false;
+  const start = Math.max(startA, startB);
+  const end = Math.min(startA + a.length, startB + b.length);
+  if (end <= start) return false;
+  const outer = source.slice(Math.min(startA, startB), Math.max(startA + a.length, startB + b.length));
+  if (/[.!?。！？;\n]/u.test(outer)) return false;
+  const overlap = source.slice(start, end).trim();
+  return overlap.length >= Math.min(a.length, b.length) * 0.5 &&
+    overlap.length >= Math.max(a.length, b.length) * 0.35 && /[\p{L}\p{N}]/u.test(overlap);
+}
 
 export class Meeting {
   readonly id: string;
@@ -76,7 +100,7 @@ export class Meeting {
   private chatJobs = new Map<string, Promise<void>>();
   private lastProactiveAt = new Map<string, number>();
   /** Verified source passages already used in this meeting. Kept out of cards and room views. */
-  private readonly suggestedPassages = new Set<string>();
+  private readonly suggestedPassages = new Map<string, personal.Suggestion["evidence"]>();
   private anglesAsked: string[] = [];
   private userMsgsAtLastAngleRun = 0;
   private angleBusy = false;
@@ -88,8 +112,11 @@ export class Meeting {
   private nextChecks: { d: Pick<DecisionDetection, "decision" | "question" | "options"> & { ambiguity?: string }; replaces?: string }[] = [];
   private lastCompared = "";
   private seq = 0;
+  private readonly instanceId = randomUUID().slice(-12);
   private now: () => number;
   private tracePrompts: boolean;
+  private readonly privateChat: MeetingOptions["privateChat"];
+  private readonly onDecision: MeetingOptions["onDecision"];
 
   constructor(opts: MeetingOptions) {
     this.id = opts.id ?? randomUUID().slice(0, 8);
@@ -98,6 +125,8 @@ export class Meeting {
     this.rules = { ...DEFAULT_RULES, ...opts.rules };
     this.now = opts.now ?? Date.now;
     this.tracePrompts = opts.tracePrompts === true;
+    this.privateChat = opts.privateChat;
+    this.onDecision = opts.onDecision;
     this.join(this.host);
   }
 
@@ -112,7 +141,7 @@ export class Meeting {
     if (["moderator", "anonymous"].includes(user.toLowerCase())) throw new Error("That display name is reserved");
     if (this.participants.includes(user)) return;
     this.participants.push(user);
-    this.windows.set(user, []);
+    this.windows.set(user, [...(this.privateChat?.load(user) ?? [])]);
     if (this.check?.status === "collecting") {
       this.check.askedOf.push(user);
       this.addCheckCard(user, this.check);
@@ -157,12 +186,15 @@ export class Meeting {
     const reference = card ?? groupMessage;
     // Serialize only direct turns from the same member. Passive model calls use independent promises.
     const previous = this.chatJobs.get(user);
+    const sentAt = this.now();
     this.typing.set(user, (this.typing.get(user) ?? 0) + 1);
     const job = (previous ?? Promise.resolve()).catch(() => {}).then(async () => {
       const check = this.checkOpen() ? this.check : null;
       const proposal = check ? { id: check.id, version: check.version, decision: check.decision } : undefined;
+      const messageId = this.nextId("p");
+      const owner = this.ownerContext(user);
       const res = await personal.chat({
-        ...this.ownerContext(user), stage: this.stage, message: (body + describeAttachments(attachments)).trim(),
+        ...owner, stage: this.stage, messageId, message: (body + describeAttachments(attachments)).trim(),
         reference, proposal, intent: options.intent,
       }, this.llmLog(`agent:${user}`)).catch((error: unknown) => {
         console.warn(`[CrossCheck] personal agent for ${user} failed:`, error instanceof Error ? error.message : error);
@@ -170,12 +202,16 @@ export class Meeting {
       });
       // Keep the exchange even if a new version opened meanwhile; a concern then belongs to the current check.
       const current = this.checkOpen() ? this.check!.id : undefined;
-      this.addPrivate(user, { type: "user", text: body, ...(attachments ? { attachments } : {}) });
-      this.addPrivate(user, { type: "agent", text: res.reply });
+      const exchange: PrivateMessage[] = [
+        { id: messageId, at: sentAt, type: "user", text: body, ...(attachments ? { attachments } : {}) },
+        { id: this.nextId("p"), at: this.now(), type: "agent", text: res.reply },
+      ];
+      this.privateChat?.append(user, exchange);
+      this.windows.get(user)!.push(...exchange);
       this.log("user_to_agent", `user:${user}`, `agent:${user}`, {});
-      if (res.share_draft) this.addSuggestion(user, "chat", "Draft for the team.", res.share_draft, [], { checkId: current });
+      if (res.share_draft) this.addSuggestion(user, "chat", "Draft for the team.", res.share_draft, res.evidence, { checkId: current }, options.cardId);
       if (res.concern) this.addCard(user, { kind: "concern", id: this.nextId("card"), label: res.concern.label,
-        draft: res.concern.draft, status: "open", checkId: current });
+        draft: res.concern.draft, status: "open", checkId: current, reviewLanguage: personal.replyLanguage(owner, body) });
     });
     this.chatJobs.set(user, job);
     try {
@@ -189,8 +225,11 @@ export class Meeting {
   /** The user presses [Share to chat] on a suggestion. This is the only way private content reaches the group. */
   async shareCard(user: string, cardId: string, finalText: string, mode: "named" | "anonymous" = "named"): Promise<void> {
     const card = this.findCard(user, cardId);
+    if (card.kind === "share_suggestion" && card.status === "shared" &&
+        card.shared?.text === finalText && card.shared.mode === mode) return;
     if (card.kind !== "share_suggestion" || card.status !== "open") throw new Error("This suggestion is not open");
     this.validateShare(card, finalText);
+    card.shared = { text: finalText, mode };
     card.status = "shared";
     await this.publish(user, finalText, mode === "anonymous");
   }
@@ -204,9 +243,11 @@ export class Meeting {
   /** The user raises a concern their agent helped them pin down (Task 3). */
   async raiseConcern(user: string, cardId: string, mode: "named" | "anonymous", finalText: string): Promise<void> {
     const card = this.findCard(user, cardId);
+    if (card.kind === "concern" && card.shared?.text === finalText && card.shared.mode === mode) return;
     if (card.kind !== "concern" || card.status !== "open") throw new Error("This concern is not open");
     this.validateShare(card, finalText);
     card.status = mode === "named" ? "raised_named" : "raised_anonymous";
+    card.shared = { text: finalText, mode };
     if (this.checkOpen()) this.check!.concerns.push(finalText);
     await this.publish(user, finalText, mode === "anonymous");
   }
@@ -629,7 +670,7 @@ export class Meeting {
     }
     const check: Check = {
       id: this.nextId("check"),
-      version: (previous?.version ?? 0) + 1,
+      version: (previous?.version ?? this.decisions.at(-1)?.version ?? 0) + 1,
       approvals: Object.create(null),
       decision: d.decision,
       question: d.question,
@@ -696,19 +737,18 @@ export class Meeting {
       );
       // Check revisions and follow-up answers can arrive while the comparison runs.
       if (this.check !== check || this.comparison !== job || check.status !== "collecting" || signature() !== inputs) return;
-      this.lastCompared = inputs;
       const total = check.askedOf.length;
       const approved = Object.values(check.approvals).filter(Boolean).length;
       check.agreed = approved;
       check.total = total;
       if (approved === total && res.aligned) {
-        check.status = "aligned";
-        // Record the exact proposal the users approved, never a model-generated paraphrase.
-        check.statement = check.decision;
         const record: DecisionRecord = {
           id: this.nextId("decision"), checkId: check.id, version: check.version, statement: check.decision, at: this.now(),
           ...(check.replaces ? { replaces: check.replaces } : {}),
         };
+        this.onDecision?.(record, `${approved}/${total}`);
+        check.status = "aligned";
+        check.statement = check.decision;
         const earlier = check.replaces ? this.decisions.find((item) => item.id === check.replaces) : undefined;
         if (earlier) {
           earlier.replacedBy = record.id;
@@ -741,6 +781,7 @@ export class Meeting {
         this.moderatorSays(message, { type: "agreement_count", agreed: check.agreed, total });
         split = true;
       }
+      this.lastCompared = inputs;
     } finally {
       if (this.comparison === job) this.comparison = undefined;
     }
@@ -792,7 +833,7 @@ export class Meeting {
   }
 
   private nextId(prefix: string): string {
-    return `${prefix}_${++this.seq}`;
+    return `${prefix}_${this.instanceId}_${++this.seq}`;
   }
 
   /** The group chat as the agents read it. This is ALL the moderator ever gets, plus labels. */
@@ -816,7 +857,7 @@ export class Meeting {
   private ownerContext(user: string) {
     return {
       user, goal: this.goal, group: this.groupContext(), privateHistory: this.privateTurns(user),
-      recentSuggestions: this.cards(user).filter((c): c is ShareSuggestionCard => c.kind === "share_suggestion" && c.source !== "chat"),
+      recentSuggestions: this.cards(user).filter((c): c is ShareSuggestionCard => c.kind === "share_suggestion"),
     };
   }
 
@@ -836,14 +877,11 @@ export class Meeting {
     return msg;
   }
 
-  private moderatorSays(text: string, note: ModeratorNote, quote?: Quote): void {
+  private moderatorSays(text: string, note: ModeratorNote, quote?: Quote): string {
     const line = this.addGroup("Moderator", "moderator", text, note);
     if (quote) line.quote = quote;
     this.log("mod_to_group", "moderator", "group", { text, note });
-  }
-
-  private addPrivate(user: string, item: { type: "user" | "agent"; text: string; attachments?: Attachment[] }): void {
-    this.windows.get(user)!.push({ id: this.nextId("p"), at: this.now(), ...item });
+    return line.id;
   }
 
   private addCard(user: string, card: Card): void {
@@ -852,23 +890,30 @@ export class Meeting {
 
   /** Commit a private draft after checking the latest group and private history for concurrent duplicates. */
   private addSuggestion(user: string, source: ShareSuggestionCard["source"], nudge: string, draft: string,
-                        evidence: personal.Suggestion["evidence"], context: Pick<ShareSuggestionCard, "checkId" | "relayedQuestion"> = {}): boolean {
-    if (source !== "chat") {
-      const normalize = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]+/gu, "");
-      const equivalent = (s: string) => normalize(s) === normalize(draft);
-      if (this.group.some(m => equivalent(m.text)) ||
-          this.cards(user).some(c => c.kind === "share_suggestion" && c.source !== "chat" && equivalent(c.draft))) return false;
-      if (evidence.length) {
-        // A single message may contain several ideas. Compare the specific cited passages across triggers.
-        const passages = evidence.map(({ id, quote }) => [id, quote.replace(/[.!?。！？]+$/u, "").trimEnd()]);
-        passages.sort(([a], [b]) => a.localeCompare(b));
-        const key = JSON.stringify([user, passages]);
-        if (this.suggestedPassages.has(key)) return false;
-        this.suggestedPassages.add(key);
-      }
-      this.lastProactiveAt.set(user, this.now());
+                        evidence: personal.Suggestion["evidence"], context: Pick<ShareSuggestionCard, "checkId" | "relayedQuestion"> = {},
+                        referenceId?: string): boolean {
+    const wording = norm(draft.normalize("NFKC"));
+    const equivalent = (s: string) => norm(s.normalize("NFKC")) === wording;
+    if (source !== "chat" && this.group.some(m => equivalent(m.text))) return false;
+    const owner = this.ownerContext(user);
+    for (const card of owner.recentSuggestions) {
+      if (source === "chat" && card.status !== "open") continue;
+      const previous = this.suggestedPassages.get(card.id) ?? [];
+      const covered = evidence.length > 0 && evidence.every(e => previous.some(p => {
+        if (e.id !== p.id) return false;
+        const note = owner.privateHistory.find(m => m.id === e.id)?.text ?? owner.group.find(m => m.id === e.id)?.text;
+        return note && samePassage(note, e.quote, p.quote);
+      }));
+      if (!equivalent(card.draft) && !covered) continue;
+      // Reuse the open card for a requested rewrite or a switch between Korean and English.
+      if (source === "chat" && (card.id === referenceId ||
+          personal.isInLanguage(card.draft, "Korean") !== personal.isInLanguage(draft, "Korean"))) card.draft = draft;
+      return false;
     }
-    this.addCard(user, { kind: "share_suggestion", id: this.nextId("card"), source, nudge, draft, status: "open",
+    if (source !== "chat") this.lastProactiveAt.set(user, this.now());
+    const id = this.nextId("card");
+    this.suggestedPassages.set(id, evidence);
+    this.addCard(user, { kind: "share_suggestion", id, source, nudge, draft, status: "open", reviewLanguage: personal.replyLanguage(owner),
       evidenceIds: evidence.map(e => e.id), ...context });
     return true;
   }
@@ -899,11 +944,7 @@ export class Meeting {
       ownerContext: (user) => this.ownerContext(user),
       privateNotes: (user) => this.privateTurns(user).flatMap((t) => (t.role === "user" && t.id ? [{ id: t.id, text: t.text }] : [])),
       publicTexts: () => this.group.map((m) => m.text),
-      say: (text) => {
-        const line = this.addGroup("Moderator", "moderator", text);
-        this.log("mod_to_group", "moderator", "group", { text });
-        return line.id;
-      },
+      say: (text, phase) => this.moderatorSays(text, { type: "agents_table", phase }),
       checkOpen: () => this.checkOpen(),
       openBridgeCheck: async (thread) => {
         const bridge = {

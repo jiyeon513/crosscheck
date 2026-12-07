@@ -13,7 +13,7 @@ type Base = {
   proposal?: { id: string; version: number; decision: string } | null;
   recentSuggestions?: RecentSuggestion[];
 };
-export type ChatInput = Base & { stage: Stage; message: string; reference?: Card | GroupMessage | null; intent?: "invite_brainstorm" };
+export type ChatInput = Base & { stage: Stage; message: string; messageId?: string; reference?: Card | GroupMessage | null; intent?: "invite_brainstorm" };
 export type ReactInput = Base & { newMessage: ChatLine };
 export type AngleReplyInput = Base & { angle: string; intent?: "find_contribution" | "invite_brainstorm"; requirePrivateIdea?: boolean };
 export type CheckSuggestInput = Base & { decision: string; question: string; options: string[] };
@@ -26,7 +26,7 @@ function record(properties: Record<string, unknown>) {
 const evidenceSchema = { type: "array", items: record({ id: string, quote: string }) };
 const chatSchema = record({
   reply_mode: { type: "string", enum: ["conversation", "translation", "translation_draft"] },
-  reply: string, share_draft: nullableString,
+  reply: string, share_draft: nullableString, draft_evidence: evidenceSchema,
   concern: { anyOf: [record({ label: string, draft: string }), { type: "null" }] },
 });
 const suggestionSchema = record({
@@ -102,14 +102,14 @@ function requireFormat(valid: unknown, reason = "invalid response"): asserts val
 }
 
 /** Run a model call and its validation; on invalid output, log why and ask the model once more. */
-async function withRetry<T>(label: string, attempt: () => Promise<T>): Promise<T> {
+async function withRetry<T>(label: string, attempt: (feedback?: string) => Promise<T>): Promise<T> {
   try {
     return await attempt();
   } catch (error) {
     if (!(error instanceof InvalidAgentOutput)) throw error;
     console.warn(`[personal/${label}] rejected model output (${error.message}); retrying once`);
     try {
-      return await attempt();
+      return await attempt(error.message);
     } catch (again) {
       if (again instanceof InvalidAgentOutput) {
         console.warn(`[personal/${label}] rejected model output again (${again.message})`);
@@ -152,8 +152,8 @@ function cardContext(reference: ChatInput["reference"]) {
     return { kind: reference.kind, author: reference.author, text: reference.text, angle };
   }
   switch (reference.kind) {
-    case "share_suggestion": return { kind: reference.kind, nudge: reference.nudge, draft: reference.draft, ...(reference.relayedQuestion && { relayedQuestion: reference.relayedQuestion }) };
-    case "concern": return { kind: reference.kind, label: reference.label, draft: reference.draft };
+    case "share_suggestion": return { kind: reference.kind, nudge: reference.nudge, draft: reference.shared?.text ?? reference.draft, ...(reference.relayedQuestion && { relayedQuestion: reference.relayedQuestion }) };
+    case "concern": return { kind: reference.kind, label: reference.label, draft: reference.shared?.text ?? reference.draft };
     case "understanding_check": return {
       kind: reference.kind, version: reference.version, decision: reference.decision, question: reference.question, options: reference.options,
       suggested: reference.suggested, why: reference.why, answer: reference.answer,
@@ -161,8 +161,9 @@ function cardContext(reference: ChatInput["reference"]) {
   }
 }
 
-function containsInternalId(input: Base, text: string, reference?: ChatInput["reference"]): boolean {
+function containsInternalId(input: Base & { messageId?: string }, text: string, reference?: ChatInput["reference"]): boolean {
   const ids = new Set([...input.privateHistory, ...input.group].map(m => m.id).filter(Boolean));
+  if (input.messageId) ids.add(input.messageId);
   for (const id of input.recentSuggestions?.flatMap(s => s.evidenceIds ?? []) ?? []) ids.add(id);
   if (input.proposal) ids.add(input.proposal.id);
   if (reference) {
@@ -175,17 +176,50 @@ function containsInternalId(input: Base, text: string, reference?: ChatInput["re
   return [...ids].some(id => id && text.includes(id));
 }
 
-export async function chat(input: ChatInput, log?: Log, generate: Generate = callPersonalJSON): Promise<ChatResult> {
-  return withRetry("chat", async () => {
+const sentences = new Intl.Segmenter(["en", "ko"], { granularity: "sentence" });
+function requestedDraftLanguage(message: string): Language | undefined {
+  const targets = message.match(/(?:[가-힣]+어|영문|한글)(?:로|으로|\s*(?:초안|번역|메시지))|\b(?:into [a-z]+|in (?:English|Korean)|(?:English|Korean) (?:draft|version|translation))\b/gi);
+  const target = targets?.at(-1);
+  if (target && /영어|영문|English/i.test(target)) return "English";
+  if (target && /한국어|한글|Korean/i.test(target)) return "Korean";
+  return undefined;
+}
+
+/** Check individual sentences and introductions as well, so a long English line cannot mask a private Korean preamble. */
+function draftInLanguage(text: string, language: Language): boolean {
+  return text.split(/[:：\n]/u).every(part =>
+    [...sentences.segment(part)].every(({ segment }) => isInLanguage(segment, language)));
+}
+
+function shortDraft(text: string): boolean {
+  return text.length <= 300 && text.trim().split(/\s+/u).length <= 50 &&
+    [...sentences.segment(text)].length <= 2 && !/^\s*(?:[-*•]|\d+[.)])\s+/mu.test(text);
+}
+const draftFeedback = "Use one or two short, directly postable sentences for the draft (at most 50 words), without a list.";
+
+export async function chat(input: ChatInput, log?: Log, generate: Generate = callPersonalJSON): Promise<ChatResult & { evidence: Evidence[] }> {
+  return withRetry("chat", async (feedback) => {
     const data = await generate("personal/chat", {
       ...context(input, input.message), stage: input.stage, message: input.message, reference: cardContext(input.reference), intent: input.intent ?? null,
+      message_id: input.messageId ?? null, ...(feedback && { correction: feedback }),
     }, chatSchema, log);
     requireFormat(isObject(data) && nonblank(data.reply), "empty reply");
     const reply = data.reply.trim();
+    const notes = ownMessages(input);
+    if (input.messageId) notes.set(input.messageId, input.message);
+    const evidence = verifyEvidence(data.draft_evidence ?? [], notes);
+    requireFormat(evidence, "Cite exact passages only from the owner's own messages, or use an empty evidence array.");
+    const requested = requestedDraftLanguage(input.message);
     // A translation follows the requested target language, which can differ from both chat languages.
     if (data.reply_mode === "translation" || data.reply_mode === "translation_draft") {
       requireFormat(!containsInternalId(input, reply, input.reference), "internal id in translation");
-      return { reply, share_draft: data.reply_mode === "translation_draft" ? reply : null, concern: null };
+      if (data.reply_mode === "translation") return { reply, share_draft: null, concern: null, evidence };
+      const needsSeparateDraft = !shortDraft(reply) || (requested && !draftInLanguage(reply, requested));
+      const draft = needsSeparateDraft && nonblank(data.share_draft) ? data.share_draft.trim() : reply;
+      requireFormat(shortDraft(draft), draftFeedback);
+      requireFormat(!requested || draftInLanguage(draft, requested), `Write only the postable message in ${requested}.`);
+      requireFormat(!containsInternalId(input, draft, input.reference), "internal id in draft");
+      return { reply, share_draft: draft, concern: null, evidence };
     }
     requireFormat(data.reply_mode === undefined || data.reply_mode === "conversation", "unknown reply mode");
     requireFormat(data.share_draft === null || nonblank(data.share_draft), "blank share_draft");
@@ -196,16 +230,18 @@ export async function chat(input: ChatInput, log?: Log, generate: Generate = cal
     }
     // At most one draft: when the model offers both, the concern is the one that matters to the decision.
     const draft = concern ? null : data.share_draft?.trim() ?? null;
+    requireFormat((!draft || shortDraft(draft)) && (!concern || shortDraft(concern.draft)), draftFeedback);
     // The reply is for the owner, the draft is for the group chat. A reply in the wrong language is asked again.
     const language = languages(input, input.message);
     requireFormat(isInLanguage(data.reply, language.reply), `reply not in ${language.reply}`);
-    requireFormat(!draft || isInLanguage(draft, language.draft), `share_draft not in ${language.draft}`);
-    requireFormat(!concern || isInLanguage(concern.draft, language.draft), `concern draft not in ${language.draft}`);
+    const target = requested ?? language.draft;
+    requireFormat(!draft || draftInLanguage(draft, target), `Write only the postable message in ${target}.`);
+    requireFormat(!concern || draftInLanguage(concern.draft, target), `concern draft not in ${target}`);
     requireFormat(
       !containsInternalId(input, [data.reply, draft, concern?.draft, concern?.label].join(" "), input.reference),
       "internal id in text",
     );
-    return { reply, share_draft: draft, concern };
+    return { reply, share_draft: draft, concern, evidence };
   });
 }
 
@@ -219,13 +255,14 @@ async function suggest(input: Base, prompt: string, trigger: object, brainstorm:
   const language = languages(input);
   let data: Record<string, unknown>;
   try {
-    data = await withRetry(prompt.replace("personal/", ""), async () => {
-      const reply = await generate(prompt, { ...context(input), ...trigger }, suggestionSchema, log);
+    data = await withRetry(prompt.replace("personal/", ""), async (feedback) => {
+      const reply = await generate(prompt, { ...context(input), ...trigger, ...(feedback && { correction: feedback }) }, suggestionSchema, log);
       requireFormat(isObject(reply) && ["none", "grounded", "brainstorm"].includes(String(reply.kind)), "unknown kind");
       if (reply.kind !== "none") {
         requireFormat(nonblank(reply.nudge) && nonblank(reply.draft), "empty suggestion");
+        requireFormat(shortDraft(reply.draft), draftFeedback);
         requireFormat(isInLanguage(reply.nudge, language.reply), `nudge not in ${language.reply}`);
-        requireFormat(isInLanguage(reply.draft, language.draft), `draft not in ${language.draft}`);
+        requireFormat(draftInLanguage(reply.draft, language.draft), `Write only the postable message in ${language.draft}.`);
       }
       return reply;
     });

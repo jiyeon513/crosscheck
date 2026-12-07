@@ -16,7 +16,7 @@ import { criticSettings } from "../agents/critic";
 import { llmInfo, modelsInUse } from "../agents/llm";
 import { bearer, HttpError, logIn, logOut, requireUser, signUp } from "./auth";
 import { serveFile, uploadFile } from "./files";
-import { createGroup, editDecision, groupDetail, joinGroup, listGroups, scheduleMeeting } from "./groups";
+import { createGroup, editDecision, exportDecisionLog, exportPrivateChats, groupDetail, joinGroup, listGroups, scheduleMeeting } from "./groups";
 import { errorStatus, joinRoom, roomAction, tickRooms } from "./rooms";
 import { store } from "./store";
 
@@ -60,6 +60,10 @@ async function route(method: string, path: string, body: Body, token: string) {
 
   let match = path.match(/^\/api\/groups\/([\w-]+)$/);
   if (match && method === "GET") return groupDetail(name, match[1]);
+  match = path.match(/^\/api\/groups\/([\w-]+)\/private-chats\/export$/);
+  if (match && method === "GET") return exportPrivateChats(name, match[1]);
+  match = path.match(/^\/api\/groups\/([\w-]+)\/decisions\/export$/);
+  if (match && method === "GET") return exportDecisionLog(name, match[1]);
   match = path.match(/^\/api\/groups\/([\w-]+)\/meetings$/);
   if (match && method === "POST") return scheduleMeeting(name, match[1], body);
   match = path.match(/^\/api\/groups\/([\w-]+)\/decisions\/([\w-]+)$/);
