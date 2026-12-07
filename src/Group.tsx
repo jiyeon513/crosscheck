@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, Logo } from "./api";
-import { ExportButton } from "./ExportButton";
 import { DecisionList, MeetingDate, ScheduleForm, StatusBadge } from "./Meetings";
 import { formatMeetingTime, meetingStatus, type GroupDetail, type Meeting } from "./model";
 import { Avatar, BackButton } from "./ui";
@@ -192,7 +191,6 @@ export default function GroupPage({
             <header className="section-head plain">
               <h2>Decision logs</h2>
               <p className="muted">What the team agreed on, by meeting</p>
-              <ExportButton code={code} kind="decisions" />
             </header>
             {logged.length === 0 && loose.length === 0 ? (
               <div className="card empty-card">

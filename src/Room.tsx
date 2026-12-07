@@ -29,6 +29,7 @@ import { useRoom } from "./useRoom";
 import { useTeamTyping } from "./useTeamTyping";
 import { TableBelowChat } from "./AgentsTable";
 import { ChatTimeline } from "./ChatTimeline";
+import { ExportButton } from "./ExportButton";
 
 type Target = "team" | "agent";
 
@@ -42,6 +43,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   const [teamQuote, setTeamQuote] = useState<Quote | null>(null);
   const teamFiles = useAttachments();
   const [sendingTeam, setSendingTeam] = useState(false);
+  const [sendingPrivate, setSendingPrivate] = useState(false);
   const [agentReference, setAgentReference] = useState<AgentReference | null>(null);
   const [exploring, setExploring] = useState<string | null>(null);
   const [over, setOver] = useState<Target | null>(null);
@@ -227,10 +229,13 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
             {copied ? "Copied" : code.toUpperCase()}
           </button>
         </div>
-        <span className="me">
-          <Avatar name={me} />
-          {me}
-        </span>
+        <div className="header-actions">
+          <ExportButton code={code} disabled={sendingTeam || sendingPrivate || Boolean(view?.agentTyping)} />
+          <span className="me">
+            <Avatar name={me} />
+            {me}
+          </span>
+        </div>
       </header>
       {status ? <p className="status-bar">{status}</p> : null}
       {view?.llm.mode === "unconfigured" ? (
@@ -352,7 +357,6 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
         </section>
 
         <CurrentLog
-          code={code}
           meeting={current}
           decisions={log}
           open={logOpen}
@@ -374,7 +378,8 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
 
         <PrivateWindow
           me={me}
-          code={code}
+          sending={sendingPrivate}
+          setSending={setSendingPrivate}
           view={view}
           act={room.act}
           reference={agentReference}
