@@ -11,7 +11,7 @@ export function bubbleKey(item: ChatItem) {
 }
 
 /** Show the sender's bubble immediately and keep its DOM node when the server echoes it. */
-export function useOutgoingChat<T extends ChatItem>(roomId: string, saved: T[]) {
+export function useOutgoingChat<T extends ChatItem>(roomId: string, saved: T[], tone: "team" | "private") {
   const [pending, setPending] = useState<{ room: string; item: T }[]>([]);
   const thread = useRef<HTMLDivElement>(null);
   const nextPop = useRef<string | null>(null);
@@ -30,14 +30,23 @@ export function useOutgoingChat<T extends ChatItem>(roomId: string, saved: T[]) 
     if (!id) return;
     nextPop.current = null;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const bubble = thread.current?.querySelector<HTMLElement>(`[data-send-id="${id}"]`);
-    bubble?.animate([
+    const outgoing = thread.current?.querySelector<HTMLElement>(`[data-send-id="${id}"]`);
+    if (!outgoing) return;
+    if (tone === "private") {
+      outgoing.animate([
+        { transform: "translateY(9px) scale(.96)", opacity: 0.6 },
+        { transform: "translateY(-1px) scale(1.008)", opacity: 1, offset: 0.68 },
+        { transform: "none", opacity: 1 },
+      ], { id: "send-pop", duration: 280, easing: "cubic-bezier(.2,.7,.25,1)" });
+      return;
+    }
+    outgoing.animate([
       { transform: "translate(10px, 32px) scale(.78, .73)", opacity: 0.3 },
       { transform: "translate(0, -3px) scale(1.025, 1.04)", opacity: 1, offset: 0.56 },
       { transform: "translate(0, 1px) scale(.995, .985)", offset: 0.8 },
       { transform: "none", opacity: 1 },
     ], { id: "send-pop", duration: 370, easing: "ease-out" });
-  }, [pending]);
+  }, [pending, tone]);
 
   function enqueue(item: T & { clientId: string }) {
     nextPop.current = item.clientId;

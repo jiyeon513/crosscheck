@@ -20,52 +20,40 @@ import { MessageTime } from "./ChatTimeline";
 export type Source = "team" | "agent" | "user";
 export type Quote = { author: string; text: string };
 /** What is being dragged. `messageId` is the room's id for a team message, so the agent can refer to it. */
-export type Carried = { from: Source | ""; author: string; text: string; messageId?: string };
+export type Carried = { from: Source; author: string; text: string; messageId?: string };
 export type Zone = {
   onDragOver: (event: DragEvent) => void;
   onDragLeave: (event: DragEvent) => void;
   onDrop: (event: DragEvent) => void;
 };
 
-let carried: Carried | null = null;
-
-export function readDrop(event: DragEvent): Carried | null {
-  if (carried?.text) return carried;
-  const raw = event.dataTransfer.getData("application/x-crosscheck");
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw) as Partial<Carried>;
-      if (parsed.text?.trim()) {
-        return {
-          from: parsed.from ?? "",
-          author: parsed.author ?? "",
-          text: parsed.text.trim(),
-          messageId: parsed.messageId,
-        };
-      }
-    } catch {
-      // Fall through to plain text from another app.
-    }
-  }
-  const text = event.dataTransfer.getData("text/plain").trim();
-  return text ? { from: "", author: "Pasted text", text } : null;
+const messageType = "application/x-crosscheck";
+export function isMessageDrag(event: DragEvent) {
+  return event.dataTransfer.types.includes(messageType);
 }
 
-export function clearCarried() {
-  carried = null;
+export function readDrop(event: DragEvent): Carried | null {
+  try {
+    const data: Partial<Carried> = JSON.parse(event.dataTransfer.getData(messageType));
+    if ((data.from === "team" || data.from === "user" || data.from === "agent")
+      && typeof data.author === "string" && typeof data.text === "string" && data.text.trim()) {
+      return { from: data.from, author: data.author, text: data.text,
+        messageId: typeof data.messageId === "string" ? data.messageId : undefined };
+    }
+  } catch { /* Ignore incomplete drag data. */ }
+  return null;
 }
 
 /** Both timelines carry the full original message, even when its detail is folded. */
 export function messageDrag(from: Source, author: string, text: string, onDragState: (from: Source | null) => void, messageId?: string) {
   return {
-    draggable: true,
+    draggable: Boolean(text.trim()),
     onDragStart(event: DragEvent) {
       if ((event.target as Element).closest(".quote-card, summary, button, input, textarea, a")) {
         event.preventDefault();
         return;
       }
-      carried = { from, author, text, messageId };
-      event.dataTransfer.setData("application/x-crosscheck", JSON.stringify(carried));
+      event.dataTransfer.setData(messageType, JSON.stringify({ from, author, text, messageId }));
       event.dataTransfer.setData("text/plain", text);
       event.dataTransfer.effectAllowed = "copy";
       setDragGhost(event, author, text, from);
@@ -73,7 +61,6 @@ export function messageDrag(from: Source, author: string, text: string, onDragSt
     },
     onDragEnd() {
       onDragState(null);
-      setTimeout(clearCarried, 0);
     },
   };
 }
@@ -120,7 +107,7 @@ export function Bubble({
   }
 
   return (
-    <article className={["bubble-row team", mine ? "mine" : "", variant ?? ""].join(" ")} {...drag}>
+    <article className={["bubble-row team", mine ? "mine" : "", variant ?? ""].join(" ")}>
       <div className={mine ? "bubble-col" : "bubble-col with-avatar"}>
         {!mine && <>
           <p className="bubble-author">{author}</p>
@@ -128,8 +115,7 @@ export function Bubble({
             <span className="avatar anon-avatar" aria-hidden="true">?</span>
           ) : <Avatar name={author} />}
         </>}
-        <div className="bubble" data-send-id={clientId}>
-          <span className="grip" aria-hidden="true">⋮⋮</span>
+        <div className="bubble" data-send-id={clientId} {...drag}>
           {content}
         </div>
         <MessageTime at={at} />
@@ -203,7 +189,7 @@ function QuoteCard({
         </p>
       </div>
       {onClear ? (
-        <button className="icon-btn small" type="button" onClick={onClear} aria-label="Remove attachment">
+        <button className="icon-btn small" type="button" onClick={onClear} aria-label="Remove quote">
           ×
         </button>
       ) : null}
@@ -253,7 +239,7 @@ export function Composer({
   tone: "team" | "agent";
   active: boolean;
   over: boolean;
-  zone?: Zone;
+  zone: Zone;
   quote: Quote | null;
   quoteLabel?: string;
   onClearQuote: () => void;
@@ -286,16 +272,13 @@ export function Composer({
           <GrowingInput
             value={value}
             onChange={onChange}
-            placeholder={quote ? quotePlaceholder : placeholder}
+            placeholder={over ? dropLabel : quote ? quotePlaceholder : placeholder}
             label={placeholder}
           />
           <button className="btn primary small" type="submit" disabled={!canSend || busy}>
-            {busy ? "..." : "Send"}
+            {busy && tone === "team" ? "..." : "Send"}
           </button>
         </form>
-      </div>
-      <div className="drop-overlay" aria-hidden="true">
-        <span>{dropLabel}</span>
       </div>
     </div>
   );

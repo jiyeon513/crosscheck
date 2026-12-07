@@ -58,13 +58,23 @@ export default function PrivateWindow({
   const files = useAttachments();
   const [failure, setFailure] = useState<FailedSend | null>(null);
   const end = useRef<HTMLDivElement | null>(null);
-  const chat = useOutgoingChat(view?.roomId ?? "", view?.private ?? emptyThread);
+  const chat = useOutgoingChat(view?.roomId ?? "", view?.private ?? emptyThread, "private");
   const items = failure ? [...chat.messages, failure] : chat.messages;
   const typing = sending || Boolean(view?.agentTyping);
+  const [thinkingReady, setThinkingReady] = useState(false);
+  const showThinking = typing && thinkingReady;
+
+  // Let the outgoing thought settle. Fast replies can take this spot immediately.
+  useEffect(() => {
+    setThinkingReady(false);
+    if (!typing) return;
+    const timer = window.setTimeout(() => setThinkingReady(true), 280);
+    return () => window.clearTimeout(timer);
+  }, [typing, view?.roomId]);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [items.length, typing]);
+  }, [items.length, showThinking]);
 
   async function send(event: FormEvent) {
     event.preventDefault();
@@ -98,7 +108,7 @@ export default function PrivateWindow({
   }
 
   return (
-    <section className="chat-panel agent-panel">
+    <section id="personal-chat-panel" className="chat-panel agent-panel">
       <header className="panel-head agent-head">
         <div className="agent-title">
           <span className="agent-mark" aria-hidden="true">
@@ -111,9 +121,8 @@ export default function PrivateWindow({
         </div>
       </header>
       <div
-        className={["panel-stream", active ? "drop-target" : "", over ? "over" : ""].filter(Boolean).join(" ")}
+        className="panel-stream"
         tabIndex={-1}
-        {...zone}
         onClick={(event) => {
           const target = event.target as HTMLElement;
           if (target.closest("textarea, input, button, a, summary, .quote-card")) return;
@@ -137,12 +146,18 @@ export default function PrivateWindow({
               onDragState={onDragState}
             />
           )}</ChatTimeline>
+          {showThinking && (
+            <div className="private-note thinking" role="status" aria-label="Personal Agent is thinking">
+              <PrivateByline type="agent" author="Personal Agent" />
+              <div className="private-bubble"><Typing label="Personal Agent is thinking" /></div>
+            </div>
+          )}
           <TableDrafts table={view?.table ?? []} act={act} />
-          {typing ? <Typing label="Personal agent is thinking" /> : null}
           <div ref={end} />
         </div>
         <Composer
           tone="agent"
+          zone={zone}
           active={active}
           over={over}
           quote={reference ? { author: reference.author, text: reference.text } : null}
@@ -156,7 +171,7 @@ export default function PrivateWindow({
           canSend={Boolean(view) && files.uploading === 0 && (draft.trim().length > 0 || reference !== null || files.items.length > 0)}
           files={files}
           busy={sending}
-          dropLabel="Drop to ask your agent about it"
+          dropLabel="Drop to quote privately"
         />
       </div>
     </section>
@@ -213,19 +228,25 @@ function PrivateNote({ type, author, at, text, clientId, attachments, onDragStat
   onDragState: (from: Source | null) => void;
 }) {
   const mine = type === "user";
-  const failed = type === "failed";
   return (
-    <article className={`private-note ${type}`} {...messageDrag(mine ? "user" : "agent", author, text, onDragState)}>
-      <header className="private-byline">
-        {mine ? <Avatar name={author} size="sm" /> : <span className="private-speaker"><AgentIcon size={15} /></span>}
-        <strong>{mine ? "You" : failed ? "Agent unavailable" : "Personal Agent"}</strong>
-        <MessageTime at={at} />
-      </header>
-      <div className="private-bubble" data-send-id={clientId}>
+    <article className={`private-note ${type}`} data-send-id={clientId}>
+      <PrivateByline type={type} author={author} at={at} />
+      <div className="private-bubble" {...messageDrag(mine ? "user" : "agent", author, text, onDragState)}>
         {type === "agent" ? <ReplyText text={text} /> : text && <p className="private-text">{text}</p>}
         {attachments?.length ? <AttachmentList items={attachments} /> : null}
       </div>
     </article>
+  );
+}
+
+function PrivateByline({ type, author, at }: { type: "user" | "agent" | "failed"; author: string; at?: number }) {
+  const mine = type === "user";
+  return (
+    <header className="private-byline">
+      {mine ? <Avatar name={author} size="sm" /> : <span className="private-speaker"><AgentIcon size={15} /></span>}
+      <strong>{mine ? "You" : type === "failed" ? "Agent unavailable" : author}</strong>
+      {at !== undefined && <MessageTime at={at} />}
+    </header>
   );
 }
 

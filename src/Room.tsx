@@ -11,7 +11,7 @@ import {
   Composer,
   People,
   Typing,
-  clearCarried,
+  isMessageDrag,
   joinDraft,
   pasteToDraft,
   readDrop,
@@ -29,6 +29,7 @@ import { useRoom } from "./useRoom";
 import { useTeamTyping } from "./useTeamTyping";
 import { TableBelowChat } from "./AgentsTable";
 import { ChatTimeline } from "./ChatTimeline";
+import { ChatWorkspace } from "./ChatWorkspace";
 import { ExportButton } from "./ExportButton";
 import { bubbleKey, newSendId, useOutgoingChat } from "./useOutgoingChat";
 
@@ -84,7 +85,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   const presence = useTeamTyping(view?.roomId);
   const typists = room.error ? [] : (view?.teamTyping ?? []);
   const savedLines = useMemo(() => view?.group ?? [], [view]);
-  const teamChat = useOutgoingChat(expectedRoom, savedLines);
+  const teamChat = useOutgoingChat(expectedRoom, savedLines, "team");
   const lines = teamChat.messages;
   const latestCheckLine = useMemo(() => [...lines].reverse().find((line) => line.note?.type === "check_opened")?.id, [lines]);
   const people = view?.participants ?? [me];
@@ -175,6 +176,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   function dropZone(target: Target) {
     return {
       onDragOver: (event: DragEvent) => {
+        if (!dragging || !isMessageDrag(event)) return;
         event.preventDefault();
         event.stopPropagation();
         event.dataTransfer.dropEffect = "copy";
@@ -190,13 +192,14 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   }
 
   function acceptDrop(event: DragEvent, target: Target) {
+    if (!dragging || !isMessageDrag(event)) return;
     event.preventDefault();
     event.stopPropagation();
     const payload = readDrop(event);
     setOver(null);
     setDragging(null);
-    clearCarried();
     if (!payload) return;
+    event.currentTarget.querySelector("textarea")?.focus({ preventScroll: true });
     if (target === "team") {
       setTeamQuote({ author: payload.author, text: payload.text });
       return;
@@ -226,7 +229,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   const status = room.error || notice;
 
   return (
-    <main className={dragging ? "screen room-screen is-dragging" : "screen room-screen"}>
+    <main className="screen room-screen">
       <header className="app-header room-header">
         <div className="header-title">
           <button className="icon-btn" type="button" onClick={onBack} aria-label="Back to group">
@@ -251,8 +254,8 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
       {view?.llm.mode === "unconfigured" ? (
         <p className="status-bar warn">Agents are off: the server has no OPENROUTER_API_KEY.</p>
       ) : null}
-      <div className={logOpen ? "workspace" : "workspace log-closed"}>
-        <section className="chat-panel team-panel">
+      <ChatWorkspace team={
+        <section id="team-chat-panel" className="chat-panel team-panel">
           <header className="panel-head">
             <div>
               <h2>Team conversation</h2>
@@ -285,15 +288,8 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
             </div>
           </header>
           <div
-            className={[
-              "panel-stream",
-              dragging !== null && dragging !== "team" ? "drop-target" : "",
-              over === "team" ? "over" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
+            className="panel-stream"
             tabIndex={-1}
-            {...dropZone("team")}
             onClick={(event) => {
               const target = event.target as HTMLElement;
               if (target.closest("textarea, input, button, a, summary, .quote-card")) return;
@@ -345,7 +341,8 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
             </div>
             <Composer
               tone="team"
-              active={dragging !== null && dragging !== "team"}
+              active={dragging !== null}
+              zone={dropZone("team")}
               over={over === "team"}
               quote={teamQuote}
               onClearQuote={() => setTeamQuote(null)}
@@ -359,13 +356,13 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                 (teamDraft.trim().length > 0 || teamQuote !== null || teamFiles.items.length > 0)
               }
               busy={sendingTeam}
-              dropLabel="Drop to reply to it"
+              dropLabel="Drop to quote in team chat"
               files={teamFiles}
               leading={<ModeratorMenu act={room.act} checking={view?.agreement?.status === "collecting"} />}
             />
           </div>
         </section>
-
+      } log={
         <CurrentLog
           meeting={current}
           decisions={log}
@@ -385,7 +382,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
           discussing={view?.discussing ?? null}
           act={room.act}
         />
-
+      }>
         <PrivateWindow
           key={expectedRoom}
           me={me}
@@ -396,11 +393,11 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
           reference={agentReference}
           onReference={setAgentReference}
           zone={dropZone("agent")}
-          active={dragging !== null && dragging !== "agent" && dragging !== "user"}
+          active={dragging !== null}
           over={over === "agent"}
           onDragState={onDragState}
         />
-      </div>
+      </ChatWorkspace>
     </main>
   );
 }
