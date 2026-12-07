@@ -515,12 +515,9 @@ export class Meeting {
     if (this.check !== previous && post && !again && this.checkOpen()) return this.runDetect(trigger, post, true);
     if (this.check !== previous || (open && open.status !== "collecting")) return;
 
-    // A request to change the open proposal: stop collecting answers so the old wording can never be agreed by default.
-    if (!d.is_decision && open && d.open_challenged) {
-      this.holdCheck(open);
-      return;
-    }
-
+    // A request to change the open proposal, or one member's alternative, leaves the check open: members who disagree
+    // say so in their answer (or change it), and anyone can close the check. Once another member takes up the
+    // alternative, it is a decision and replaces the check below.
     if (!d.is_decision && !d.challenged) {
       if (!post || open) {
         if (trigger === "host_request" && !open) {
@@ -615,21 +612,6 @@ export class Meeting {
   private async reviewBeforeOpening(input: Parameters<typeof reviewCheck>[0], d: DecisionDetection, previous: Check | null) {
     const reviewed = await reviewCheck(input, d, this.llmLog("moderator"));
     return reviewed.is_decision && this.check === previous ? reviewed : null;
-  }
-
-  /** Close the open check without a result and treat its proposal as under discussion. */
-  private holdCheck(check: Check): void {
-    check.status = "cancelled";
-    this.closeCheckCards(check);
-    this.discussing = { decision: check.decision, status: "open", ...(check.replaces ? { recordId: check.replaces } : {}) };
-    this.moderatorSays(
-      `It sounds like the team may change "${check.decision}", so I stopped collecting answers. ` +
-        "When you settle on a version, even the same one, say it here and I will check it with everyone again.",
-      { type: "check_closed" },
-    );
-    // As after a split: no agreement, the proposal is under discussion, so the agents' table is offered.
-    this.table.offer(check);
-    void this.openNextCheck().catch((error) => console.error("[CrossCheck] could not open the next check:", error));
   }
 
   /** The Moderator asks, without naming anyone, whether the team wants to revisit an agreed decision. */

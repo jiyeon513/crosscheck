@@ -77,8 +77,9 @@ test("a message written while a check is still opening is not lost", async () =>
     // The agents are still preparing their suggested answers when Taeho writes.
     await m.postGroupMessage("Taeho", "Could we push it to Saturday morning instead?");
     await opening;
-    assert.equal(m.check!.status, "cancelled");
-    assert.equal(m.group.at(-1)!.note?.type, "check_closed");
+    // Read against the open check: one member's change request leaves it open.
+    assert.equal(m.check!.status, "collecting");
+    assert.ok(m.group.every((line) => line.note?.type !== "check_closed"));
   } finally {
     enableFixtureModels();
   }
@@ -97,41 +98,32 @@ test("a message being read when a proposal opens a check is read again against t
     await Promise.all([revision, change]);
     assert.equal(first.status, "cancelled");
     assert.equal(m.check!.version, 2);
-    assert.equal(m.check!.status, "cancelled");
-    assert.match(m.group.at(-1)!.text, /stopped collecting answers/);
+    // Read again against version 2: the change request leaves it open.
+    assert.equal(m.check!.status, "collecting");
   } finally {
     enableFixtureModels();
   }
 });
 
-test("a request to change the open proposal puts it on hold; going back to it needs everyone again", async () => {
+test("one member's request to change the open proposal leaves the check open", async () => {
   const m = room();
   await m.postGroupMessage("Minsu", "Let's go with a Friday deadline for the draft.");
   const friday = m.check!;
   await m.answerCheck("Minsu", friday.id, "Yes, as stated", true);
   await m.answerCheck("Jiwoo", friday.id, "Yes, as stated", true);
 
-  // Taeho has not answered yet and asks to move it. The check closes without a result.
+  // Taeho has not answered yet and asks to move it. Nobody took that up, so the check keeps collecting answers.
   await m.postGroupMessage("Taeho", "Could we push it to Saturday morning instead?");
-  assert.equal(friday.status, "cancelled");
-  assert.equal(m.group.at(-1)!.note?.type, "check_closed");
-  assert.match(m.group.at(-1)!.text, /stopped collecting answers/);
-  assert.deepEqual(m.view("Minsu").discussing, { decision: friday.decision, status: "open" });
-  assert.equal(cards(m, "Taeho").find((c) => c.kind === "understanding_check")!.status, "closed");
-  // The two earlier answers can never complete the old version.
-  await assert.rejects(m.answerCheck("Taeho", friday.id, "Yes, as stated", true));
-  assert.equal(m.decisions.length, 0);
+  assert.equal(m.check, friday);
+  assert.equal(friday.status, "collecting");
+  assert.ok(m.group.every((line) => line.note?.type !== "check_closed"));
+  assert.equal(cards(m, "Taeho").find((c) => c.kind === "understanding_check")!.status, "open");
+  assert.deepEqual(Object.keys(friday.answers).sort(), ["Jiwoo", "Minsu"]);
 
-  // The team keeps Friday after all: the same wording is checked again, as version 2.
-  await m.postGroupMessage("Minsu", "Let's go with a Friday deadline for the draft.");
-  const again = m.check!;
-  assert.equal(again.version, 2);
-  assert.equal(again.status, "collecting");
+  // Taeho says what they think in the check itself: with a "not sure" the old wording is not agreed.
+  await m.answerCheck("Taeho", friday.id, "Not sure yet", false);
+  assert.notEqual(friday.status, "aligned");
   assert.equal(m.decisions.length, 0);
-  for (const user of ["Minsu", "Jiwoo", "Taeho"]) await m.answerCheck(user, again.id, "Yes, as stated", true);
-  assert.equal(again.status, "aligned");
-  assert.equal(m.decisions.length, 1);
-  assert.equal(m.view("Minsu").discussing, null);
 });
 
 test("Check agreement now with nothing to check says so", async () => {

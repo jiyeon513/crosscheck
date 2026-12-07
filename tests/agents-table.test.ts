@@ -169,7 +169,7 @@ test("table: an agent that does not answer in time is skipped", async () => {
   assert.deepEqual(findPrivacyLeaks(m), []);
 });
 
-test("table: after a check is put on hold, the table is offered when at least two members had answered", async () => {
+test("table: one member's change request leaves the check open and offers no table", async () => {
   const m = new Meeting({ goal: "Campus app proposal", host: "Minsu", rules: { requireUptake: false } });
   m.join("Soyeon");
   m.join("Taeho");
@@ -177,13 +177,10 @@ test("table: after a check is put on hold, the table is offered when at least tw
   const check = m.check!;
   await m.answerCheck("Minsu", check.id, check.options[0], true);
   await m.answerCheck("Soyeon", check.id, check.options[1], true);
+  const threads = m.table.threads.length;
   await m.postGroupMessage("Taeho", "Could we change it to something smaller instead?");
-  assert.equal(check.status, "cancelled");
-  assert.equal(m.table.threads.at(-1)!.status, "offered");
-  assert.equal(m.table.threads.at(-1)!.checkId, check.id);
-  // A new version from the chat ends the offer, as after a split.
-  await m.postGroupMessage("Minsu", "OK, let's go with crowding prediction for the library only.");
-  assert.equal(m.table.threads.at(-1)!.status, "closed");
+  assert.equal(check.status, "collecting");
+  assert.equal(m.table.threads.length, threads);
 });
 
 test("a decision about something else waits for a nearly finished check; so does the agents' wording", async () => {
