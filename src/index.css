@@ -710,19 +710,40 @@ input:focus {
 }
 
 .workspace {
+  --team-min: 320px;
+  --agent-min: 260px;
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.85fr) minmax(280px, 0.95fr);
-  grid-template-rows: minmax(0, 1fr);
-  gap: 14px;
+  display: flex;
   padding: 14px;
 }
 
-/* Decision log closed: just the team chat and the private window. */
-.workspace.log-closed {
-  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+.workspace > .team-panel { flex: var(--team-share) 0 var(--team-min); }
+.workspace > .agent-panel { flex: var(--agent-share) 0 var(--agent-min); }
+.workspace > .chat-panel { min-width: 0; }
+.workspace > .log-panel { flex: 0 0 clamp(240px, 25%, 360px); margin-inline-start: 14px; }
+
+.chat-divider {
+  flex: 0 0 18px;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  outline-offset: -3px;
+  border-radius: 8px;
 }
+
+.chat-divider::before {
+  content: "";
+  width: 4px;
+  height: 36px;
+  border-radius: 4px;
+  background: var(--line-strong);
+}
+
+.chat-divider:is(:hover, :active, :focus-visible)::before { background: var(--agent); }
 
 .chat-panel,
 .log-panel {
@@ -805,12 +826,12 @@ input:focus {
   min-width: 0;
   max-width: min(94%, 60ch);
   overflow-wrap: anywhere;
-  cursor: grab;
 }
 
 .private-note.user {
   --thought-fill: var(--agent-soft);
   align-self: flex-end;
+  transform-origin: top right;
 }
 
 .private-speaker {
@@ -835,7 +856,7 @@ input:focus {
   color: var(--ink);
 }
 
-.private-note.agent .private-bubble {
+.private-note:is(.agent, .thinking) .private-bubble {
   box-shadow: 0 0 0 1px var(--agent-line);
 }
 
@@ -843,13 +864,13 @@ input:focus {
   content: "";
   position: absolute;
   pointer-events: none;
-  inset-inline-start: -19px;
-  top: -9px;
-  width: 20px;
-  height: 20px;
+  inset-inline-start: -15px;
+  top: -10px;
+  width: 24px;
+  height: 22px;
   background:
-    radial-gradient(circle at 14px 14px, var(--thought-fill) 3px, var(--agent-line) 3.5px 4px, transparent 4.8px),
-    radial-gradient(circle at 6px 5px, var(--thought-fill) 1px, var(--agent-line) 1.5px 2px, transparent 2.8px);
+    radial-gradient(circle at 18px 16px, var(--thought-fill) 3px, var(--agent-line) 3.4px 4px, transparent 4.6px),
+    radial-gradient(circle at 9px 8px, var(--thought-fill) 1.4px, var(--agent-line) 1.8px 2.3px, transparent 2.9px);
 }
 
 .private-note.user .private-bubble {
@@ -859,7 +880,7 @@ input:focus {
 
 .private-note.user .private-bubble::after {
   inset-inline-start: auto;
-  inset-inline-end: -19px;
+  inset-inline-end: -15px;
   transform: scaleX(-1);
 }
 
@@ -989,24 +1010,6 @@ input:focus {
   outline: none;
 }
 
-.panel-stream.drop-target .thread {
-  box-shadow: inset 0 0 0 2px var(--brand-line);
-  background: var(--brand-soft);
-}
-
-.agent-panel .panel-stream.drop-target .thread {
-  box-shadow: inset 0 0 0 2px var(--agent-line);
-  background: var(--agent-soft);
-}
-
-.panel-stream.over .thread {
-  box-shadow: inset 0 0 0 2px var(--brand);
-}
-
-.agent-panel .panel-stream.over .thread {
-  box-shadow: inset 0 0 0 2px var(--agent);
-}
-
 .thread {
   flex: 1;
   min-height: 0;
@@ -1069,12 +1072,10 @@ input:focus {
   align-items: flex-end;
   gap: 7px;
   max-width: 84%;
-  cursor: grab;
 }
 
-.bubble-row:active {
-  cursor: grabbing;
-}
+.room-screen [draggable="true"] { cursor: grab; }
+.room-screen [draggable="true"]:active { cursor: grabbing; }
 
 .bubble-row.mine {
   align-self: flex-end;
@@ -1127,8 +1128,7 @@ input:focus {
   border-bottom-right-radius: 5px;
 }
 
-.bubble-row.mine .bubble,
-.private-note.user .private-bubble {
+.bubble-row.mine .bubble {
   transform-origin: right bottom;
 }
 
@@ -1153,27 +1153,6 @@ input:focus {
 .bubble-row:hover .bubble {
   box-shadow: var(--shadow);
   transform: translateY(-1px);
-}
-
-.grip {
-  position: absolute;
-  top: 50%;
-  left: -16px;
-  transform: translateY(-50%);
-  color: var(--ink-3);
-  font-size: 11px;
-  letter-spacing: -2px;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.bubble-row.mine .grip {
-  left: auto;
-  right: -16px;
-}
-
-.bubble-row:hover .grip {
-  opacity: 1;
 }
 
 .bubble-label {
@@ -1244,17 +1223,18 @@ input:focus {
 }
 
 .quote-card.attached {
-  margin: 0 0 8px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--brand);
-  box-shadow: var(--shadow-sm);
-  animation: pop 0.18s ease-out;
+  margin: 0 4px 4px;
+  padding: 4px 2px 6px;
+  align-items: center;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 
-.agent-composer .quote-card.attached {
-  border-left-color: var(--agent);
-}
+.quote-card.attached .quote-author { color: var(--brand); }
+.agent-composer .quote-author { color: var(--agent); }
+.quote-card.attached:not(.open) .quote-text { -webkit-line-clamp: 1; }
 
 @keyframes pop {
   from {
@@ -1318,89 +1298,43 @@ input:focus {
 
 /* ---------- Drop targets ---------- */
 
-.drop-overlay {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.12s;
-}
+.composer.active { border-color: var(--brand-line); }
+.agent-composer.active { border-color: var(--agent-line); }
 
-.drop-overlay span {
-  max-width: 90%;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: white;
-  font-size: 12px;
-  text-align: center;
-  font-weight: 650;
-  box-shadow: var(--shadow-lg);
-}
-
-.composer.active {
-  border: 2px dashed var(--brand-line);
+.team-composer.over {
+  border-color: var(--brand);
   background: var(--brand-soft);
 }
-
-.agent-composer.active {
-  border-color: var(--agent-line);
-  background: var(--agent-soft);
-}
-
-.composer.over {
-  border-style: solid;
-  border-color: var(--brand);
-}
-
 .agent-composer.over {
   border-color: var(--agent);
-}
-
-.composer.over .drop-overlay {
-  opacity: 1;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--agent-soft);
 }
 
 .drag-ghost {
   position: fixed;
   top: -1000px;
   left: -1000px;
-  width: 260px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: white;
-  border: 1px solid var(--line-strong);
-  border-left: 4px solid var(--brand);
-  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.25);
-  font-family: inherit;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  width: max-content;
+  max-width: 240px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
   color: var(--ink);
-}
-
-.drag-ghost.agent,
-.drag-ghost.user {
-  border-left-color: var(--agent);
-}
-
-.drag-ghost-head {
   font-size: 12px;
-  font-weight: 700;
-  color: var(--ink-3);
-  margin-bottom: 4px;
+  pointer-events: none;
 }
 
-.drag-ghost-body {
-  font-size: 13px;
-  line-height: 1.4;
-  white-space: pre-wrap;
+.drag-ghost-head, .drag-ghost-body {
   overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+.drag-ghost-head { flex: none; max-width: 45%; color: var(--brand); font-weight: 650; }
+.drag-ghost:is(.agent,.user) .drag-ghost-head { color: var(--agent); }
 
 /* ---------- Decision log ---------- */
 
@@ -2026,6 +1960,30 @@ button.schedule-row.past:hover {
 
 .typing span:nth-child(3) {
   animation-delay: 0.3s;
+}
+
+.private-note.thinking { cursor: default; }
+
+.private-note.thinking .typing {
+  align-items: center;
+  height: 1.4rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .private-note.thinking { animation: thinking-appear 150ms ease-out; }
+  .private-note.thinking .typing span { animation-name: thinking-pulse; }
+}
+
+@keyframes thinking-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes thinking-pulse {
+  40% { opacity: .95; }
 }
 
 .team-typing .typing {
@@ -3259,23 +3217,25 @@ button.schedule-row.past:hover {
     overflow: visible;
   }
 
-  .workspace,
-  .workspace.log-closed {
-    display: flex;
+  .workspace {
+    --team-min: 280px;
+    --agent-min: 260px;
+    --extra-height: max(340px, calc(140vh - var(--team-min) - var(--agent-min)));
     flex-direction: column;
     flex: none;
   }
 
-  .chat-panel {
-    height: 70vh;
-    min-height: 440px;
+  .workspace > .chat-panel { flex: none; }
+  .workspace > .team-panel { height: calc(var(--team-min) + var(--extra-height) * var(--team-share)); }
+  .workspace > .agent-panel { height: calc(var(--agent-min) + var(--extra-height) * var(--agent-share)); }
+  .workspace > .log-panel {
     flex: none;
-  }
-
-  .log-panel.open {
+    margin: 14px 0 0;
     max-height: 60vh;
     min-height: 260px;
   }
+  .chat-divider { flex-basis: 24px; cursor: row-resize; }
+  .chat-divider::before { width: 36px; height: 4px; }
 
   .log-rail {
     flex-direction: row;
