@@ -5,6 +5,7 @@ import type {
   Card,
   ConcernCard,
   PrivateItem,
+  PrivateMessage,
   ShareSuggestionCard,
   UnderstandingCheckCard,
 } from "../agents/protocol";
@@ -12,9 +13,9 @@ import type { RoomView } from "./api";
 import { ExportButton } from "./ExportButton";
 import { TableDrafts } from "./AgentsTable";
 import { isUnsure } from "./model";
-import type { Attachment } from "../agents/protocol";
 import { Bubble, Composer, Typing, joinDraft, pasteToDraft, useAttachments, type Source, type Zone } from "./chatParts";
 import { AgentIcon } from "./icons";
+import { ChatTimeline, MessageTime } from "./ChatTimeline";
 
 /** What the next private message refers to. */
 export type AgentReference =
@@ -23,7 +24,8 @@ export type AgentReference =
   | { kind: "text"; author: string; text: string };
 
 type Act = (action: string, body: object) => Promise<void>;
-type Local = { id: string; type: "user" | "failed"; text: string; attachments?: Attachment[] };
+type FailedSend = { id: string; at: number; type: "failed"; text: string };
+type Local = PrivateMessage | FailedSend;
 
 export default function PrivateWindow({
   me,
@@ -69,7 +71,7 @@ export default function PrivateWindow({
       ...messageFor(typed, reference),
       ...(attached.length ? { attachments: attached.map((file) => file.id) } : {}),
     };
-    const pending: Local = { id: crypto.randomUUID(), type: "user", text: body.text, attachments: attached };
+    const pending: Local = { id: crypto.randomUUID(), at: Date.now(), type: "user", text: body.text, attachments: attached };
     setLocal((current) => [...current.filter((item) => item.type !== "failed"), pending]);
     setDraft("");
     files.clear();
@@ -86,6 +88,7 @@ export default function PrivateWindow({
         ...current.filter((item) => item.id !== pending.id),
         {
           id: crypto.randomUUID(),
+          at: Date.now(),
           type: "failed",
           text: caught instanceof Error ? caught.message : "The personal agent did not answer.",
         },
@@ -126,7 +129,7 @@ export default function PrivateWindow({
               <p>Ask a question, develop an idea, or paste a message to translate.</p>
             </div>
           ) : null}
-          {items.map((item) => (
+          <ChatTimeline items={[...items, ...local]}>{item => (
             <PrivateEntry
               key={item.id}
               item={item}
@@ -135,31 +138,8 @@ export default function PrivateWindow({
               onAsk={(card) => onReference(card)}
               onDragState={onDragState}
             />
-          ))}
+          )}</ChatTimeline>
           <TableDrafts table={view?.table ?? []} act={act} />
-          {local.map((item) =>
-            item.type === "user" ? (
-              <Bubble
-                key={item.id}
-                from="user"
-                mine
-                author={me}
-                text={item.text}
-                attachments={item.attachments}
-                onDragState={onDragState}
-              />
-            ) : (
-              <Bubble
-                key={item.id}
-                from="agent"
-                author="Agent"
-                label="Agent unavailable"
-                text={item.text}
-                variant="failed"
-                onDragState={onDragState}
-              />
-            ),
-          )}
           {typing ? <Typing label="Personal agent is thinking" /> : null}
           <div ref={end} />
         </div>
@@ -202,28 +182,32 @@ function PrivateEntry({
   onAsk,
   onDragState,
 }: {
-  item: PrivateItem;
+  item: PrivateItem | FailedSend;
   me: string;
   act: Act;
   onAsk: (reference: AgentReference) => void;
   onDragState: (from: Source | null) => void;
 }) {
+  if (item.type === "failed") {
+    return <Bubble from="agent" author="Agent" at={item.at} label="Agent unavailable" text={item.text} variant="failed" onDragState={onDragState} />;
+  }
   if (item.type !== "card") {
     return item.type === "user" ? (
-      <Bubble from="user" mine author={me} text={item.text} attachments={item.attachments} onDragState={onDragState} />
+      <Bubble from="user" mine author={me} at={item.at} text={item.text} attachments={item.attachments} onDragState={onDragState} />
     ) : (
-      <Bubble from="agent" author="Your agent" text={item.text} onDragState={onDragState} />
+      <Bubble from="agent" author="Your agent" at={item.at} text={item.text} onDragState={onDragState} />
     );
   }
   const { card } = item;
   const ask = (text: string) => onAsk({ kind: "card", id: card.id, author: cardTitle(card), text });
-  switch (card.kind) {
-    case "share_suggestion":
-    case "concern":
-      return <ShareCard card={card} act={act} onAsk={ask} />;
-    case "understanding_check":
-      return <CheckCard card={card} act={act} onAsk={ask} />;
-  }
+  return (
+    <div className="timed-private-card">
+      {card.kind === "understanding_check"
+        ? <CheckCard card={card} act={act} onAsk={ask} />
+        : <ShareCard card={card} act={act} onAsk={ask} />}
+      <MessageTime at={item.at} />
+    </div>
+  );
 }
 
 function cardTitle(card: Card) {

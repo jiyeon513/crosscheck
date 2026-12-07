@@ -4,6 +4,7 @@
   "host": "Minsu",
   "participants": ["Minsu", "Soyeon", "Taeho"],
   "steps": [
+    { "do": "group", "user": "Soyeon", "text": "Could we collect wait times across the campus cafeterias for the pilot?", "expect": { "agreement": null, "decisions": 0 } },
     { "do": "group", "user": "Minsu", "text": "Let's go with collecting wait times for every campus cafeteria as our proposal.", "expect": { "agreement": { "version": 1, "status": "collecting", "approved": 0, "total": 3 }, "decisions": 0 } },
     { "do": "answer", "user": "Minsu", "label": "Collect wait times for every campus cafeteria.", "expect": { "agreement": { "approved": 1 } } },
     { "do": "answer", "user": "Soyeon", "label": "Collect wait times for every campus cafeteria.", "expect": { "agreement": { "approved": 2 }, "decisions": 0 } },

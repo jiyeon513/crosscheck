@@ -28,6 +28,7 @@ import { Avatar } from "./ui";
 import { useRoom } from "./useRoom";
 import { useTeamTyping } from "./useTeamTyping";
 import { TableBelowChat } from "./AgentsTable";
+import { ChatTimeline } from "./ChatTimeline";
 
 type Target = "team" | "agent";
 
@@ -292,7 +293,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
               {timeline.length === 0 ? (
                 <p className="empty">Say hello to the team.</p>
               ) : (
-                timeline.map((item) =>
+                <ChatTimeline items={timeline} isMessage={item => item.kind === "message"}>{item =>
                   item.kind === "meeting" ? (
                     <div
                       key={`m-${item.meeting.id}`}
@@ -315,8 +316,8 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                       onExplore={() => void explore(item.line)}
                       onDragState={onDragState}
                     />
-                  ),
-                )
+                  )
+                }</ChatTimeline>
               )}
               <TableBelowChat table={view?.table ?? []} act={room.act} />
               <div ref={teamEnd} />
@@ -441,6 +442,7 @@ function TeamLine({
       from="team"
       mine={mine}
       author={line.author}
+      at={line.at}
       activity={line.kind === "moderator" ? moderatorActivity(note) : undefined}
       text={legacyRelay ? TEAM_QUESTION_NOTICE : line.text}
       quote={line.quote}
@@ -487,11 +489,10 @@ type TimelineItem =
 
 /** The team chat is one long thread; meetings that have started appear as dividers in it. */
 function buildTimeline(lines: GroupMessage[], meetings: Meeting[], now: Date): TimelineItem[] {
-  const items: TimelineItem[] = [
-    ...lines.map((line) => ({ kind: "message" as const, at: line.at, line })),
+  return [
     ...meetings
       .filter((meeting) => new Date(meeting.startsAt) <= now)
       .map((meeting) => ({ kind: "meeting" as const, at: new Date(meeting.startsAt).getTime(), meeting })),
+    ...lines.map((line) => ({ kind: "message" as const, at: line.at, line })),
   ];
-  return items.sort((a, b) => a.at - b.at || (a.kind === "meeting" ? -1 : 1));
 }

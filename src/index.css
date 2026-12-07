@@ -874,6 +874,40 @@ input:focus {
 
 /* ---------- Bubbles ---------- */
 
+.chat-day-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+  margin-block: 6px;
+}
+
+.chat-day-divider::before,
+.chat-day-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+
+.message-time {
+  display: block;
+  color: var(--ink-3);
+  padding-inline: 3px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mine .message-time {
+  text-align: end;
+}
+
+.timed-private-card {
+  display: grid;
+  gap: 3px;
+}
+
 .bubble-row {
   display: flex;
   align-items: flex-end;

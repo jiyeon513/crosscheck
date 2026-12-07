@@ -128,12 +128,13 @@ npm run check -- --all
 | `chat` | A participant gets private replies, the agent recalls an earlier note, and a new question works with a draft open. |
 | `suggestions` | Only the participant with a relevant note gets a card. Sharing publishes the edited text anonymously. |
 | `drafts` | A Korean idea produces one private English draft across repeated requests. Only the confirmed edit is published, including on a retry. |
+| `dates` | Sent times in both conversations and a single date heading per local calendar day, including across midnight. |
 | `agreement` | Two people approve version 1. A teammate posts an amendment. Version 2 starts at 0/3 and reaches 3/3 only after three fresh answers. |
 | `history` | An isolated HTTP server restores private chats and the decision log after a restart. Exports respect account and group boundaries. |
 | `table` | Agents propose a compromise after a split and ask permission before disclosing private notes. |
 | `typing` | Only teammates in the same meeting see who is typing in team chat. The indicator clears on send, stop or inactivity. |
 
-`--verbose` prints the conversation for scenario checks. To evaluate the actual configured models with the same checkpoints, use e.g. `npm run check -- chat --live --verbose`. This uses OpenRouter credits and requires `OPENROUTER_API_KEY` on the server or in `.env`. The drafts, history, table and typing suites run offline.
+`--verbose` prints the conversation for scenario checks. To evaluate the actual configured models with the same checkpoints, use e.g. `npm run check -- chat --live --verbose`. This uses OpenRouter credits and requires `OPENROUTER_API_KEY` on the server or in `.env`. The dates, drafts, history, table and typing suites run offline.
 
 **Add your own scenario.** Copy [chat.json](tests/scenarios/checks/chat.json) to `tests/scenarios/checks/my-case.json`, edit the messages and the `expect` fields, then run `npm run check -- my-case`. The filename becomes the feature name. Each `expect` checks the public or private state immediately after its step. For example, `"expect": {"agreement": {"version": 2, "approved": 0, "total": 3}, "decisions": 0}` catches votes carried over to a new proposal. For generated wording use `{"contains": "North Gate"}` to check a phrase. A failed check prints the step, field, expected and observed values, and returns a nonzero exit code.
 

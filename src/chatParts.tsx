@@ -15,6 +15,7 @@ import { api } from "./api";
 import { FileIcon, ModeratorIcon, PlusIcon } from "./icons";
 import { ActivityIcon, type ModeratorActivity } from "./moderatorActivity";
 import { Avatar } from "./ui";
+import { MessageTime } from "./ChatTimeline";
 
 export type Source = "team" | "agent" | "user";
 export type Quote = { author: string; text: string };
@@ -58,6 +59,7 @@ export function Bubble({
   from,
   mine = false,
   author,
+  at,
   label,
   activity,
   text,
@@ -72,6 +74,7 @@ export function Bubble({
   from: Source;
   mine?: boolean;
   author: string;
+  at: number;
   label?: string;
   activity?: ModeratorActivity;
   text: string;
@@ -151,6 +154,7 @@ export function Bubble({
           {attachments?.length ? <AttachmentList items={attachments} /> : null}
           {footer}
         </div>
+        <MessageTime at={at} />
       </div>
     </article>
   );

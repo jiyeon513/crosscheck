@@ -15,6 +15,7 @@ features.set("history", { description: "Private chat export, decision log and re
 features.set("table", { description: "Agents’ Table, compromise and privacy checks", suite: "tests/agents-table.test.ts" });
 features.set("typing", { description: "Team typing indicators, simultaneous writers and private chat isolation", suite: "tests/typing.test.ts" });
 features.set("drafts", { description: "One private English draft for a Korean idea, edited and shared once", suite: "tests/draft-sharing.test.ts" });
+features.set("dates", { description: "Chat timestamps and local calendar day boundaries", suite: "tests/chat-timeline.test.ts" });
 
 function main(args: string[]): number {
   if (!args.length || (args.length === 1 && ["--list", "--help"].includes(args[0]))) {
