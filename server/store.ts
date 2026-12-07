@@ -40,6 +40,7 @@ export type DecisionRecord = {
 };
 export type ChatRecord = {
   id: string;
+  clientId?: string;
   author: string;
   kind: "user" | "moderator";
   text: string;

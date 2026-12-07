@@ -6,7 +6,6 @@ import type {
   Card,
   ConcernCard,
   PrivateItem,
-  PrivateMessage,
   ShareSuggestionCard,
   UnderstandingCheckCard,
 } from "../agents/protocol";
@@ -18,6 +17,7 @@ import { AttachmentList, Composer, Typing, messageDrag, joinDraft, pasteToDraft,
 import { AgentIcon, FileIcon } from "./icons";
 import { ChatTimeline, MessageTime } from "./ChatTimeline";
 import { Avatar } from "./ui";
+import { bubbleKey, newSendId, useOutgoingChat } from "./useOutgoingChat";
 
 /** What the next private message refers to. */
 export type AgentReference =
@@ -27,7 +27,7 @@ export type AgentReference =
 
 type Act = (action: string, body: object) => Promise<void>;
 type FailedSend = { id: string; at: number; type: "failed"; text: string };
-type Local = PrivateMessage | FailedSend;
+const emptyThread: PrivateItem[] = [];
 
 export default function PrivateWindow({
   me,
@@ -56,46 +56,42 @@ export default function PrivateWindow({
 }) {
   const [draft, setDraft] = useState("");
   const files = useAttachments();
-  const [local, setLocal] = useState<Local[]>([]);
+  const [failure, setFailure] = useState<FailedSend | null>(null);
   const end = useRef<HTMLDivElement | null>(null);
-  const items = view?.private ?? [];
+  const chat = useOutgoingChat(view?.roomId ?? "", view?.private ?? emptyThread);
+  const items = failure ? [...chat.messages, failure] : chat.messages;
   const typing = sending || Boolean(view?.agentTyping);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [items.length, local.length, typing]);
+  }, [items.length, typing]);
 
   async function send(event: FormEvent) {
     event.preventDefault();
     const typed = draft.trim();
     const attached = files.items;
-    if ((!typed && !reference && attached.length === 0) || sending || files.uploading > 0) return;
+    if (!view || (!typed && !reference && attached.length === 0) || sending || files.uploading > 0) return;
+    const clientId = newSendId();
     const body = {
+      clientId,
       ...messageFor(typed, reference),
       ...(attached.length ? { attachments: attached.map((file) => file.id) } : {}),
     };
-    const pending: Local = { id: crypto.randomUUID(), at: Date.now(), type: "user", text: body.text, attachments: attached };
-    setLocal((current) => [...current.filter((item) => item.type !== "failed"), pending]);
+    setFailure(null);
+    chat.enqueue({ id: clientId, clientId, at: Date.now(), type: "user", text: body.text, attachments: attached });
     setDraft("");
     files.clear();
     onReference(null);
     setSending(true);
     try {
       await act("private", body);
-      setLocal((current) => current.filter((item) => item.id !== pending.id));
     } catch (caught) {
+      chat.reject(clientId);
       setDraft(typed);
       files.set(attached);
       onReference(reference);
-      setLocal((current) => [
-        ...current.filter((item) => item.id !== pending.id),
-        {
-          id: crypto.randomUUID(),
-          at: Date.now(),
-          type: "failed",
-          text: caught instanceof Error ? caught.message : "The personal agent did not answer.",
-        },
-      ]);
+      setFailure({ id: newSendId(), at: Date.now(), type: "failed",
+        text: caught instanceof Error ? caught.message : "The personal agent did not answer." });
     } finally {
       setSending(false);
     }
@@ -125,15 +121,15 @@ export default function PrivateWindow({
         }}
         onPaste={(event) => pasteToDraft(event, (text) => setDraft((current) => joinDraft(current, text)))}
       >
-        <div className="thread">
-          {items.length === 0 && local.length === 0 ? (
+        <div className="thread" ref={chat.thread}>
+          {items.length === 0 ? (
             <div className="empty">
               <p>Ask a question, develop an idea, or paste a message to translate.</p>
             </div>
           ) : null}
-          <ChatTimeline items={[...items, ...local]}>{item => (
+          <ChatTimeline items={items}>{item => (
             <PrivateEntry
-              key={item.id}
+              key={bubbleKey(item)}
               item={item}
               me={me}
               act={act}
@@ -157,7 +153,7 @@ export default function PrivateWindow({
           onSubmit={send}
           placeholder="Ask your personal agent..."
           quotePlaceholder="Ask about it (optional)"
-          canSend={files.uploading === 0 && (draft.trim().length > 0 || reference !== null || files.items.length > 0)}
+          canSend={Boolean(view) && files.uploading === 0 && (draft.trim().length > 0 || reference !== null || files.items.length > 0)}
           files={files}
           busy={sending}
           dropLabel="Drop to ask your agent about it"
@@ -192,6 +188,7 @@ function PrivateEntry({
 }) {
   if (item.type !== "card") {
     return <PrivateNote type={item.type} author={item.type === "user" ? me : "Personal Agent"} at={item.at}
+      clientId={item.type === "user" ? item.clientId : undefined}
       text={item.text} attachments={item.type === "failed" ? undefined : item.attachments} onDragState={onDragState} />;
   }
   const { card } = item;
@@ -206,11 +203,12 @@ function PrivateEntry({
   );
 }
 
-function PrivateNote({ type, author, at, text, attachments, onDragState }: {
+function PrivateNote({ type, author, at, text, clientId, attachments, onDragState }: {
   type: "user" | "agent" | "failed";
   author: string;
   at: number;
   text: string;
+  clientId?: string;
   attachments?: Attachment[];
   onDragState: (from: Source | null) => void;
 }) {
@@ -223,7 +221,7 @@ function PrivateNote({ type, author, at, text, attachments, onDragState }: {
         <strong>{mine ? "You" : failed ? "Agent unavailable" : "Personal Agent"}</strong>
         <MessageTime at={at} />
       </header>
-      <div className="private-bubble">
+      <div className="private-bubble" data-send-id={clientId}>
         {type === "agent" ? <ReplyText text={text} /> : text && <p className="private-text">{text}</p>}
         {attachments?.length ? <AttachmentList items={attachments} /> : null}
       </div>

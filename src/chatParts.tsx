@@ -79,7 +79,7 @@ export function messageDrag(from: Source, author: string, text: string, onDragSt
 }
 
 export function Bubble({
-  mine = false, author, at, activity, text, quote, variant, messageId, footer, attachments, onDragState,
+  mine = false, author, at, activity, text, quote, variant, messageId, clientId, footer, attachments, onDragState,
 }: {
   mine?: boolean;
   author: string;
@@ -90,6 +90,7 @@ export function Bubble({
   quote?: Quote;
   variant?: "moderator" | "anonymous";
   messageId?: string;
+  clientId?: string;
   footer?: ReactNode;
   onDragState: (from: Source | null) => void;
 }) {
@@ -127,7 +128,7 @@ export function Bubble({
             <span className="avatar anon-avatar" aria-hidden="true">?</span>
           ) : <Avatar name={author} />}
         </>}
-        <div className="bubble">
+        <div className="bubble" data-send-id={clientId}>
           <span className="grip" aria-hidden="true">⋮⋮</span>
           {content}
         </div>
