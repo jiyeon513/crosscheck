@@ -7,7 +7,7 @@ import { callJSON, callPersonalJSON, type LLMRecord } from "./llm";
 import { isUnsure, norm, str } from "./format";
 import { approvalReason } from "./membrane";
 import { replyLanguage } from "./personal";
-import type { Check, ChatLine, PrivateTurn, TraceEvent } from "./protocol";
+import type { Check, ChatLine, ModeratorNote, PrivateTurn, TraceEvent } from "./protocol";
 import type { Bridge, SpeechAct, TableDraft, TableMessage, TableRound, TableStep, TableThread, ThreadView } from "./table-protocol";
 
 type Log = (record: LLMRecord) => void;
@@ -29,7 +29,7 @@ export type TableHost = {
   ownerContext(user: string): { user: string; goal: string; group: ChatLine[]; privateHistory: PrivateTurn[] };
   privateNotes(user: string): { id: string; text: string }[];
   publicTexts(): string[];
-  say(text: string): string;
+  say(text: string, phase: Extract<ModeratorNote, { type: "agents_table" }>["phase"]): string;
   checkOpen(): boolean;
   /** Open an agreement check on the bridge, as the next version of the split one (or next in line, if a check is open). */
   openBridgeCheck(thread: TableThread): Promise<void>;
@@ -72,6 +72,7 @@ export class AgentsTable {
     thread.round = 1;
     thread.messageId = h.say(
       "I’ll talk it over with your Personal Agents: first with each one alone, then all of them together on one compromise, without names. You can follow it below the chat. If they find a compromise that could work for everyone, I’ll bring it here.",
+      "started",
     );
     await this.startStep(thread, "position");
   }
@@ -304,7 +305,7 @@ export class AgentsTable {
     const h = this.host();
     if (!wording) {
       this.end(thread, "no_bridge");
-      h.say(`The agents could not find one compromise that works for everyone yet.${thread.wording ? ` The last one on the table was “${thread.wording}”.` : ""} Keep talking here; when the team settles on a version, I will check it again.`);
+      h.say(`The agents could not find one compromise that works for everyone yet.${thread.wording ? ` The last one on the table was “${thread.wording}”.` : ""} Keep talking here; when the team settles on a version, I will check it again.`, "no_compromise");
       return;
     }
     thread.bridge = wording;
@@ -312,7 +313,7 @@ export class AgentsTable {
     this.end(thread, "bridged");
     h.say(by === "agents"
       ? `From the agents’ table: the agents settled on a change one of them proposed, “${wording}”. Each of you now confirms it privately.`
-      : `From the agents’ table: every agent that answered could accept “${wording}”. Each of you now confirms it privately.`);
+      : `From the agents’ table: every agent that answered could accept “${wording}”. Each of you now confirms it privately.`, "compromise");
     await h.openBridgeCheck(thread);
   }
 

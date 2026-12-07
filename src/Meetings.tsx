@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ModeratorIcon } from "./icons";
+import { ActivityIcon } from "./moderatorActivity";
+import { ExportButton } from "./ExportButton";
 import type { RoomView } from "./api";
 import { formatMeetingTime, meetingStatus, type Decision, type Meeting, type MeetingStatus } from "./model";
 
@@ -12,6 +14,7 @@ type Act = (action: string, body: object) => Promise<void>;
  * Only the Moderator adds decisions (after everyone agrees); members can fix the wording.
  */
 export default function CurrentLog({
+  code,
   meeting,
   decisions,
   open,
@@ -24,6 +27,7 @@ export default function CurrentLog({
   discussing,
   act,
 }: {
+  code: string;
   discussing: Discussing;
   meeting: Meeting | null;
   decisions: Decision[];
@@ -115,6 +119,7 @@ export default function CurrentLog({
         </section>
       </div>
 
+      <ExportButton code={code} kind="decisions" />
       <button className="past-link" type="button" onClick={onOpenGroup}>
         Schedule & past decision logs ›
       </button>
@@ -175,8 +180,8 @@ export function ModeratorTools({ act, checking, onDone }: { act: Act; checking: 
         </form>
       ) : (
         <div className="host-buttons">
-          <button className="btn ghost small" type="button" disabled={busy} onClick={() => setAsking(true)}>
-            Ask about an angle
+          <button className="btn ghost small" data-activity="consult" type="button" disabled={busy} onClick={() => setAsking(true)}>
+            <ActivityIcon kind="consult" size={15} /> Ask agents about an angle
           </button>
           {/* While a check is open the button stays visible but disabled. A disabled button gets no
               hover events in some browsers, so the explanation sits on the wrapper. */}
@@ -188,11 +193,12 @@ export function ModeratorTools({ act, checking, onDone }: { act: Act; checking: 
           >
             <button
               className="btn ghost small"
+              data-activity="check"
               type="button"
               disabled={busy || checking}
               onClick={() => void run("check/start", {}, "The Moderator is checking the latest proposal.")}
             >
-              Check agreement now
+              <ActivityIcon kind="check" size={15} /> Check agreement now
             </button>
             {checking ? (
               <span className="tool-tip" id="check-open-note" role="tooltip">

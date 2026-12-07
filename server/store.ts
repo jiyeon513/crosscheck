@@ -5,7 +5,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { Attachment, ModeratorNote, Quote } from "../agents/protocol";
+import type { Attachment, ModeratorNote, PrivateMessage, Quote } from "../agents/protocol";
 
 export type User = { name: string; salt: string; hash: string; createdAt: string };
 export type Session = { name: string; createdAt: string };
@@ -27,6 +27,7 @@ export type DecisionRecord = {
   original: string;
   /** "3/3": how many agreed when the Moderator recorded it. */
   agreed: string;
+  version?: number;
   /** Recorded without a check: nothing in it could be read two ways (agents/meeting.ts recordWithoutCheck). */
   unchecked?: boolean;
   createdAt: string;
@@ -59,6 +60,7 @@ type Data = {
   meetings: MeetingRecord[];
   decisions: DecisionRecord[];
   chats: Record<string, ChatRecord[]>; // key: group code
+  privateChats: Record<string, Record<string, PrivateMessage[]>>; // group + member, then meeting id
   opened: Record<string, string>; // key: "<lower-case name>|<code>", last time the member opened the group
   files: Record<string, FileRecord>; // key: file id
 };
@@ -66,7 +68,7 @@ type Data = {
 const CHAT_LIMIT = 500;
 
 function empty(): Data {
-  return { users: {}, sessions: {}, groups: {}, meetings: [], decisions: [], chats: {}, opened: {}, files: {} };
+  return { users: {}, sessions: {}, groups: {}, meetings: [], decisions: [], chats: {}, privateChats: {}, opened: {}, files: {} };
 }
 
 class Store {
@@ -78,6 +80,7 @@ class Store {
 
   /** Load from DATA_DIR. With `memory`, nothing is read or written (tests). */
   open(options: { memory?: boolean } = {}) {
+    clearTimeout(this.timer);
     this.data = empty();
     if (options.memory) {
       this.file = "";
@@ -91,8 +94,8 @@ class Store {
     this.file = join(dir, "crosscheck.json");
     try {
       this.data = { ...empty(), ...(JSON.parse(readFileSync(this.file, "utf8")) as Partial<Data>) };
-    } catch {
-      // First start: nothing saved yet.
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
   }
 
@@ -111,7 +114,7 @@ class Store {
     if (!this.file) return;
     clearTimeout(this.timer);
     const temp = `${this.file}.tmp`;
-    writeFileSync(temp, JSON.stringify(this.data));
+    writeFileSync(temp, JSON.stringify(this.data), { mode: 0o600 });
     renameSync(temp, this.file);
   }
 
@@ -120,6 +123,35 @@ class Store {
     list.push(record);
     if (list.length > CHAT_LIMIT) list.splice(0, list.length - CHAT_LIMIT);
     this.save();
+  }
+
+  privateChatsFor(code: string, user: string): Readonly<Record<string, PrivateMessage[]>> {
+    return this.data.privateChats[`${code}|${user.toLowerCase()}`] ?? {};
+  }
+
+  writeDecisions(records: DecisionRecord[]) {
+    const previous = this.data.decisions;
+    this.data.decisions = records;
+    try {
+      this.flush();
+    } catch (error) {
+      this.data.decisions = previous;
+      throw error;
+    }
+  }
+
+  appendPrivateExchange(code: string, meetingId: string, user: string, exchange: PrivateMessage[]) {
+    const chats = (this.data.privateChats[`${code}|${user.toLowerCase()}`] ??= {});
+    const messages = (chats[meetingId] ??= []);
+    const count = messages.length;
+    messages.push(...exchange);
+    try {
+      // A successful private reply acknowledges both turns only after the atomic write.
+      this.flush();
+    } catch (error) {
+      messages.length = count;
+      throw error;
+    }
   }
 }
 

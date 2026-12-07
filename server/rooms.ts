@@ -22,8 +22,9 @@ type Room = {
   /** Distinguishes this process's copy of the room, so saved ids never collide after a restart. */
   instance: string;
   meeting: Meeting;
+  // A member may have more than one composer open. Presence lasts only in this room.
+  typists: Map<string, { name: string; expires: number }>;
   savedGroup: number;
-  savedDecisions: number;
 };
 
 const rooms = new Map<string, Room>();
@@ -35,7 +36,31 @@ function createRoom(code: string, meetingId: string, host: string): Room {
   const group = store.db.groups[code];
   const scheduled = findMeeting(code, meetingId);
   const goal = scheduled ? `${scheduled.title} (${group.title})` : group.title;
-  const meeting = new Meeting({ id: `${code}.${meetingId}`, goal, host });
+  const logMeetingId = meetingId === "general" ? null : meetingId;
+  const meeting = new Meeting({
+    id: `${code}.${meetingId}`, goal, host,
+    privateChat: {
+      load: (user) => store.privateChatsFor(code, user)[meetingId] ?? [],
+      append: (user, exchange) => store.appendPrivateExchange(code, meetingId, user, exchange),
+    },
+    onDecision: (decision, agreed) => {
+      const records = store.db.decisions.map((item) =>
+        item.id === decision.replaces ? { ...item, replacedBy: decision.id } : item);
+      records.push({
+        id: decision.id, groupCode: code, meetingId: logMeetingId, version: decision.version,
+        original: decision.statement, text: decision.statement, agreed, unchecked: decision.unchecked,
+        createdAt: new Date(decision.at).toISOString(), replaces: decision.replaces,
+      });
+      store.writeDecisions(records);
+    },
+  });
+  // Keep agreed proposals available for later discussion. Votes and open checks belong to the live session.
+  meeting.decisions = store.db.decisions
+    .filter((item) => item.groupCode === code && item.meetingId === logMeetingId)
+    .map((item, index) => ({
+      id: item.id, unchecked: item.unchecked, checkId: item.unchecked ? undefined : `archived_${item.id}`, version: item.version ?? index + 1,
+      statement: item.original, at: Date.parse(item.createdAt), replaces: item.replaces, replacedBy: item.replacedBy,
+    }));
 
   // Earlier team chat is context for the agents, not new ideas for this meeting.
   const history = (store.db.chats[code] ?? []).slice(-HISTORY);
@@ -63,8 +88,8 @@ function createRoom(code: string, meetingId: string, host: string): Room {
     meetingId,
     instance: randomUUID().slice(0, 8),
     meeting,
+    typists: new Map(),
     savedGroup: meeting.group.length,
-    savedDecisions: 0,
   };
   rooms.set(room.key, room);
   return room;
@@ -109,12 +134,23 @@ export async function roomAction(name: string, key: string, action: string, body
   if (!room) throw new HttpError(404, "Room not found. Join again.");
   memberGroup(room.code, name);
   const { meeting } = room;
+  if (action === "POST typing") {
+    if (!meeting.participants.includes(name)) throw new HttpError(409, "Join the meeting first.");
+    if (typeof body.active !== "boolean" || typeof body.composerId !== "string" || !/^[\w-]{1,64}$/.test(body.composerId)) {
+      throw new HttpError(400, "Invalid typing update.");
+    }
+    const id = `${name}:${body.composerId}`;
+    if (body.active) room.typists.set(id, { name, expires: Date.now() + 5_000 });
+    else room.typists.delete(id);
+    return acknowledge;
+  }
   if (!meeting.participants.includes(name)) meeting.join(name);
 
   switch (action) {
     case "GET view":
       return {
         ...meeting.view(name),
+        teamTyping: otherTypists(room, name),
         meetingId: room.meetingId,
         // This meeting's decision log as saved (with any wording fixes by members).
         log: store.db.decisions.filter(
@@ -125,6 +161,7 @@ export async function roomAction(name: string, key: string, action: string, body
       const quote = readQuote(body.quote);
       const attachments = readAttachments(name, body.attachments);
       const typed = text(body.text).trim();
+      if (typeof body.composerId === "string") room.typists.delete(`${name}:${body.composerId}`);
       return run(room, meeting.postGroupMessage(name, typed || (attachments ? "" : quote?.text || ""), { quote, attachments }));
     }
     case "POST private": {
@@ -185,6 +222,16 @@ export function errorStatus(error: unknown): number {
   return 400;
 }
 
+function otherTypists(room: Room, viewer: string): string[] {
+  const now = Date.now();
+  const names = new Set<string>();
+  for (const [id, typing] of room.typists) {
+    if (typing.expires <= now) room.typists.delete(id);
+    else if (typing.name !== viewer) names.add(typing.name);
+  }
+  return [...names];
+}
+
 /** Time-based rules (silence → missing angle, check timeout). Called every few seconds. */
 export function tickRooms() {
   for (const room of rooms.values()) {
@@ -195,7 +242,7 @@ export function tickRooms() {
   }
 }
 
-/** Copy new team chat lines and agreed decisions into the store. */
+/** Copy new team chat lines into the store. */
 function save(room: Room) {
   const { meeting } = room;
   while (room.savedGroup < meeting.group.length) {
@@ -211,34 +258,6 @@ function save(room: Room) {
       ...(line.note ? { note: line.note } : {}),
       ...(line.attachments ? { attachments: line.attachments } : {}),
     });
-  }
-  while (room.savedDecisions < meeting.decisions.length) {
-    const record = meeting.decisions[room.savedDecisions++];
-    const check = record.checkId && meeting.check?.id === record.checkId ? meeting.check : null;
-    const id = `${room.instance}-${record.id}`;
-    if (store.db.decisions.some((d) => d.id === id)) continue;
-    store.db.decisions.push({
-      id,
-      groupCode: room.code,
-      meetingId: room.meetingId === "general" ? null : room.meetingId,
-      text: record.statement,
-      original: record.statement,
-      agreed: check?.total ? `${check.agreed ?? check.total}/${check.total}` : "",
-      ...(record.unchecked ? { unchecked: true } : {}),
-      createdAt: new Date(record.at).toISOString(),
-      ...(record.replaces ? { replaces: `${room.instance}-${record.replaces}` } : {}),
-    });
-    store.save();
-  }
-  // A revisited decision is marked replaced once the new version is agreed.
-  for (const record of meeting.decisions) {
-    if (!record.replacedBy) continue;
-    const saved = store.db.decisions.find((d) => d.id === `${room.instance}-${record.id}`);
-    const by = `${room.instance}-${record.replacedBy}`;
-    if (saved && saved.replacedBy !== by) {
-      saved.replacedBy = by;
-      store.save();
-    }
   }
 }
 

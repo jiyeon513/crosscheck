@@ -113,6 +113,31 @@ OPENROUTER_API_KEY=... DATA_DIR=/var/lib/crosscheck npm start
 
 ## Testing
 
+Run a feature check from the repository root after `npm ci`. Each scenario starts a fresh local meeting and plays the participants' actions. By default the agents use fixture responses, even when an OpenRouter key is configured.
+
+```bash
+npm run check -- --list
+npm run check -- agreement
+npm run check -- chat suggestions --verbose
+npm run check -- history
+npm run check -- --all
+```
+
+| Feature | What must happen to pass |
+|---|---|
+| `chat` | A participant gets private replies, the agent recalls an earlier note, and a new question works with a draft open. |
+| `suggestions` | Only the participant with a relevant note gets a card. Sharing publishes the edited text anonymously. |
+| `drafts` | A Korean idea produces one private English draft across repeated requests. Only the confirmed edit is published, including on a retry. |
+| `dates` | Sent times in both conversations and a single date heading per local calendar day, including across midnight. |
+| `agreement` | Two people approve version 1. A teammate posts an amendment. Version 2 starts at 0/3 and reaches 3/3 only after three fresh answers. |
+| `history` | An isolated HTTP server restores private chats and the decision log after a restart. Exports respect account and group boundaries. |
+| `table` | Agents propose a compromise after a split and ask permission before disclosing private notes. |
+| `typing` | Only teammates in the same meeting see who is typing in team chat. The indicator clears on send, stop or inactivity. |
+
+`--verbose` prints the conversation for scenario checks. To evaluate the actual configured models with the same checkpoints, use e.g. `npm run check -- chat --live --verbose`. This uses OpenRouter credits and requires `OPENROUTER_API_KEY` on the server or in `.env`. The dates, drafts, history, table and typing suites run offline.
+
+**Add your own scenario.** Copy [chat.json](tests/scenarios/checks/chat.json) to `tests/scenarios/checks/my-case.json`, edit the messages and the `expect` fields, then run `npm run check -- my-case`. The filename becomes the feature name. Each `expect` checks the public or private state immediately after its step. For example, `"expect": {"agreement": {"version": 2, "approved": 0, "total": 3}, "decisions": 0}` catches votes carried over to a new proposal. For generated wording use `{"contains": "North Gate"}` to check a phrase. A failed check prints the step, field, expected and observed values, and returns a nonzero exit code.
+
 | Command | What it does |
 |---|---|
 | `npm test` | Unit, meeting-flow and API tests with offline fixture models |
@@ -123,6 +148,8 @@ OPENROUTER_API_KEY=... DATA_DIR=/var/lib/crosscheck npm start
 
 ## Limits
 
-- Meeting rooms live in one server process. After a restart, the team chat, schedule and decisions come back from `DATA_DIR`, but private windows and open checks start over.
+- Each completed Personal Agent conversation turn is saved in `DATA_DIR` for its group, meeting and account. Rejoining the same meeting restores the messages for the participant and their agent. Cards and open checks last for the running room.
+- The server saves each agreed decision and its agreement count before announcing it. The decision log keeps the original wording, the latest edited wording and links to any replacement decisions. **Export group log** in the room's Decision log or on the group page downloads the group's decision history as a text file.
+- In the Personal Agent panel, **Export my chats** downloads a UTF-8 text file containing your messages and replies across this group's meetings, with timestamps and attachment names. The downloaded copy survives a Render free-service reset. Retaining the server copy across redeployments requires persistent storage for `DATA_DIR`.
 - Data is one JSON file, which suits a class project; use a database for more users.
 - Language handling distinguishes Korean and English only.

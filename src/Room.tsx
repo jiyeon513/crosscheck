@@ -10,6 +10,7 @@ import {
   Bubble,
   Composer,
   People,
+  Typing,
   clearCarried,
   joinDraft,
   pasteToDraft,
@@ -19,12 +20,15 @@ import {
   type Source,
 } from "./chatParts";
 import { AgentIcon } from "./icons";
+import { moderatorActivity } from "./moderatorActivity";
 import CurrentLog, { AgreementBox, ModeratorMenu } from "./Meetings";
 import { currentMeeting, formatMeetingTime, type GroupDetail, type Meeting } from "./model";
 import PrivateWindow, { type AgentReference } from "./PrivateWindow";
 import { Avatar } from "./ui";
 import { useRoom } from "./useRoom";
+import { useTeamTyping } from "./useTeamTyping";
 import { TableBelowChat } from "./AgentsTable";
+import { ChatTimeline } from "./ChatTimeline";
 
 type Target = "team" | "agent";
 
@@ -72,7 +76,10 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   const current = currentMeeting(meetings);
   // Wait for the schedule, so the member enters the room of the right meeting.
   const room = useRoom(code, current?.id ?? null, detail !== null);
-  const view = room.view;
+  const expectedRoom = `${code}.${current?.id ?? "general"}`;
+  const view = room.view?.roomId === expectedRoom && room.view.me === me ? room.view : null;
+  const presence = useTeamTyping(view?.roomId);
+  const typists = room.error ? [] : (view?.teamTyping ?? []);
   const lines: GroupMessage[] = useMemo(() => view?.group ?? [], [view]);
   const latestCheckLine = useMemo(() => [...lines].reverse().find((line) => line.note?.type === "check_opened")?.id, [lines]);
   const people = view?.participants ?? [me];
@@ -103,6 +110,11 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
     });
   }
 
+  function editTeamDraft(value: string) {
+    setTeamDraft(value);
+    presence.edit(Boolean(value.trim()));
+  }
+
   async function sendTeam(event: FormEvent) {
     event.preventDefault();
     const text = teamDraft.trim();
@@ -110,12 +122,14 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
     const files = teamFiles.items;
     if ((!text && !quote && files.length === 0) || sendingTeam || teamFiles.uploading > 0) return;
     setSendingTeam(true);
+    presence.stop();
     setTeamDraft("");
     setTeamQuote(null);
     teamFiles.clear();
     try {
       await room.act("group", {
         text,
+        composerId: presence.composerId,
         ...(quote ? { quote } : {}),
         ...(files.length ? { attachments: files.map((file) => file.id) } : {}),
       });
@@ -270,13 +284,16 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
               if (target.closest("textarea, input, button, a, .quote-card")) return;
               event.currentTarget.focus({ preventScroll: true });
             }}
-            onPaste={(event) => pasteToDraft(event, (text) => setTeamDraft((current) => joinDraft(current, text)))}
+            onBlur={(event) => {
+              if (event.target instanceof HTMLTextAreaElement) presence.stop();
+            }}
+            onPaste={(event) => pasteToDraft(event, (text) => editTeamDraft(joinDraft(teamDraft, text)))}
           >
             <div className="thread">
               {timeline.length === 0 ? (
                 <p className="empty">Say hello to the team.</p>
               ) : (
-                timeline.map((item) =>
+                <ChatTimeline items={timeline} isMessage={item => item.kind === "message"}>{item =>
                   item.kind === "meeting" ? (
                     <div
                       key={`m-${item.meeting.id}`}
@@ -299,11 +316,17 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                       onExplore={() => void explore(item.line)}
                       onDragState={onDragState}
                     />
-                  ),
-                )
+                  )
+                }</ChatTimeline>
               )}
               <TableBelowChat table={view?.table ?? []} act={room.act} />
               <div ref={teamEnd} />
+            </div>
+            <div className="team-typing" role="status" aria-atomic="true">
+              {typists.length > 0 && (
+                <Typing showLabel label={typists.length > 2 ? `${typists.length} people are typing` :
+                  `${typists.join(" and ")} ${typists.length === 1 ? "is" : "are"} typing`} />
+              )}
             </div>
             <Composer
               tone="team"
@@ -312,7 +335,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
               quote={teamQuote}
               onClearQuote={() => setTeamQuote(null)}
               value={teamDraft}
-              onChange={setTeamDraft}
+              onChange={editTeamDraft}
               onSubmit={sendTeam}
               placeholder={view ? `Message the team as ${me}...` : "Connecting..."}
               canSend={
@@ -329,6 +352,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
         </section>
 
         <CurrentLog
+          code={code}
           meeting={current}
           decisions={log}
           open={logOpen}
@@ -350,6 +374,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
 
         <PrivateWindow
           me={me}
+          code={code}
           view={view}
           act={room.act}
           reference={agentReference}
@@ -363,18 +388,6 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
     </main>
   );
 }
-
-const NOTE_LABEL: Record<string, string> = {
-  agreed: "Decision agreed",
-  agreement_count: "Not agreed yet",
-  check_opened: "Agreement check",
-  check_closed: "Check closed",
-  check_deleted: "Check deleted",
-  no_proposal: "Nothing to check yet",
-  check_queued: "Checked next",
-  decision_recorded: "Recorded",
-  reopen_prompt: "Revisit a decision?",
-};
 
 function TeamLine({
   line,
@@ -424,21 +437,13 @@ function TeamLine({
       discussing.recordId === note.recordId ? (
       <RevisitButtons recordId={note.recordId} act={act} />
     ) : null;
-  const label = note
-    ? note.type === "angle_prompt"
-      ? `Missing angle · ${note.angle}`
-      : note.type === "reopen_result"
-        ? note.reopened
-          ? "Revisiting a decision"
-          : "Decision kept"
-        : NOTE_LABEL[note.type]
-    : undefined;
   return (
     <Bubble
       from="team"
       mine={mine}
       author={line.author}
-      label={label}
+      at={line.at}
+      activity={line.kind === "moderator" ? moderatorActivity(note) : undefined}
       text={legacyRelay ? TEAM_QUESTION_NOTICE : line.text}
       quote={line.quote}
       variant={line.kind === "moderator" ? "moderator" : line.anonymous ? "anonymous" : undefined}
@@ -484,11 +489,10 @@ type TimelineItem =
 
 /** The team chat is one long thread; meetings that have started appear as dividers in it. */
 function buildTimeline(lines: GroupMessage[], meetings: Meeting[], now: Date): TimelineItem[] {
-  const items: TimelineItem[] = [
-    ...lines.map((line) => ({ kind: "message" as const, at: line.at, line })),
+  return [
     ...meetings
       .filter((meeting) => new Date(meeting.startsAt) <= now)
       .map((meeting) => ({ kind: "meeting" as const, at: new Date(meeting.startsAt).getTime(), meeting })),
+    ...lines.map((line) => ({ kind: "message" as const, at: line.at, line })),
   ];
-  return items.sort((a, b) => a.at - b.at || (a.kind === "meeting" ? -1 : 1));
 }

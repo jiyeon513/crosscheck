@@ -2,7 +2,8 @@
 // agent in their private window. Everything here comes from view.table (agents/table-protocol.ts).
 import { useState } from "react";
 import type { TableDraft, TableRound, ThreadView } from "../agents/table-protocol";
-import { AgentIcon, ModeratorIcon } from "./icons";
+import { AgentIcon } from "./icons";
+import { ActivityIcon } from "./moderatorActivity";
 import "./agents-table.css";
 
 type Act = (action: string, body: object) => Promise<void>;
@@ -38,7 +39,7 @@ function TableOffer({ thread, act, onHide }: { thread: ThreadView; act: Act; onH
   return (
     <section className="agents-table offer" aria-label="Agents' table">
       <header className="at-head">
-        <ModeratorIcon size={15} />
+        <ActivityIcon kind="table" size={17} />
         <strong>Let the agents talk it over?</strong>
         <button className="at-close" type="button" onClick={onHide} aria-label="Not now" title="Not now">
           ×
@@ -164,7 +165,7 @@ function TableTalk({ thread, onHide }: { thread: ThreadView; onHide?: () => void
   return (
     <section className={`agents-table ${thread.status}`} aria-label="Agents' table">
       <header className="at-head">
-        <ModeratorIcon size={15} />
+        <ActivityIcon kind="table" size={17} />
         <strong>Agents’ table</strong>
         <span
           className="at-lock"

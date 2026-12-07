@@ -62,6 +62,10 @@ test("table: reasons go to the Moderator alone; an objected change leads to a se
 
   assert.equal(thread.status, "bridged");
   assert.equal(thread.bridgedBy, "moderator");
+  assert.deepEqual(m.view("Minsu").group.filter((line) => line.note?.type === "agents_table").map((line) => line.note), [
+    { type: "agents_table", phase: "started" },
+    { type: "agents_table", phase: "compromise" },
+  ]);
   const rounds = m.view("Minsu").table[0].rounds;
   assert.equal(rounds.length, 2);
   // Round 1: two accepted, Taeho's agent proposed a change, one other agent supported it and one objected.
@@ -130,6 +134,7 @@ test("table: a Moderator wording that repeats a private reason is refused, and t
   assert.equal(bridges.length, 2); // asked once more, then dropped
   assert.ok(!m.group.some((l) => l.text.includes("too big for one semester")));
   assert.match(m.group.at(-1)!.text, /could not find one compromise/);
+  assert.deepEqual(m.group.at(-1)!.note, { type: "agents_table", phase: "no_compromise" });
   assert.deepEqual(findPrivacyLeaks(m), []);
 });
 

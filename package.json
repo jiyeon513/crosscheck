@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json",
     "test": "tsx --test tests/*.test.ts",
+    "check": "tsx tests/checks.ts",
     "test:prompts": "tsx tests/run.ts",
     "test:moderator": "tsx tests/run.ts moderator",
     "test:personal": "tsx tests/run.ts personal",

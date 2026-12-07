@@ -5,15 +5,17 @@ import type {
   Card,
   ConcernCard,
   PrivateItem,
+  PrivateMessage,
   ShareSuggestionCard,
   UnderstandingCheckCard,
 } from "../agents/protocol";
 import type { RoomView } from "./api";
+import { ExportButton } from "./ExportButton";
 import { TableDrafts } from "./AgentsTable";
 import { isUnsure } from "./model";
-import type { Attachment } from "../agents/protocol";
 import { Bubble, Composer, Typing, joinDraft, pasteToDraft, useAttachments, type Source, type Zone } from "./chatParts";
 import { AgentIcon } from "./icons";
+import { ChatTimeline, MessageTime } from "./ChatTimeline";
 
 /** What the next private message refers to. */
 export type AgentReference =
@@ -22,10 +24,12 @@ export type AgentReference =
   | { kind: "text"; author: string; text: string };
 
 type Act = (action: string, body: object) => Promise<void>;
-type Local = { id: string; type: "user" | "failed"; text: string; attachments?: Attachment[] };
+type FailedSend = { id: string; at: number; type: "failed"; text: string };
+type Local = PrivateMessage | FailedSend;
 
 export default function PrivateWindow({
   me,
+  code,
   view,
   act,
   reference,
@@ -36,6 +40,7 @@ export default function PrivateWindow({
   onDragState,
 }: {
   me: string;
+  code: string;
   view: RoomView | null;
   act: Act;
   reference: AgentReference | null;
@@ -66,7 +71,7 @@ export default function PrivateWindow({
       ...messageFor(typed, reference),
       ...(attached.length ? { attachments: attached.map((file) => file.id) } : {}),
     };
-    const pending: Local = { id: crypto.randomUUID(), type: "user", text: body.text, attachments: attached };
+    const pending: Local = { id: crypto.randomUUID(), at: Date.now(), type: "user", text: body.text, attachments: attached };
     setLocal((current) => [...current.filter((item) => item.type !== "failed"), pending]);
     setDraft("");
     files.clear();
@@ -83,6 +88,7 @@ export default function PrivateWindow({
         ...current.filter((item) => item.id !== pending.id),
         {
           id: crypto.randomUUID(),
+          at: Date.now(),
           type: "failed",
           text: caught instanceof Error ? caught.message : "The personal agent did not answer.",
         },
@@ -104,6 +110,7 @@ export default function PrivateWindow({
             <p>Only you can see this</p>
           </div>
         </div>
+        <ExportButton code={code} kind="private-chats" disabled={typing} />
       </header>
       <div
         className={["panel-stream", active ? "drop-target" : "", over ? "over" : ""].filter(Boolean).join(" ")}
@@ -122,7 +129,7 @@ export default function PrivateWindow({
               <p>Ask a question, develop an idea, or paste a message to translate.</p>
             </div>
           ) : null}
-          {items.map((item) => (
+          <ChatTimeline items={[...items, ...local]}>{item => (
             <PrivateEntry
               key={item.id}
               item={item}
@@ -131,31 +138,8 @@ export default function PrivateWindow({
               onAsk={(card) => onReference(card)}
               onDragState={onDragState}
             />
-          ))}
+          )}</ChatTimeline>
           <TableDrafts table={view?.table ?? []} act={act} />
-          {local.map((item) =>
-            item.type === "user" ? (
-              <Bubble
-                key={item.id}
-                from="user"
-                mine
-                author={me}
-                text={item.text}
-                attachments={item.attachments}
-                onDragState={onDragState}
-              />
-            ) : (
-              <Bubble
-                key={item.id}
-                from="agent"
-                author="Agent"
-                label="Agent unavailable"
-                text={item.text}
-                variant="failed"
-                onDragState={onDragState}
-              />
-            ),
-          )}
           {typing ? <Typing label="Personal agent is thinking" /> : null}
           <div ref={end} />
         </div>
@@ -198,31 +182,32 @@ function PrivateEntry({
   onAsk,
   onDragState,
 }: {
-  item: PrivateItem;
+  item: PrivateItem | FailedSend;
   me: string;
   act: Act;
   onAsk: (reference: AgentReference) => void;
   onDragState: (from: Source | null) => void;
 }) {
+  if (item.type === "failed") {
+    return <Bubble from="agent" author="Agent" at={item.at} label="Agent unavailable" text={item.text} variant="failed" onDragState={onDragState} />;
+  }
   if (item.type !== "card") {
     return item.type === "user" ? (
-      <Bubble from="user" mine author={me} text={item.text} attachments={item.attachments} onDragState={onDragState} />
+      <Bubble from="user" mine author={me} at={item.at} text={item.text} attachments={item.attachments} onDragState={onDragState} />
     ) : (
-      <Bubble from="agent" author="Your agent" text={item.text} onDragState={onDragState} />
+      <Bubble from="agent" author="Your agent" at={item.at} text={item.text} onDragState={onDragState} />
     );
   }
   const { card } = item;
   const ask = (text: string) => onAsk({ kind: "card", id: card.id, author: cardTitle(card), text });
-  switch (card.kind) {
-    case "share_suggestion":
-      return card.source === "chat"
-        ? <ChatDraftCard card={card} act={act} onAsk={ask} />
-        : <ShareCard card={card} act={act} onAsk={ask} />;
-    case "understanding_check":
-      return <CheckCard card={card} act={act} onAsk={ask} />;
-    case "concern":
-      return <ConcernCardView card={card} act={act} onAsk={ask} />;
-  }
+  return (
+    <div className="timed-private-card">
+      {card.kind === "understanding_check"
+        ? <CheckCard card={card} act={act} onAsk={ask} />
+        : <ShareCard card={card} act={act} onAsk={ask} />}
+      <MessageTime at={item.at} />
+    </div>
+  );
 }
 
 function cardTitle(card: Card) {
@@ -256,154 +241,67 @@ const SOURCE_LABEL: Record<ShareSuggestionCard["source"], string> = {
   chat: "Draft for the team",
 };
 
-/**
- * A draft from the private chat follows the agent's reply right above it, so it is one small row
- * with a toggle on the right; opening it shows the draft and the Share buttons.
- */
-function ChatDraftCard({ card, act, onAsk }: { card: ShareSuggestionCard; act: Act; onAsk: (text: string) => void }) {
-  const [text, setText] = useState(card.draft);
-  const [shown, setShown] = useState(false);
+function ShareCard({ card, act, onAsk }: { card: ShareSuggestionCard | ConcernCard; act: Act; onAsk: (text: string) => void }) {
+  const [edit, setEdit] = useState<string | null>(null);
+  const [anonymous, setAnonymous] = useState(false);
+  const [shown, setShown] = useState(true);
   const { busy, error, run } = useCardAction(act);
+  const concern = card.kind === "concern";
+  const compact = !concern && card.source === "chat";
   const open = card.status === "open";
+  const korean = card.reviewLanguage === "Korean";
+  const text = edit ?? card.draft;
   const draftId = `draft-${card.id}`;
+  const privacy = open && <span className="draft-privacy">{korean ? "나만 볼 수 있음" : "Only you can see this"}</span>;
+  const title = concern ? `${korean ? "우려 사항" : "Concern"} · ${card.label}` :
+    compact && korean ? "팀에 보낼 초안" : SOURCE_LABEL[card.source];
+  const status = card.shared && korean ? (card.shared.mode === "anonymous" ? "팀에 익명으로 공유됨" : "팀에 공유됨") : statusLabel(card.status);
   return (
-    <article className={`pcard share ${card.status} compact${shown ? " expanded" : ""}`}>
-      <button className="pcard-row" type="button" aria-expanded={shown} aria-controls={draftId} onClick={() => setShown((value) => !value)}>
-        <span className="pcard-kicker">{SOURCE_LABEL[card.source]}</span>
-        {open ? null : <span className="pcard-row-state">{statusLabel(card.status)}</span>}
-        <span className="pcard-chevron" aria-hidden="true">
-          {shown ? "▲" : "▼"}
-        </span>
-        <span className="sr-only">{shown ? "Hide draft" : "Show draft"}</span>
-      </button>
-      {shown ? (
-        <>
-          {open ? (
-            <textarea id={draftId} value={text} onChange={(event) => setText(event.target.value)} rows={3} aria-label="Draft to share" />
-          ) : (
-            <p id={draftId} className="pcard-draft">{card.draft}</p>
-          )}
-          {open ? (
+    <article className={`pcard ${concern ? "concern" : "share"} ${card.status}${compact ? ` compact${shown ? " expanded" : ""}` : ""}`}>
+      {compact ? (
+        <button className="pcard-row" type="button" aria-expanded={shown} aria-controls={draftId} onClick={() => setShown(!shown)}>
+          <span className="pcard-kicker">{title}</span>
+          {privacy}
+          {!open && <span className="pcard-row-state">{status}</span>}
+          <span className="pcard-chevron" aria-hidden="true">{shown ? "▲" : "▼"}</span>
+        </button>
+      ) : (
+        <div className="draft-heading"><p className="pcard-kicker">{title}</p>{privacy}</div>
+      )}
+      <div id={draftId} className="draft-review" hidden={compact && !shown}>
+        {!concern && card.relayedQuestion && <blockquote className="pcard-decision">{card.relayedQuestion.author} · {card.relayedQuestion.text}</blockquote>}
+        {!concern && !compact && <p className="pcard-nudge">{card.nudge}</p>}
+        {open ? (
+          <>
+            <label className="draft-field">
+              {korean ? "팀에 표시할 문장" : "Message to share with the team"}
+              <textarea value={text} onChange={(event) => setEdit(event.target.value)} rows={2} disabled={busy} />
+            </label>
+            <label className="draft-anonymous">
+              <input type="checkbox" checked={anonymous} disabled={busy} onChange={(event) => setAnonymous(event.target.checked)} />
+              {korean ? "익명으로 공유" : "Share anonymously"}
+            </label>
             <div className="pcard-actions">
-              <button
-                className="btn primary small"
-                type="button"
-                disabled={busy || !text.trim()}
-                onClick={() => run("share", { cardId: card.id, text, mode: "named" })}
-              >
-                Share
-              </button>
-              <button
-                className="btn secondary small"
-                type="button"
-                disabled={busy || !text.trim()}
-                onClick={() => run("share", { cardId: card.id, text, mode: "anonymous" })}
-              >
-                Share anonymously
+              <button className="btn primary small" type="button" disabled={busy || !text.trim()}
+                onClick={() => run(concern ? "concern" : "share", { cardId: card.id, text, mode: anonymous ? "anonymous" : "named" })}>
+                {korean ? "팀에 공유" : "Share to team"}
               </button>
               <button className="btn ghost small" type="button" disabled={busy} onClick={() => run("dismiss", { cardId: card.id })}>
-                Not now
+                {korean ? "지금은 안 할래" : "Not now"}
               </button>
             </div>
-          ) : null}
-          {error ? <p className="error small-note">{error}</p> : null}
-          <button className="pcard-ask" type="button" onClick={() => onAsk(card.draft)}>
-            Ask my agent about this
-          </button>
-        </>
-      ) : null}
-    </article>
-  );
-}
-
-function ShareCard({ card, act, onAsk }: { card: ShareSuggestionCard; act: Act; onAsk: (text: string) => void }) {
-  const [text, setText] = useState(card.draft);
-  const { busy, error, run } = useCardAction(act);
-  const open = card.status === "open";
-  return (
-    <article className={`pcard share ${card.status}`}>
-      <p className="pcard-kicker">{SOURCE_LABEL[card.source]}</p>
-      {card.relayedQuestion && <blockquote className="pcard-decision">{card.relayedQuestion.author} · {card.relayedQuestion.text}</blockquote>}
-      <p className="pcard-nudge">{card.nudge}</p>
-      {open ? (
-        <textarea value={text} onChange={(event) => setText(event.target.value)} rows={3} aria-label="Draft to share" />
-      ) : (
-        <p className="pcard-draft">{card.draft}</p>
-      )}
-      {open ? (
-        <div className="pcard-actions">
-          <button
-            className="btn primary small"
-            type="button"
-            disabled={busy || !text.trim()}
-            onClick={() => run("share", { cardId: card.id, text, mode: "named" })}
-          >
-            Share
-          </button>
-          <button
-            className="btn secondary small"
-            type="button"
-            disabled={busy || !text.trim()}
-            onClick={() => run("share", { cardId: card.id, text, mode: "anonymous" })}
-          >
-            Share anonymously
-          </button>
-          <button className="btn ghost small" type="button" disabled={busy} onClick={() => run("dismiss", { cardId: card.id })}>
-            Not now
-          </button>
-        </div>
-      ) : (
-        <p className="pcard-status">{statusLabel(card.status)}</p>
-      )}
-      {error ? <p className="error small-note">{error}</p> : null}
-      <button className="pcard-ask" type="button" onClick={() => onAsk(card.nudge)}>
-        Ask my agent about this
-      </button>
-    </article>
-  );
-}
-
-function ConcernCardView({ card, act, onAsk }: { card: ConcernCard; act: Act; onAsk: (text: string) => void }) {
-  const [text, setText] = useState(card.draft);
-  const { busy, error, run } = useCardAction(act);
-  const open = card.status === "open";
-  return (
-    <article className={`pcard concern ${card.status}`}>
-      <p className="pcard-kicker">Concern · {card.label}</p>
-      {open ? (
-        <textarea value={text} onChange={(event) => setText(event.target.value)} rows={3} aria-label="Concern to raise" />
-      ) : (
-        <p className="pcard-draft">{card.draft}</p>
-      )}
-      {open ? (
-        <div className="pcard-actions">
-          <button
-            className="btn primary small"
-            type="button"
-            disabled={busy || !text.trim()}
-            onClick={() => run("concern", { cardId: card.id, text, mode: "named" })}
-          >
-            Raise with my name
-          </button>
-          <button
-            className="btn secondary small"
-            type="button"
-            disabled={busy || !text.trim()}
-            onClick={() => run("concern", { cardId: card.id, text, mode: "anonymous" })}
-          >
-            Raise anonymously
-          </button>
-          <button className="btn ghost small" type="button" disabled={busy} onClick={() => run("dismiss", { cardId: card.id })}>
-            Not now
-          </button>
-        </div>
-      ) : (
-        <p className="pcard-status">{statusLabel(card.status)}</p>
-      )}
-      {error ? <p className="error small-note">{error}</p> : null}
-      <button className="pcard-ask" type="button" onClick={() => onAsk(card.label)}>
-        Ask my agent about this
-      </button>
+          </>
+        ) : (
+          <>
+            <p className="pcard-draft">{card.shared?.text ?? card.draft}</p>
+            {!compact && <p className="pcard-status">{status}</p>}
+          </>
+        )}
+        {error && <p className="error small-note" role="alert">{error}</p>}
+        <button className="pcard-ask" type="button" onClick={() => onAsk(card.shared?.text ?? (concern ? card.label : compact ? card.draft : card.nudge))}>
+          {korean ? "이 초안을 에이전트와 상의하기" : "Ask my agent about this"}
+        </button>
+      </div>
     </article>
   );
 }

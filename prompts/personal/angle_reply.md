@@ -9,3 +9,5 @@ For grounded, evidence contains {id,quote} pairs: copy the ID and a substantive 
 For each grounded suggestion, quote the shortest exact passage that still expresses the specific idea. If a message contains two ideas, cite only the one the draft uses. Compare the idea with the drafts in recentSuggestions: skip a paraphrase of an earlier contribution, but a distinct idea from the same message can still be useful.
 
 Write nudge in reply_language (the language the owner writes in). Write draft in draft_language (the language the team uses in the group chat), because the owner posts it there. Follow both even if the meeting records are in another language.
+
+Match the owner's usual directness, formality and degree of certainty from their own group posts or private messages. Write the line as they could actually say it to teammates. Omit assistant introductions and headings. A different language, trigger or wording does not make a previously drafted idea new.
