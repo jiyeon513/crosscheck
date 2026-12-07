@@ -215,7 +215,6 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
         <span className="me">
           <Avatar name={me} />
           {me}
-          {view?.isHost ? <em className="host-tag">Host</em> : null}
         </span>
       </header>
       {status ? <p className="status-bar">{status}</p> : null}
@@ -292,7 +291,6 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                       line={item.line}
                       agreement={view?.agreement ?? null}
                       discussing={view?.discussing ?? null}
-                      isHost={Boolean(view?.isHost)}
                       act={room.act}
                       mine={item.line.kind === "user" && !item.line.anonymous && item.line.author === me}
                       exploring={exploring === item.line.id}
@@ -345,7 +343,6 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
           flash={flash}
           agreement={view?.agreement ?? null}
           discussing={view?.discussing ?? null}
-          isHost={Boolean(view?.isHost)}
           act={room.act}
         />
 
@@ -370,6 +367,7 @@ const NOTE_LABEL: Record<string, string> = {
   agreement_count: "Not agreed yet",
   check_opened: "Agreement check",
   check_closed: "Check closed",
+  check_deleted: "Check deleted",
   no_proposal: "Nothing to check yet",
   check_queued: "Checked next",
   decision_recorded: "Recorded",
@@ -380,7 +378,6 @@ function TeamLine({
   line,
   agreement,
   discussing,
-  isHost,
   act,
   mine,
   exploring,
@@ -390,7 +387,6 @@ function TeamLine({
   line: GroupMessage;
   agreement: RoomView["agreement"];
   discussing: RoomView["discussing"];
-  isHost: boolean;
   act: (action: string, body: object) => Promise<void>;
   mine: boolean;
   exploring: boolean;
@@ -416,7 +412,7 @@ function TeamLine({
         )}
       </button>
     ) : liveCheck ? (
-      <AgreementBox agreement={agreement} isHost={isHost} act={act} inline />
+      <AgreementBox agreement={agreement} act={act} inline />
     ) : note?.type === "reopen_prompt" &&
       discussing?.status === "asking" &&
       discussing.recordId === note.recordId ? (

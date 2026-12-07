@@ -154,8 +154,6 @@ export async function roomAction(name: string, key: string, action: string, body
       return run(room, meeting.reviseCheck(name, text(body.checkId), text(body.decision)));
     case "POST check/start":
       return run(room, meeting.startCheck(name));
-    case "POST check/compare":
-      return run(room, meeting.compareNow(name));
     case "POST table/start":
       return run(room, meeting.table.start(name, text(body.threadId)));
     case "POST table/speak":
@@ -168,6 +166,10 @@ export async function roomAction(name: string, key: string, action: string, body
       return acknowledge;
     case "POST check/cancel":
       meeting.cancelCheck(name, text(body.checkId));
+      save(room);
+      return acknowledge;
+    case "POST check/delete":
+      meeting.deleteCheck(name, text(body.checkId));
       save(room);
       return acknowledge;
     default:

@@ -22,7 +22,6 @@ export default function CurrentLog({
   flash,
   agreement,
   discussing,
-  isHost,
   act,
 }: {
   discussing: Discussing;
@@ -35,7 +34,6 @@ export default function CurrentLog({
   onOpenGroup: () => void;
   flash: boolean;
   agreement: Agreement | null;
-  isHost: boolean;
   act: Act;
 }) {
   const [scheduling, setScheduling] = useState(false);
@@ -81,7 +79,7 @@ export default function CurrentLog({
         <section className="log-current">
           <h3>Current agreement</h3>
           {agreement && agreement.status !== "cancelled" && agreement.status !== "aligned" ? (
-            <AgreementBox agreement={agreement} isHost={isHost} act={act} />
+            <AgreementBox agreement={agreement} act={act} />
           ) : discussing ? (
             <DiscussionBox discussing={discussing} />
           ) : (
@@ -213,12 +211,10 @@ export function ModeratorTools({ act, checking, onDone }: { act: Act; checking: 
 /** The Moderator's agreement check as everyone sees it. Who answered what is never shown. */
 export function AgreementBox({
   agreement,
-  isHost,
   act,
   inline = false,
 }: {
   agreement: Agreement;
-  isHost: boolean;
   act: Act;
   /** Shown under the Moderator's message in the team chat. */
   inline?: boolean;
@@ -272,14 +268,14 @@ export function AgreementBox({
         <div className="agreement-next">
           <p>
             <strong>Next:</strong> talk it through in the chat. Once you settle, say the final version there and it
-            is checked again{isHost ? ", or revise it below" : ""}.
+            is checked again, or revise it below.
           </p>
         </div>
       ) : (
         <p className="agreement-meta">Saved to the decision log below.</p>
       )}
 
-      {isHost && status !== "aligned" ? (
+      {status !== "aligned" ? (
         revising ? (
           <div className="agreement-revise">
             <textarea
@@ -296,7 +292,10 @@ export function AgreementBox({
                 className="btn primary small"
                 type="button"
                 disabled={busy || !revision.trim() || revision.trim() === agreement.decision}
-                onClick={() => run("check/revise", { checkId: agreement.checkId, decision: revision })}
+                onClick={() => {
+                  if (!window.confirm("이 버튼을 누르면 고친 문장으로 모두에게 투표가 다시 열립니다. 진행하시겠습니까?")) return;
+                  void run("check/revise", { checkId: agreement.checkId, decision: revision });
+                }}
               >
                 Ask everyone again
               </button>
@@ -304,17 +303,15 @@ export function AgreementBox({
           </div>
         ) : (
           <div className="agreement-host">
-            {status === "collecting" && answered >= 2 && answered < askedOf ? (
-              <button className="btn ghost small" type="button" disabled={busy} onClick={() => run("check/compare", {})}>
-                Compare now
-              </button>
-            ) : null}
             {status === "collecting" ? (
               <button
                 className="btn ghost small"
                 type="button"
                 disabled={busy}
-                onClick={() => run("check/cancel", { checkId: agreement.checkId })}
+                onClick={() => {
+                  if (!window.confirm("이 버튼을 누르면 모두에게서 투표가 닫힙니다. 닫으시겠습니까?")) return;
+                  void run("check/cancel", { checkId: agreement.checkId });
+                }}
               >
                 Close check
               </button>

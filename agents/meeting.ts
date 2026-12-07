@@ -247,8 +247,9 @@ export class Meeting {
     await this.runDetect("host_request");
   }
 
+  /** Any member: replace the open proposal with a revised wording and ask everyone again. */
   async reviseCheck(user: string, checkId: string, decision: string): Promise<void> {
-    this.requireHost(user);
+    this.requireUser(user);
     if (!this.check || this.check.id !== checkId) throw new Error("The proposal changed; refresh before revising");
     const revised = decision.trim();
     if (!revised || revised === this.check.decision) throw new Error("Enter a revised proposal");
@@ -257,16 +258,37 @@ export class Meeting {
     await this.openCheck({ decision: revised, ...(await this.frame(user, revised)) }, previous?.id ?? this.check.replaces);
   }
 
-  /** Host only: close the open check without a result (for example a false alarm). */
+  /**
+   * Any member: delete the open check for everyone. Its cards leave every private window, no answers are compared,
+   * and no agents' table or compromise check follows. The Moderator says so in the group chat.
+   */
+  deleteCheck(user: string, checkId: string): void {
+    this.requireUser(user);
+    const check = this.check;
+    if (!check || check.id !== checkId || check.status !== "collecting") throw new Error("This check is not open");
+    check.status = "cancelled";
+    for (const member of this.participants) {
+      const items = this.windows.get(member);
+      if (items) this.windows.set(member, items.filter((i) => !(i.type === "card" && i.card.kind === "understanding_check" && i.card.checkId === checkId)));
+    }
+    this.check = null;
+    this.stage = "ideation";
+    this.discussing = null;
+    const korean = /[\uac00-\ud7a3]/.test(`${check.decision} ${this.group.slice(-20).map((m) => m.text).join(" ")}`);
+    this.moderatorSays(korean ? "투표가 삭제되었습니다." : "The agreement check was deleted.", { type: "check_deleted" });
+    void this.openNextCheck().catch((error) => console.error("[CrossCheck] could not open the next check:", error));
+  }
+
+  /** Any member: close the open check without a result (for example a false alarm). Its cards stay, marked closed. */
   cancelCheck(user: string, checkId: string): void {
-    this.requireHost(user);
+    this.requireUser(user);
     const check = this.check;
     if (!check || check.id !== checkId || check.status !== "collecting") throw new Error("This check is not open");
     check.status = "cancelled";
     this.closeCheckCards(check);
     this.stage = "ideation";
     this.discussing = null;
-    this.moderatorSays("The host closed this agreement check. Carry on.", { type: "check_closed" });
+    this.moderatorSays("This agreement check was closed. Carry on.", { type: "check_closed" });
     void this.openNextCheck().catch((error) => console.error("[CrossCheck] could not open the next check:", error));
   }
 
@@ -299,14 +321,6 @@ export class Meeting {
     if (!question) throw new Error("An angle is required");
     this.moderatorSays(`I asked everyone’s Personal Agent about “${question}”`, { type: "angle_requested" });
     await this.askAboutAngle(question, intent).catch(() => { throw new PersonalAgentUnavailable("Unable to complete the private angle checks. Please retry."); });
-  }
-
-  /** Host only: stop waiting and compare the answers so far. */
-  async compareNow(user: string): Promise<void> {
-    this.requireHost(user);
-    if (!this.checkOpen()) throw new Error("No open check");
-    if (Object.keys(this.check!.answers).length < 2) throw new Error("Need at least two answers");
-    await this.runCompare();
   }
 
   /** Call every few seconds. Handles the rules that depend on time. */
@@ -766,7 +780,7 @@ export class Meeting {
         const message = [
           `Agreement ${check.agreed}/${total}.`,
           res.anonymous_question,
-          "Keep talking here. When the team settles on a version, say it in the chat and I will check it again. The host can also revise the proposal.",
+          "Keep talking here. When the team settles on a version, say it in the chat and I will check it again. Anyone can also revise the proposal.",
         ].filter(Boolean).join(" ");
         this.moderatorSays(message, { type: "agreement_count", agreed: check.agreed, total });
         split = true;
@@ -814,11 +828,6 @@ export class Meeting {
 
   private requireUser(user: string): void {
     if (!this.participants.includes(user)) throw new Error(`${user} has not joined this meeting`);
-  }
-
-  private requireHost(user: string): void {
-    this.requireUser(user);
-    if (user !== this.host) throw new Error("Only the host can do this");
   }
 
   private nextId(prefix: string): string {

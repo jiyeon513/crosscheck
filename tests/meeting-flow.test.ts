@@ -227,14 +227,13 @@ test("re-confirming an agreed decision does not open another check", async () =>
   assert.equal(m.decisions.length, 1);
 });
 
-test("the host can cancel a check; other members cannot", async () => {
+test("any member can close a check; its cards stay, marked closed", async () => {
   const m = room();
   await proposeInChat(m, "Taeho", "Meet every Monday at 7 pm");
-  assert.equal(m.check!.decision, "Meet every Monday at 7 pm");
-  assert.throws(() => m.cancelCheck("Taeho", m.check!.id), /Only the host/);
-  m.cancelCheck("Minsu", m.check!.id);
+  m.cancelCheck("Taeho", m.check!.id);
   assert.equal(m.check!.status, "cancelled");
   assert.equal(openCheckCard(m, "Jiwoo"), undefined);
+  assert.equal(m.group.at(-1)?.note?.type, "check_closed");
 });
 
 test("a revised proposal gets a real question with several readings", async () => {

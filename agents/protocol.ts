@@ -19,6 +19,7 @@ export type ModeratorNote =
   | { type: "angle_requested" }
   | { type: "check_opened"; version: number }
   | { type: "check_closed" }
+  | { type: "check_deleted" }
   | { type: "no_proposal" }
   | { type: "check_queued" }
   /** The Moderator asks whether to revisit an agreed decision. Members answer with buttons. */
