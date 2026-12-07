@@ -69,10 +69,15 @@ test("accounts, meetings, private exports and agreed decisions survive a server 
     const group = await call("POST", "/api/groups", "Minsu", { title: "CS473 · Final project" });
     const chatExport = `/api/groups/${group.code}/private-chats/export`;
     const logExport = `/api/groups/${group.code}/decisions/export`;
-    for (const path of [chatExport, logExport]) {
+    const combinedExport = `/api/groups/${group.code}/export`;
+    for (const path of [combinedExport, chatExport, logExport]) {
       await assert.rejects(call("GET", path, null), { status: 401 });
       await assert.rejects(call("GET", path, "Jiwoo"), { status: 403 });
     }
+    const empty = (await call("GET", combinedExport, "Minsu")).transcript;
+    assert.match(empty, /Team conversation\n\nNo team messages yet\./);
+    assert.match(empty, /Personal Agent conversation · Minsu\n\nNo saved private messages\./);
+    assert.match(empty, /Decision log\n\nNo decisions recorded yet\./);
     await assert.rejects(call("GET", `/api/groups/${group.code}`, "Jiwoo"), /Join this group/);
     await call("POST", "/api/groups/join", "Jiwoo", { code: group.code.toUpperCase() });
     await call("POST", "/api/groups/join", "Taeho", { code: group.code });
@@ -142,6 +147,9 @@ test("accounts, meetings, private exports and agreed decisions survive a server 
 
     const turns = (await view("Taeho")).private.filter((i: Json) => i.type !== "card");
     const otherRoom = (await call("POST", "/api/rooms/join", "Taeho", { code: group.code })).roomKey;
+    const newMeetingView = await call("GET", `/api/rooms/${otherRoom}/view`, "Taeho");
+    assert.deepEqual(newMeetingView.private, []);
+    assert.ok(newMeetingView.group.some((message: Json) => message.text === settled));
     await call("POST", `/api/rooms/${otherRoom}/private`, "Taeho", { text: "A separate general-room note." });
     await act("Minsu", "private", { text: "Minsu's private timing note." });
 
@@ -164,6 +172,25 @@ test("accounts, meetings, private exports and agreed decisions survive a server 
     assert.match(logText, /Agreed: 3\/3/);
     assert.match(logText, /Edited by Taeho/);
     assert.ok(!logText.includes(turns[0].text));
+
+    const combined = (await call("GET", combinedExport, "Taeho")).transcript as string;
+    const [team, personalAndLog] = combined.split("\n\nPersonal Agent conversation · Taeho\n\n");
+    const [personal, log] = personalAndLog.split("\n\nDecision log\n\n");
+    assert.match(team, /Team conversation/);
+    assert.match(team, /\] Anonymous\nWi-Fi counts could measure crowding\./);
+    assert.match(team, /\] Jiwoo\nReplying to Anonymous: Wi-Fi counts could measure crowding\.\nYes!/);
+    assert.ok(team.includes(settled) && !team.includes(turns[0].text));
+    assert.ok(personal.includes(turns[0].text) && personal.includes(turns[1].text));
+    assert.match(personal, /Topic meeting[\s\S]+General chat[\s\S]+separate general-room note/);
+    assert.ok(log.includes(statement) && log.includes(detail.decisions[0].text));
+    assert.match(log, /Agreed: 3\/3/);
+    assert.doesNotMatch(combined, /Minsu's private timing note/);
+    const asMinsu = (await call("GET", combinedExport + "?user=Taeho", "Minsu")).transcript;
+    assert.match(asMinsu, /Minsu's private timing note/);
+    assert.ok(!asMinsu.includes(turns[0].text));
+    const asJiwoo = (await call("GET", combinedExport, "Jiwoo")).transcript;
+    assert.match(asJiwoo, /No saved private messages\./);
+    assert.ok(asJiwoo.includes(settled) && asJiwoo.includes(detail.decisions[0].text));
 
     await call("POST", "/api/rooms/join", "Taeho", { code: group.code, meetingId: meeting.id });
     const restored = await view("Taeho");
@@ -194,6 +221,16 @@ test("accounts, meetings, private exports and agreed decisions survive a server 
     const both = (await call("GET", logExport, "Jiwoo")).transcript;
     assert.match(both, /Replaces: #1/);
     assert.match(both, /Replaced by: #2/);
+
+    // A group's full export extends past the room's public context window and the former 500-line cap.
+    const archive = await call("POST", "/api/groups", "Taeho", { title: "Archive" });
+    for (let i = 0; i <= 500; i++) {
+      store.appendChat(archive.code, { id: String(i), at: i, author: "Taeho", kind: "user", text: `Archive line ${i}.` });
+    }
+    const full = (await call("GET", `/api/groups/${archive.code}/export`, "Taeho")).transcript;
+    assert.match(full, /Archive line 0\.[\s\S]*Archive line 500\./);
+    assert.equal(full.match(/Archive line /g)?.length, 501);
+    assert.doesNotMatch(full, /Wi-Fi counts|separate general-room note|Agreed: 3\/3/);
   } finally {
     enableFixtureModels();
     await new Promise<void>((resolve) => server.close(() => resolve()));

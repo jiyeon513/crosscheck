@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ModeratorIcon } from "./icons";
 import { ActivityIcon } from "./moderatorActivity";
-import { ExportButton } from "./ExportButton";
 import type { RoomView } from "./api";
 import { formatMeetingTime, meetingStatus, type Decision, type Meeting, type MeetingStatus } from "./model";
 
@@ -14,7 +13,6 @@ type Act = (action: string, body: object) => Promise<void>;
  * Only the Moderator adds decisions (after everyone agrees); members can fix the wording.
  */
 export default function CurrentLog({
-  code,
   meeting,
   decisions,
   open,
@@ -27,7 +25,6 @@ export default function CurrentLog({
   discussing,
   act,
 }: {
-  code: string;
   discussing: Discussing;
   meeting: Meeting | null;
   decisions: Decision[];
@@ -119,7 +116,6 @@ export default function CurrentLog({
         </section>
       </div>
 
-      <ExportButton code={code} kind="decisions" />
       <button className="past-link" type="button" onClick={onOpenGroup}>
         Schedule & past decision logs ›
       </button>

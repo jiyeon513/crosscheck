@@ -65,8 +65,6 @@ type Data = {
   files: Record<string, FileRecord>; // key: file id
 };
 
-const CHAT_LIMIT = 500;
-
 function empty(): Data {
   return { users: {}, sessions: {}, groups: {}, meetings: [], decisions: [], chats: {}, privateChats: {}, opened: {}, files: {} };
 }
@@ -121,7 +119,6 @@ class Store {
   appendChat(code: string, record: ChatRecord) {
     const list = (this.data.chats[code] ??= []);
     list.push(record);
-    if (list.length > CHAT_LIMIT) list.splice(0, list.length - CHAT_LIMIT);
     this.save();
   }
 

@@ -89,8 +89,7 @@ export const api = {
   createGroup: (title: string) => request<Group>("POST", "/api/groups", { title }),
   joinGroup: (code: string) => request<Group>("POST", "/api/groups/join", { code }),
   group: (code: string) => request<GroupDetail>("GET", `/api/groups/${code}`),
-  exportText: (code: string, kind: "private-chats" | "decisions") =>
-    request<{ transcript: string }>("GET", `/api/groups/${code}/${kind}/export`),
+  exportChat: (code: string) => request<{ transcript: string }>("GET", `/api/groups/${code}/export`),
   scheduleMeeting: (code: string, title: string, startsAt: string) =>
     request<Meeting>("POST", `/api/groups/${code}/meetings`, { title, startsAt }),
   editDecision: (code: string, id: string, text: string) =>

@@ -149,7 +149,7 @@ npm run check -- --all
 ## Limits
 
 - Each completed Personal Agent conversation turn is saved in `DATA_DIR` for its group, meeting and account. Rejoining the same meeting restores the messages for the participant and their agent. Cards and open checks last for the running room.
-- The server saves each agreed decision and its agreement count before announcing it. The decision log keeps the original wording, the latest edited wording and links to any replacement decisions. **Export group log** in the room's Decision log or on the group page downloads the group's decision history as a text file.
-- In the Personal Agent panel, **Export my chats** downloads a UTF-8 text file containing your messages and replies across this group's meetings, with timestamps and attachment names. The downloaded copy survives a Render free-service reset. Retaining the server copy across redeployments requires persistent storage for `DATA_DIR`.
+- The server saves each agreed decision and its agreement count before announcing it. The decision log keeps the original wording, the latest edited wording and links to any replacement decisions.
+- **Export chat** in the room header downloads one UTF-8 text file across the group's meetings. It includes the saved team conversation, the signed-in member's Personal Agent questions and replies, and the decision log. Messages include timestamps and attachment names. The downloaded copy survives a Render free-service reset. Retaining the server copy across redeployments requires persistent storage for `DATA_DIR`.
 - Data is one JSON file, which suits a class project; use a database for more users.
 - Language handling distinguishes Korean and English only.

@@ -11,7 +11,6 @@ import type {
   UnderstandingCheckCard,
 } from "../agents/protocol";
 import type { RoomView } from "./api";
-import { ExportButton } from "./ExportButton";
 import { TableDrafts } from "./AgentsTable";
 import { isUnsure } from "./model";
 import { ReplyText } from "./PrivateReply";
@@ -31,7 +30,8 @@ type Local = PrivateMessage | FailedSend;
 
 export default function PrivateWindow({
   me,
-  code,
+  sending,
+  setSending,
   view,
   act,
   reference,
@@ -42,7 +42,8 @@ export default function PrivateWindow({
   onDragState,
 }: {
   me: string;
-  code: string;
+  sending: boolean;
+  setSending: (sending: boolean) => void;
   view: RoomView | null;
   act: Act;
   reference: AgentReference | null;
@@ -54,7 +55,6 @@ export default function PrivateWindow({
 }) {
   const [draft, setDraft] = useState("");
   const files = useAttachments();
-  const [sending, setSending] = useState(false);
   const [local, setLocal] = useState<Local[]>([]);
   const end = useRef<HTMLDivElement | null>(null);
   const items = view?.private ?? [];
@@ -112,7 +112,6 @@ export default function PrivateWindow({
             <p>Only you can see this</p>
           </div>
         </div>
-        <ExportButton code={code} kind="private-chats" disabled={typing} />
       </header>
       <div
         className={["panel-stream", active ? "drop-target" : "", over ? "over" : ""].filter(Boolean).join(" ")}
