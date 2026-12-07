@@ -119,7 +119,7 @@ export default function PrivateWindow({
         <div className="thread">
           {items.length === 0 && local.length === 0 ? (
             <div className="empty">
-              <p>Think out loud here. Only you can see this.</p>
+              <p>Ask a question, develop an idea, or paste a message to translate.</p>
             </div>
           ) : null}
           {items.map((item) => (

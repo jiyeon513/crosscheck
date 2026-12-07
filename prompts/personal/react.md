@@ -6,4 +6,6 @@ For grounded provide nudge explaining the connection to the owner, and draft con
 
 Never suggest that the owner restate, reinforce or defend a position they have already posted in the group, and never push the owner to argue against a teammate. Only suggest a contribution that adds something new to the discussion. When the newMessage is a reaction, agreement or small talk, choose none.
 
+For each grounded suggestion, quote the shortest exact passage that still expresses the specific idea. If a message contains two ideas, cite only the one the draft uses. Compare the idea with the drafts in recentSuggestions: skip a paraphrase of an earlier contribution, but a distinct idea from the same message can still be useful.
+
 Write nudge in reply_language (the language the owner writes in). Write draft in draft_language (the language the team uses in the group chat), because the owner posts it there. Follow both even if the meeting records are in another language.

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { useFixtureGenerator } from "../agents/llm";
 import { Meeting } from "../agents/meeting";
 import * as personal from "../agents/personal";
-import { TEAM_QUESTION_NOTICE, type Card } from "../agents/protocol";
+import { TEAM_QUESTION_NOTICE, type Card, type ShareSuggestionCard } from "../agents/protocol";
 import { enableFixtureModels, fixtureResponse } from "./mocks";
 
 enableFixtureModels();
@@ -328,6 +328,47 @@ test("a team invitation relays its original message privately, once per relevant
   assert.equal(cards(m, "Taeho").filter(c => c.kind === "share_suggestion" && c.source === "group_question").length, 1);
 });
 
+test("different ideas in one private note get separate cards, but a reworded idea stays quiet", async () => {
+  const meeting = room();
+  const wait = "show the usual wait time";
+  const seats = "show how many seats are empty";
+  const waitDraft = "Could the menu show typical waiting times?";
+  const seatDraft = "Could we show available seats at each cafeteria?";
+  await meeting.sendPrivateMessage("Taeho", `We could ${wait}. We could also ${seats}.`);
+  const note = meeting.view("Taeho").private.find(item => item.type === "user")!;
+  const suggestions = () => cards(meeting, "Taeho").filter((c): c is ShareSuggestionCard => c.kind === "share_suggestion" && c.source !== "chat");
+  let quote = wait;
+  let draft = waitDraft;
+  useFixtureGenerator((prompt, context) => {
+    if (prompt === "personal/react" || prompt === "personal/angle_reply") {
+      return { kind: "grounded", nudge: "You mentioned something relevant.", draft, evidence: [{ id: note.id, quote }] };
+    }
+    return fixtureResponse(prompt, context);
+  });
+  try {
+    await meeting.postGroupMessage("Minsu", "We have space beside the cafeteria menus.");
+    const [first] = suggestions();
+    assert.equal(first?.source, "react");
+    meeting.dismissCard("Taeho", first.id);
+
+    quote = seats;
+    draft = seatDraft;
+    await meeting.requestAngle("Minsu", "Finding a place to sit", "find_contribution");
+    assert.deepEqual(suggestions().map(c => c.draft), [waitDraft, seatDraft]);
+
+    quote = wait + ".";
+    draft = "Let's display how long lunch service normally takes.";
+    await meeting.requestAngle("Minsu", "Predicting queues", "find_contribution");
+    assert.deepEqual(suggestions().map(c => c.draft), [waitDraft, seatDraft]);
+    for (const user of ["Minsu", "Jiwoo"]) {
+      const view = JSON.stringify(meeting.view(user));
+      assert.ok(!view.includes(waitDraft) && !view.includes(seatDraft) && !view.includes(note.id));
+    }
+  } finally {
+    enableFixtureModels();
+  }
+});
+
 test("a lead-in to a pitch and a question appearing only in a quoted reply cannot trigger a relay", async () => {
   const m = room();
   let citation = "We need an idea.";
@@ -424,6 +465,39 @@ test("a reply in the wrong language is asked for once more", async () => {
   assert.match(res.reply, /슬라이드/);
   assert.equal(personal.isInLanguage("지연 said Friday works for the team.", "English"), true);
   assert.equal(personal.isInLanguage("Friday로 하면 좋겠어요, 다들 괜찮죠?", "Korean"), true);
+});
+
+test("translating a selected message stays private; a requested English draft can be edited before sharing", async () => {
+  const m = room();
+  const source = "금요일에는 식당이 두 시에 문을 닫아요.";
+  const translation = "The cafeteria closes at two on Fridays.";
+  const edited = "On Fridays the cafeteria closes at 2 p.m.";
+  await m.postGroupMessage("Minsu", source);
+  const messageId = m.group.find(line => line.text === source)!.id;
+  useFixtureGenerator((prompt, context) => {
+    if (prompt !== "personal/chat") return fixtureResponse(prompt, context);
+    const { message, reference } = context as { message: string; reference: { text: string } };
+    assert.equal(reference.text, source);
+    return {
+      reply_mode: message.includes("공유") ? "translation_draft" : "translation", reply: translation,
+      share_draft: "Unrequested alternate wording", concern: null,
+    };
+  });
+  try {
+    await m.sendPrivateMessage("Taeho", "이 메시지 영어로 번역해줘.", { groupMessageId: messageId });
+    assert.ok(m.view("Taeho").private.some(i => i.type === "agent" && i.text === translation));
+    assert.equal(cards(m, "Taeho").length, 0);
+    await m.sendPrivateMessage("Taeho", "팀에 공유할 영어 초안으로 번역해줘.", { groupMessageId: messageId });
+    const [draft] = cards(m, "Taeho");
+    assert.ok(draft?.kind === "share_suggestion");
+    assert.equal(draft.draft, translation);
+    assert.ok(!JSON.stringify(m.view("Jiwoo")).includes(translation));
+    await m.shareCard("Taeho", draft.id, edited, "anonymous");
+    assert.ok(m.group.some(line => line.author === "Anonymous" && line.text === edited));
+    assert.ok(!m.group.some(line => line.text === translation));
+  } finally {
+    enableFixtureModels();
+  }
 });
 
 /** Scripted Moderator for the revisit tests: decisions, challenges and comparisons by keyword. */

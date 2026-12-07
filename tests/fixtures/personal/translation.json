@@ -1,0 +1,49 @@
+[
+  {
+    "id": "translation_korean_to_english",
+    "fn": "personal.chat",
+    "mock": "skip",
+    "note": "Translate the full Korean sentence privately, including the exception and time.",
+    "input": {
+      "user": "Taeho", "goal": "Plan a campus meeting", "stage": "ideation",
+      "group": [], "privateHistory": [],
+      "message": "이 문장 영어로 번역해줘. 금요일에는 도서관이 오후 6시가 아니라 오후 4시에 닫아요."
+    },
+    "expect": {
+      "reply": { "includes_each": [["friday"], ["library"], ["4", "four"], ["6", "six"]], "not_includes_any": ["도서관"] },
+      "share_draft": { "is_null": true }, "concern": { "is_null": true }
+    }
+  },
+  {
+    "id": "translation_japanese_reference",
+    "fn": "personal.chat",
+    "mock": "skip",
+    "note": "The request is in Japanese and the source is a selected group message.",
+    "input": {
+      "user": "Mina", "goal": "Arrange a meeting", "stage": "agreement",
+      "group": [{ "id": "msg_source", "author": "Yui", "text": "明日の会議は図書館の二階です。" }], "privateHistory": [],
+      "reference": { "id": "msg_source", "kind": "user", "author": "Yui", "text": "明日の会議は図書館の二階です。", "at": 1 },
+      "message": "このメッセージを英語に訳して。"
+    },
+    "expect": {
+      "reply": { "includes_each": [["tomorrow"], ["library"], ["second floor", "2nd floor"]] },
+      "share_draft": { "is_null": true }, "concern": { "is_null": true }
+    }
+  },
+  {
+    "id": "translation_spanish_draft",
+    "fn": "personal.chat",
+    "mock": "skip",
+    "note": "An explicit request for an English team draft takes precedence over the Korean group language.",
+    "input": {
+      "user": "Ana", "goal": "Coordinate a study", "stage": "ideation",
+      "group": [{ "author": "Min", "text": "이번 주 계획을 알려주세요." }], "privateHistory": [],
+      "message": "Tradúceme esto al inglés y prepárame un borrador para compartir con el equipo: Podemos entrevistar a tres estudiantes el lunes."
+    },
+    "expect": {
+      "reply": { "includes_each": [["interview"], ["three", "3"], ["monday"]] },
+      "share_draft": { "includes_each": [["interview"], ["three", "3"], ["monday"]] },
+      "concern": { "is_null": true }
+    }
+  }
+]
