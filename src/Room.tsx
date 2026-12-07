@@ -30,6 +30,7 @@ import { useTeamTyping } from "./useTeamTyping";
 import { TableBelowChat } from "./AgentsTable";
 import { ChatTimeline } from "./ChatTimeline";
 import { ChatWorkspace } from "./ChatWorkspace";
+import { useChatTextSize } from "./useChatTextSize";
 import { ExportButton } from "./ExportButton";
 import { bubbleKey, newSendId, useOutgoingChat } from "./useOutgoingChat";
 
@@ -40,6 +41,7 @@ const LOG_OPEN_KEY = "crosscheck.logOpen.v2";
 const GROUP_POLL_MS = 20_000;
 
 export default function Room({ code, me, onBack }: { code: string; me: string; onBack: () => void }) {
+  const teamTextSize = useChatTextSize("team");
   const [detail, setDetail] = useState<GroupDetail | null>(null);
   const [teamDraft, setTeamDraft] = useState("");
   const [teamQuote, setTeamQuote] = useState<Quote | null>(null);
@@ -255,13 +257,14 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
         <p className="status-bar warn">Agents are off: the server has no OPENROUTER_API_KEY.</p>
       ) : null}
       <ChatWorkspace team={
-        <section id="team-chat-panel" className="chat-panel team-panel">
+        <section id="team-chat-panel" className="chat-panel team-panel" style={teamTextSize.style}>
           <header className="panel-head">
             <div>
               <h2>Team conversation</h2>
               <p>{current ? `${current.title} · ` : ""}Moderator is listening</p>
             </div>
             <div className="team-head-actions">
+              {teamTextSize.controls}
               <People people={people} />
               <button
                 className={[
@@ -341,6 +344,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
             </div>
             <Composer
               tone="team"
+              textSize={teamTextSize.percent}
               active={dragging !== null}
               zone={dropZone("team")}
               over={over === "team"}

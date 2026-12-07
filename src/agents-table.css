@@ -9,7 +9,7 @@
   border-left: 3px solid var(--mod);
   border-radius: 12px;
   background: var(--mod-soft);
-  font-size: 13px;
+  font-size: calc(13px * var(--chat-scale, 1));
   animation: pop 0.18s ease-out;
 }
 .agents-table.bridged {
@@ -86,7 +86,7 @@
   padding: 7px 10px;
   border: 1px dashed var(--agent-line);
   border-radius: 10px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--chat-scale, 1));
   color: var(--ink-2);
 }
 .at-said summary {
@@ -207,12 +207,12 @@
 }
 .at-text-main {
   color: var(--ink);
-  font-size: 14px;
+  font-size: calc(14px * var(--chat-scale, 1));
   font-weight: 600;
   line-height: 1.45;
 }
 .at-card.earlier .at-text-main {
-  font-size: 13px;
+  font-size: calc(13px * var(--chat-scale, 1));
 }
 .at-votes {
   display: flex;
@@ -270,7 +270,7 @@
 }
 .at-edit-text {
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: calc(13px * var(--chat-scale, 1));
 }
 .at-edit-text b {
   color: var(--log);
@@ -290,7 +290,7 @@
 }
 .at-next {
   color: var(--brand);
-  font-size: 13px;
+  font-size: calc(13px * var(--chat-scale, 1));
   font-weight: 600;
 }
 .at-next.stuck {
@@ -361,7 +361,7 @@
 .at-why-more p {
   margin: 0;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--chat-scale, 1));
 }
 .at-said .at-log {
   display: grid;
@@ -400,7 +400,7 @@
   display: grid;
   gap: 3px;
   margin: 0 0 4px 27px;
-  font-size: 12px;
+  font-size: calc(12px * var(--chat-scale, 1));
 }
 .at-log-more p {
   margin: 0;

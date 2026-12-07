@@ -215,6 +215,7 @@ export function joinDraft(current: string, text: string) {
 
 export function Composer({
   tone,
+  textSize,
   active,
   over,
   zone,
@@ -237,6 +238,7 @@ export function Composer({
   /** Extra buttons on the left of the input, after "+". */
   leading?: ReactNode;
   tone: "team" | "agent";
+  textSize: number;
   active: boolean;
   over: boolean;
   zone: Zone;
@@ -270,6 +272,7 @@ export function Composer({
         {leading}
         <form className="composer-message" onSubmit={onSubmit}>
           <GrowingInput
+            textSize={textSize}
             value={value}
             onChange={onChange}
             placeholder={over ? dropLabel : quote ? quotePlaceholder : placeholder}
@@ -289,11 +292,13 @@ export function Composer({
  * Enter sends, Shift+Enter adds a line; Enter while composing Korean/Japanese text is left alone.
  */
 export function GrowingInput({
+  textSize,
   value,
   onChange,
   placeholder,
   label,
 }: {
+  textSize: number;
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
@@ -306,7 +311,7 @@ export function GrowingInput({
     if (!box) return;
     box.style.height = "auto";
     box.style.height = `${Math.min(box.scrollHeight, 132)}px`;
-  }, [value]);
+  }, [value, textSize]);
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLTextAreaElement>) {
     if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
