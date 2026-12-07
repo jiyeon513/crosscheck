@@ -17,6 +17,7 @@ import { ReplyText } from "./PrivateReply";
 import { AttachmentList, Composer, Typing, messageDrag, joinDraft, pasteToDraft, useAttachments, type Source, type Zone } from "./chatParts";
 import { AgentIcon, FileIcon } from "./icons";
 import { ChatTimeline, MessageTime } from "./ChatTimeline";
+import { Avatar } from "./ui";
 
 /** What the next private message refers to. */
 export type AgentReference =
@@ -218,10 +219,10 @@ function PrivateNote({ type, author, at, text, attachments, onDragState }: {
   return (
     <article className={`private-note ${type}`} {...messageDrag(mine ? "user" : "agent", author, text, onDragState)}>
       <header className="private-byline">
+        {mine ? <Avatar name={author} size="sm" /> : <span className="private-speaker"><AgentIcon size={15} /></span>}
         <strong>{mine ? "You" : failed ? "Agent unavailable" : "Personal Agent"}</strong>
         <MessageTime at={at} />
       </header>
-      {!mine && <span className="private-speaker"><AgentIcon size={16} /></span>}
       <div className="private-bubble">
         {type === "agent" ? <ReplyText text={text} /> : text && <p className="private-text">{text}</p>}
         {attachments?.length ? <AttachmentList items={attachments} /> : null}

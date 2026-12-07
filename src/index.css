@@ -794,40 +794,30 @@ input:focus {
 }
 
 .agent-panel .thread {
-  gap: 14px;
+  gap: 18px;
 }
 
 .private-note {
+  --thought-fill: var(--surface);
   display: grid;
   align-self: flex-start;
-  row-gap: 4px;
+  row-gap: 10px;
   min-width: 0;
-  max-width: min(96%, 64ch);
+  max-width: min(94%, 60ch);
   overflow-wrap: anywhere;
   cursor: grab;
 }
 
 .private-note.user {
+  --thought-fill: var(--agent-soft);
   align-self: flex-end;
-  max-width: min(88%, 58ch);
-}
-
-.private-note:not(.user) {
-  grid-template-columns: 24px minmax(0, 1fr);
-  column-gap: 18px;
-}
-
-.private-note:not(.user) > .private-byline,
-.private-note:not(.user) > .private-bubble {
-  grid-column: 2;
 }
 
 .private-speaker {
-  grid-area: 2 / 1;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--agent-soft);
   color: var(--agent);
@@ -835,44 +825,66 @@ input:focus {
 
 .private-bubble {
   position: relative;
+  justify-self: start;
   min-width: 0;
-  padding: 9px 15px;
-  border: 1px solid var(--agent-line);
+  max-width: calc(100% - 22px);
+  margin-inline-start: 22px;
+  padding: 11px 17px;
   border-radius: 22px;
-  background: var(--surface);
+  background: var(--thought-fill);
+  color: var(--ink);
 }
 
-/* Two still circles lead from the thought bubble back to its speaker. */
-.private-note.agent .private-bubble::before,
-.private-note.agent .private-bubble::after {
+.private-note.agent .private-bubble {
+  box-shadow: 0 0 0 1px var(--agent-line);
+}
+
+/* Trace the top of the crest so the outline follows the cloud. */
+.private-note.agent .private-bubble::before {
+  filter: drop-shadow(0 -1px 0 var(--agent-line));
+}
+
+/* A low, scalloped crest and two dots turn toward the speaker on either side. */
+.private-note:not(.failed) .private-bubble::before,
+.private-note:not(.failed) .private-bubble::after {
   content: "";
   position: absolute;
-  box-sizing: border-box;
-  border: 1px solid var(--agent-line);
-  border-radius: 50%;
-  background: inherit;
   pointer-events: none;
 }
 
-.private-note.agent .private-bubble::before {
-  inset-inline-start: -10px;
-  top: 13px;
-  width: 9px;
-  height: 9px;
+.private-bubble::before {
+  inset-inline-start: 9px;
+  top: -8px;
+  width: min(68px, 65%);
+  height: 12px;
+  background:
+    radial-gradient(ellipse 29% 110% at 31% 116%, var(--thought-fill) 96%, transparent 100%),
+    radial-gradient(ellipse 24% 90% at 72% 122%, var(--thought-fill) 96%, transparent 100%);
 }
 
-.private-note.agent .private-bubble::after {
-  inset-inline-start: -17px;
-  top: 7px;
-  width: 5px;
-  height: 5px;
+.private-bubble::after {
+  inset-inline-start: -19px;
+  top: -9px;
+  width: 20px;
+  height: 20px;
+  background:
+    radial-gradient(circle at 14px 14px, var(--thought-fill) 3px, var(--agent-line) 3.5px 4px, transparent 4.8px),
+    radial-gradient(circle at 6px 5px, var(--thought-fill) 1px, var(--agent-line) 1.5px 2px, transparent 2.8px);
 }
 
 .private-note.user .private-bubble {
-  background: var(--agent-soft);
-  border-color: transparent;
-  border-start-end-radius: 6px;
+  justify-self: end;
+  margin-inline: 0 22px;
 }
+
+.private-note.user .private-bubble::before,
+.private-note.user .private-bubble::after {
+  inset-inline-start: auto;
+  transform: scaleX(-1);
+}
+
+.private-note.user .private-bubble::before { inset-inline-end: 9px; }
+.private-note.user .private-bubble::after { inset-inline-end: -19px; }
 
 .private-byline {
   display: flex;
@@ -885,21 +897,26 @@ input:focus {
 }
 
 .private-note .private-byline {
-  margin: 0 3px;
+  margin: 0;
   gap: 6px;
 }
 
 .private-note.user .private-byline {
-  justify-content: flex-end;
+  flex-direction: row-reverse;
   color: var(--ink-3);
+}
+
+.private-note.user .private-byline .avatar {
+  color: var(--agent);
+  background: var(--agent-soft);
 }
 
 .private-note.user .bubble-files { justify-content: flex-end; }
 .private-note .bubble-file, .private-note .bubble-image, .private-note .bubble-image img { max-width: 100%; }
 
 .private-note.failed .private-bubble {
-  border-color: #fecdca;
-  border-style: dashed;
+  border: 1px dashed #fecdca;
+  background: var(--surface);
 }
 
 .private-note.failed .private-byline { color: var(--danger); }
