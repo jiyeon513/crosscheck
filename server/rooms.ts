@@ -164,6 +164,8 @@ export async function roomAction(name: string, key: string, action: string, body
       meeting.answerRevisit(name, text(body.recordId), body.reopen);
       save(room);
       return acknowledge;
+    case "POST check/compare":
+      return run(room, meeting.compareNow(name));
     case "POST check/cancel":
       meeting.cancelCheck(name, text(body.checkId));
       save(room);

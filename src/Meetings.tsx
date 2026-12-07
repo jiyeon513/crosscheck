@@ -303,6 +303,19 @@ export function AgreementBox({
           </div>
         ) : (
           <div className="agreement-host">
+            {status === "collecting" && answered >= 2 && answered < askedOf ? (
+              <button
+                className="btn ghost small"
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (!window.confirm("이 버튼을 누르면 아직 답하지 않은 사람을 기다리지 않고, 지금까지의 답으로 바로 비교합니다. 진행하시겠습니까?")) return;
+                  void run("check/compare", {});
+                }}
+              >
+                Compare now
+              </button>
+            ) : null}
             {status === "collecting" ? (
               <button
                 className="btn ghost small"

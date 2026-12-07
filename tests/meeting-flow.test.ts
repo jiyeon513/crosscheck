@@ -236,6 +236,17 @@ test("any member can close a check; its cards stay, marked closed", async () => 
   assert.equal(m.group.at(-1)?.note?.type, "check_closed");
 });
 
+test("any member can compare the answers so far once two have answered", async () => {
+  const m = room();
+  await proposeInChat(m, "Taeho", "Meet every Monday at 7 pm");
+  const id = m.check!.id;
+  await m.answerCheck("Taeho", id, "Exactly as written", true);
+  await assert.rejects(m.compareNow("Jiwoo"), /two answers/);
+  await m.answerCheck("Jiwoo", id, "Exactly as written", true);
+  await m.compareNow("Jiwoo");
+  assert.notEqual(m.check!.status, "collecting");
+});
+
 test("a revised proposal gets a real question with several readings", async () => {
   const m = room();
   await m.postGroupMessage("Minsu", "Let's go with crowding prediction.");

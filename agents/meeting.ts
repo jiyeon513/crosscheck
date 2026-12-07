@@ -323,6 +323,14 @@ export class Meeting {
     await this.askAboutAngle(question, intent).catch(() => { throw new PersonalAgentUnavailable("Unable to complete the private angle checks. Please retry."); });
   }
 
+  /** Any member: stop waiting and compare the answers so far. */
+  async compareNow(user: string): Promise<void> {
+    this.requireUser(user);
+    if (!this.checkOpen()) throw new Error("No open check");
+    if (Object.keys(this.check!.answers).length < 2) throw new Error("Need at least two answers");
+    await this.runCompare();
+  }
+
   /** Call every few seconds. Handles the rules that depend on time. */
   async tick(): Promise<void> {
     const t = this.now();
