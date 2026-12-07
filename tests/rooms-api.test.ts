@@ -98,10 +98,14 @@ test("accounts, meetings, private exports and agreed decisions survive a server 
 
     // Taeho thinks privately. Jiwoo asks the Moderator about a missing angle (any member can);
     // only Taeho's agent finds a related note, so only Taeho gets a suggestion. He shares it anonymously.
-    await act("Taeho", "private", { text: "I found that campus Wi-Fi access counts are public." });
-    await act("Jiwoo", "group", { text: "What about predicting how crowded the cafeteria gets?" });
+    const privateSend = "1".repeat(32), groupSend = "2".repeat(32);
+    await act("Taeho", "private", { text: "I found that campus Wi-Fi access counts are public.", clientId: privateSend });
+    await act("Jiwoo", "group", { text: "What about predicting how crowded the cafeteria gets?", clientId: groupSend });
     await act("Jiwoo", "angle", { angle: "using real campus data" });
     const taeho = await until(() => view("Taeho"), (v) => cards(v).some((c) => c.kind === "share_suggestion"));
+    assert.equal(taeho.private.filter((m: Json) => m.type === "user" && m.clientId === privateSend).length, 1);
+    assert.equal(taeho.group.filter((m: Json) => m.clientId === groupSend).length, 1);
+    assert.ok(!JSON.stringify(await view("Jiwoo")).includes(privateSend));
     assert.equal(cards(await view("Jiwoo")).some((c) => c.kind === "share_suggestion"), false);
     const suggestion = cards(taeho).find((c) => c.kind === "share_suggestion")!;
     await act("Taeho", "share", { cardId: suggestion.id, text: "Wi-Fi counts could measure crowding.", mode: "anonymous" });
@@ -194,6 +198,7 @@ test("accounts, meetings, private exports and agreed decisions survive a server 
 
     await call("POST", "/api/rooms/join", "Taeho", { code: group.code, meetingId: meeting.id });
     const restored = await view("Taeho");
+    assert.equal(restored.group.filter((m: Json) => m.clientId === groupSend).length, 1);
     assert.deepEqual(restored.private, turns);
     assert.deepEqual(restored.log, detail.decisions);
     assert.equal(restored.decisions[0].id, detail.decisions[0].id);

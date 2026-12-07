@@ -154,17 +154,18 @@ export class Meeting {
 
   /** A participant posts in the group chat, optionally replying to (quoting) an earlier message. */
   async postGroupMessage(
-    user: string, text: string, options: { quote?: Quote; attachments?: Attachment[] } = {},
+    user: string, text: string, options: { quote?: Quote; attachments?: Attachment[]; clientId?: string } = {},
   ): Promise<void> {
     this.requireUser(user);
     if (!text.trim() && !options.attachments?.length) throw new Error("Empty message");
-    await this.publish(user, text, false, options.quote, options.attachments);
+    await this.publish(user, text, false, options.quote, options.attachments, options.clientId);
   }
 
   private async publish(
-    user: string, body: string, anonymous: boolean, quote?: Quote, attachments?: Attachment[],
+    user: string, body: string, anonymous: boolean, quote?: Quote, attachments?: Attachment[], clientId?: string,
   ): Promise<void> {
     const msg = this.addGroup(anonymous ? "Anonymous" : user, "user", body);
+    if (clientId) msg.clientId = clientId;
     if (anonymous) msg.anonymous = true;
     if (quote?.text?.trim()) msg.quote = { author: quote.author || "Someone", text: quote.text.trim() };
     if (attachments?.length) msg.attachments = attachments;
@@ -175,7 +176,7 @@ export class Meeting {
 
   /** A participant talks to their own agent (Task 1). Only that agent is called. */
   async sendPrivateMessage(user: string, text: string, options: {
-    cardId?: string; groupMessageId?: string; intent?: "invite_brainstorm"; attachments?: Attachment[];
+    cardId?: string; groupMessageId?: string; intent?: "invite_brainstorm"; attachments?: Attachment[]; clientId?: string;
   } = {}): Promise<void> {
     this.requireUser(user);
     const body = text.trim();
@@ -208,7 +209,8 @@ export class Meeting {
       // Keep the exchange even if a new version opened meanwhile; a concern then belongs to the current check.
       const current = this.checkOpen() ? this.check!.id : undefined;
       const exchange: PrivateMessage[] = [
-        { id: messageId, at: sentAt, type: "user", text: body, ...(attachments ? { attachments } : {}) },
+        { id: messageId, at: sentAt, type: "user", text: body, ...(attachments ? { attachments } : {}),
+          ...(options.clientId ? { clientId: options.clientId } : {}) },
         { id: this.nextId("p"), at: this.now(), type: "agent", text: res.reply },
       ];
       this.privateChat?.append(user, exchange);

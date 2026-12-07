@@ -34,6 +34,8 @@ export type ModeratorNote =
 
 export type GroupMessage = {
   id: string;
+  /** Correlates a composer's optimistic bubble with its server-assigned id. */
+  clientId?: string;
   author: string; // participant name, or "Moderator"
   kind: "user" | "moderator";
   text: string;
@@ -103,7 +105,7 @@ export type ConcernCard = DraftReview & {
 
 export type Card = ShareSuggestionCard | UnderstandingCheckCard | ConcernCard;
 
-export type PrivateMessage = { id: string; at: number; type: "user" | "agent"; text: string; attachments?: Attachment[] };
+export type PrivateMessage = { id: string; clientId?: string; at: number; type: "user" | "agent"; text: string; attachments?: Attachment[] };
 export type PrivateItem =
   | PrivateMessage
   | { id: string; at: number; type: "card"; card: Card };

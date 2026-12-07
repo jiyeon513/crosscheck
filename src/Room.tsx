@@ -30,6 +30,7 @@ import { useTeamTyping } from "./useTeamTyping";
 import { TableBelowChat } from "./AgentsTable";
 import { ChatTimeline } from "./ChatTimeline";
 import { ExportButton } from "./ExportButton";
+import { bubbleKey, newSendId, useOutgoingChat } from "./useOutgoingChat";
 
 type Target = "team" | "agent";
 
@@ -82,7 +83,9 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   const view = room.view?.roomId === expectedRoom && room.view.me === me ? room.view : null;
   const presence = useTeamTyping(view?.roomId);
   const typists = room.error ? [] : (view?.teamTyping ?? []);
-  const lines: GroupMessage[] = useMemo(() => view?.group ?? [], [view]);
+  const savedLines = useMemo(() => view?.group ?? [], [view]);
+  const teamChat = useOutgoingChat(expectedRoom, savedLines);
+  const lines = teamChat.messages;
   const latestCheckLine = useMemo(() => [...lines].reverse().find((line) => line.note?.type === "check_opened")?.id, [lines]);
   const people = view?.participants ?? [me];
   const log = view?.log ?? [];
@@ -122,7 +125,12 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
     const text = teamDraft.trim();
     const quote = teamQuote;
     const files = teamFiles.items;
-    if ((!text && !quote && files.length === 0) || sendingTeam || teamFiles.uploading > 0) return;
+    if (!view || (!text && !quote && files.length === 0) || sendingTeam || teamFiles.uploading > 0) return;
+    const clientId = newSendId();
+    teamChat.enqueue({
+      id: clientId, clientId, at: Date.now(), author: me, kind: "user",
+      text: text || (files.length ? "" : quote?.text ?? ""), quote: quote ?? undefined, attachments: files,
+    });
     setSendingTeam(true);
     presence.stop();
     setTeamDraft("");
@@ -131,12 +139,14 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
     try {
       await room.act("group", {
         text,
+        clientId,
         composerId: presence.composerId,
         ...(quote ? { quote } : {}),
         ...(files.length ? { attachments: files.map((file) => file.id) } : {}),
       });
       setNotice("");
     } catch (caught) {
+      teamChat.reject(clientId);
       setTeamDraft(text);
       setTeamQuote(quote);
       teamFiles.set(files);
@@ -294,7 +304,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
             }}
             onPaste={(event) => pasteToDraft(event, (text) => editTeamDraft(joinDraft(teamDraft, text)))}
           >
-            <div className="thread">
+            <div className="thread" ref={teamChat.thread}>
               {timeline.length === 0 ? (
                 <p className="empty">Say hello to the team.</p>
               ) : (
@@ -310,7 +320,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                     </div>
                   ) : (
                     <TeamLine
-                      key={item.line.id}
+                      key={bubbleKey(item.line)}
                       line={item.line}
                       agreement={view?.agreement ?? null}
                       discussing={view?.discussing ?? null}
@@ -377,6 +387,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
         />
 
         <PrivateWindow
+          key={expectedRoom}
           me={me}
           sending={sendingPrivate}
           setSending={setSendingPrivate}
@@ -451,7 +462,8 @@ function TeamLine({
       text={legacyRelay ? TEAM_QUESTION_NOTICE : line.text}
       quote={line.quote}
       variant={line.kind === "moderator" ? "moderator" : line.anonymous ? "anonymous" : undefined}
-      messageId={line.id}
+      messageId={line.id === line.clientId ? undefined : line.id}
+      clientId={mine ? line.clientId : undefined}
       attachments={line.attachments}
       footer={footer}
       onDragState={onDragState}

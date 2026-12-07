@@ -67,6 +67,7 @@ function createRoom(code: string, meetingId: string, host: string): Room {
   history.forEach((line, index) => {
     meeting.group.push({
       id: `h_${index + 1}`,
+      ...(line.clientId ? { clientId: line.clientId } : {}),
       author: line.author,
       kind: line.kind,
       text: line.text,
@@ -128,6 +129,10 @@ function readQuote(value: unknown): Quote | undefined {
   return quoteText ? { author: text(quote.author).trim().slice(0, 60) || "Someone", text: quoteText } : undefined;
 }
 
+function readClientId(value: unknown) {
+  return typeof value === "string" && /^[a-f0-9]{32}$/.test(value) ? value : undefined;
+}
+
 /** /api/rooms/:key/<action> for a signed-in member. */
 export async function roomAction(name: string, key: string, action: string, body: Body) {
   const room = rooms.get(key);
@@ -162,12 +167,15 @@ export async function roomAction(name: string, key: string, action: string, body
       const attachments = readAttachments(name, body.attachments);
       const typed = text(body.text).trim();
       if (typeof body.composerId === "string") room.typists.delete(`${name}:${body.composerId}`);
-      return run(room, meeting.postGroupMessage(name, typed || (attachments ? "" : quote?.text || ""), { quote, attachments }));
+      return run(room, meeting.postGroupMessage(name, typed || (attachments ? "" : quote?.text || ""), {
+        quote, attachments, clientId: readClientId(body.clientId),
+      }));
     }
     case "POST private": {
       const intent = body.intent;
       if (intent !== undefined && intent !== "invite_brainstorm") throw new HttpError(400, "Unknown private intent");
       await meeting.sendPrivateMessage(name, text(body.text), {
+        clientId: readClientId(body.clientId),
         cardId: text(body.cardId) || undefined,
         groupMessageId: text(body.groupMessageId) || undefined,
         intent,
@@ -249,6 +257,7 @@ function save(room: Room) {
     const line = meeting.group[room.savedGroup++];
     store.appendChat(room.code, {
       id: `${room.instance}-${line.id}`,
+      ...(line.clientId ? { clientId: line.clientId } : {}),
       author: line.author,
       kind: line.kind,
       text: line.text,

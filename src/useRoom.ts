@@ -12,6 +12,7 @@ export function useRoom(code: string, meetingId: string | null, enabled = true) 
   const [error, setError] = useState("");
   const roomKey = useRef<string | null>(null);
   const joining = useRef<Promise<void> | null>(null);
+  const latestRefresh = useRef(0);
   const target = useRef({ code, meetingId });
   target.current = { code, meetingId };
 
@@ -44,10 +45,15 @@ export function useRoom(code: string, meetingId: string | null, enabled = true) 
   );
 
   const refresh = useCallback(async () => {
+    const request = ++latestRefresh.current;
     try {
-      setView(await inRoom(api.roomView));
+      const next = await inRoom(api.roomView);
+      // A poll started before a send must not remove a bubble we've already confirmed.
+      if (request !== latestRefresh.current) return;
+      setView(next);
       setError("");
     } catch (caught) {
+      if (request !== latestRefresh.current) return;
       setError(caught instanceof Error ? caught.message : "Could not reach the meeting room.");
     }
   }, [inRoom]);
@@ -65,6 +71,7 @@ export function useRoom(code: string, meetingId: string | null, enabled = true) 
     void loop();
     return () => {
       stopped = true;
+      latestRefresh.current++;
       clearTimeout(timer);
     };
   }, [code, meetingId, enabled, refresh]);

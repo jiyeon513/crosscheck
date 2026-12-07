@@ -1127,6 +1127,11 @@ input:focus {
   border-bottom-right-radius: 5px;
 }
 
+.bubble-row.mine .bubble,
+.private-note.user .private-bubble {
+  transform-origin: right bottom;
+}
+
 .bubble-row.team.mine .bubble {
   background: var(--brand);
   border-color: var(--brand);
