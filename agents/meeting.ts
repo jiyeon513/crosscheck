@@ -708,7 +708,7 @@ export class Meeting {
       `${replacing ? "Replacing the earlier check. " : ""}${replaces ? "New version of an agreed decision. " : ""}` +
         `Agreement check${check.version > 1 ? ` (version ${check.version})` : ""}: ` +
         `"${d.decision}" ${d.why_asked ? `${d.why_asked} ` : ""}Please answer privately in your own window.`,
-      { type: "check_opened", version: check.version },
+      { type: "check_opened", version: check.version, checkId: check.id },
     );
 
     for (const p of check.askedOf) this.addCheckCard(p, check);
