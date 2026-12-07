@@ -890,7 +890,7 @@ input:focus {
   flex-wrap: wrap;
   gap: 5px;
   color: var(--agent);
-  font-size: 12px;
+  font-size: calc(12px * var(--chat-scale, 1));
   margin-bottom: 4px;
 }
 
@@ -918,25 +918,13 @@ input:focus {
 }
 
 .private-note.failed .private-byline { color: var(--danger); }
-.private-text, .private-lead, .reply-detail p {
+.private-text, .private-reply {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.55;
 }
 
-.private-lead {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-.private-bubble .private-lead {
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: normal;
-}
-
-.reply-detail > summary, .draft-disclosure > summary, .mod-disclosure > summary {
+.draft-disclosure > summary, .mod-disclosure > summary {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -944,11 +932,10 @@ input:focus {
   cursor: pointer;
 }
 
-.reply-detail > summary::-webkit-details-marker,
 .draft-disclosure > summary::-webkit-details-marker,
 .mod-disclosure > summary::-webkit-details-marker { display: none; }
 
-.reply-detail > summary::after, .draft-disclosure > summary::after, .mod-disclosure > summary::after {
+.draft-disclosure > summary::after, .mod-disclosure > summary::after {
   content: "";
   flex: none;
   width: 6px;
@@ -958,22 +945,21 @@ input:focus {
   transform: translateY(-2px) rotate(45deg);
 }
 
-.reply-detail[open] > summary::after, .draft-disclosure[open] > summary::after,
+.draft-disclosure[open] > summary::after,
 .mod-disclosure[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 
-.reply-detail > summary, .draft-disclosure > summary {
+.draft-disclosure > summary {
   width: fit-content;
   max-width: 100%;
   min-height: 32px;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--chat-scale, 1));
   font-weight: 600;
 }
 
-.reply-detail > summary:hover, .draft-disclosure > summary:hover { text-decoration: underline; }
-.reply-detail p { color: var(--ink-2); }
+.draft-disclosure > summary:hover { text-decoration: underline; }
 @media (pointer: coarse) {
-  .reply-detail > summary, .draft-disclosure > summary { min-height: 44px; }
+  .draft-disclosure > summary { min-height: 44px; }
 }
 
 .agent-head {
@@ -1003,6 +989,7 @@ input:focus {
 }
 
 .panel-stream {
+  font-size: calc(1rem * var(--chat-scale, 1));
   flex: 1;
   min-height: 0;
   display: flex;
@@ -1028,7 +1015,7 @@ input:focus {
   gap: 10px;
   text-align: center;
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: calc(13px * var(--chat-scale, 1));
 }
 
 /* ---------- Bubbles ---------- */
@@ -1038,7 +1025,7 @@ input:focus {
   align-items: center;
   gap: 12px;
   color: var(--ink-3);
-  font-size: 12px;
+  font-size: calc(12px * var(--chat-scale, 1));
   font-weight: 600;
   margin-block: 6px;
 }
@@ -1054,7 +1041,7 @@ input:focus {
   display: block;
   color: var(--ink-3);
   padding-inline: 3px;
-  font-size: 11px;
+  font-size: calc(11px * var(--chat-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 
@@ -1113,7 +1100,7 @@ input:focus {
   position: relative;
   padding: 7px 11px;
   border-radius: 15px;
-  font-size: 13px;
+  font-size: calc(13px * var(--chat-scale, 1));
   line-height: 1.42;
   background: var(--surface-2);
   border: 1px solid var(--line);
@@ -1207,7 +1194,7 @@ input:focus {
 }
 
 .quote-text {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--chat-scale, 1));
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   display: -webkit-box;
@@ -2108,7 +2095,7 @@ button.schedule-row.past:hover {
 }
 
 .agreement-decision {
-  font-size: 13px;
+  font-size: calc(13px * var(--chat-scale, 1));
 }
 
 .agreement-meter {
@@ -2170,7 +2157,7 @@ button.schedule-row.past:hover {
   border-radius: 12px;
   background: var(--surface);
   box-shadow: 0 1px 2px rgba(109, 85, 199, 0.08);
-  font-size: 13px;
+  font-size: calc(13px * var(--chat-scale, 1));
   animation: pop 0.18s ease-out;
 }
 
@@ -2216,7 +2203,7 @@ button.schedule-row.past:hover {
   border-radius: 9px;
   background: var(--surface-2);
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--chat-scale, 1));
   line-height: 1.4;
 }
 
@@ -2360,14 +2347,14 @@ button.schedule-row.past:hover {
 
 .pcard-why {
   color: var(--agent);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--chat-scale, 1));
 }
 
 /* The Moderator's one line on why it asks this question. */
 .pcard-asked,
 .agreement-asked {
   color: var(--mod);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--chat-scale, 1));
 }
 
 .pcard-options {
@@ -2383,7 +2370,7 @@ button.schedule-row.past:hover {
   border: 1px solid var(--line);
   border-radius: 9px;
   color: var(--ink);
-  font-size: 13px;
+  font-size: calc(13px * var(--chat-scale, 1));
   font-weight: 500;
   cursor: pointer;
 }
@@ -2404,7 +2391,7 @@ button.schedule-row.past:hover {
   padding: 2px 4px;
   border: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: calc(13px * var(--chat-scale, 1));
   box-shadow: none;
 }
 
@@ -2497,7 +2484,7 @@ button.schedule-row.past:hover {
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--chat-scale, 1));
   line-height: 1.45;
   resize: none;
   overflow-y: auto;
@@ -2759,12 +2746,12 @@ button.schedule-row.past:hover {
 /* ---------- Slightly larger text (room) ---------- */
 
 .bubble {
-  font-size: 14px;
+  font-size: calc(14px * var(--chat-scale, 1));
 }
 
 .bubble-author,
 .bubble-label {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--chat-scale, 1));
 }
 
 .panel-head h2 {
@@ -2772,11 +2759,11 @@ button.schedule-row.past:hover {
 }
 
 .growing-input {
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--chat-scale, 1));
 }
 
 .pcard {
-  font-size: 14px;
+  font-size: calc(14px * var(--chat-scale, 1));
 }
 
 .pcard-kicker {
@@ -2784,16 +2771,50 @@ button.schedule-row.past:hover {
 }
 
 .option {
-  font-size: 14px;
+  font-size: calc(14px * var(--chat-scale, 1));
 }
 
 .agreement-decision {
-  font-size: 14px;
+  font-size: calc(14px * var(--chat-scale, 1));
 }
 
 .agreement-meta,
 .agreement-next {
   font-size: 13px;
+}
+
+/* Panel reading controls stay the same size while the conversation changes. */
+.chat-panel > .panel-head,
+.team-head-actions {
+  flex-wrap: wrap;
+}
+
+.chat-text-size {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.chat-text-size button {
+  min-width: 32px;
+  min-height: 30px;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chat-text-size button + button { border-inline-start: 1px solid var(--line); }
+.chat-text-size button:hover:enabled { background: var(--surface-2); color: var(--ink); }
+.chat-text-size button:disabled { opacity: .4; cursor: default; }
+@media (pointer: coarse) {
+  .chat-text-size button { min-width: 40px; min-height: 40px; }
 }
 
 /* ---------- Decision log toggle in the team chat header ---------- */
@@ -2993,7 +3014,7 @@ button.schedule-row.past:hover {
 .mod-disclosure > summary > svg { flex: none; color: var(--activity-ink); }
 .mod-disclosure small, .mod-disclosure strong { display: block; }
 .mod-disclosure small { color: var(--mod); font-weight: 600; }
-.mod-disclosure strong { font-size: 14px; }
+.mod-disclosure strong { font-size: calc(14px * var(--chat-scale, 1)); }
 .mod-body { padding: 0 12px 10px; }
 .mod-entry > .bubble-action { justify-self: start; }
 
@@ -3195,12 +3216,12 @@ button.schedule-row.past:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: calc(13px * var(--chat-scale, 1));
 }
 
 .bubble-file small {
   color: var(--ink-3);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--chat-scale, 1));
 }
 
 .bubble-row.team.mine .bubble-file,

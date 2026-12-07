@@ -13,6 +13,7 @@ import type { RoomView } from "./api";
 import { TableDrafts } from "./AgentsTable";
 import { isUnsure } from "./model";
 import { ReplyText } from "./PrivateReply";
+import { useChatTextSize } from "./useChatTextSize";
 import { AttachmentList, Composer, Typing, messageDrag, joinDraft, pasteToDraft, useAttachments, type Source, type Zone } from "./chatParts";
 import { AgentIcon, FileIcon } from "./icons";
 import { ChatTimeline, MessageTime } from "./ChatTimeline";
@@ -54,6 +55,7 @@ export default function PrivateWindow({
   over: boolean;
   onDragState: (from: Source | null) => void;
 }) {
+  const textSize = useChatTextSize("agent");
   const [draft, setDraft] = useState("");
   const files = useAttachments();
   const [failure, setFailure] = useState<FailedSend | null>(null);
@@ -108,7 +110,7 @@ export default function PrivateWindow({
   }
 
   return (
-    <section id="personal-chat-panel" className="chat-panel agent-panel">
+    <section id="personal-chat-panel" className="chat-panel agent-panel" style={textSize.style}>
       <header className="panel-head agent-head">
         <div className="agent-title">
           <span className="agent-mark" aria-hidden="true">
@@ -119,6 +121,7 @@ export default function PrivateWindow({
             <p>Only you can see this</p>
           </div>
         </div>
+        {textSize.controls}
       </header>
       <div
         className="panel-stream"
@@ -157,6 +160,7 @@ export default function PrivateWindow({
         </div>
         <Composer
           tone="agent"
+          textSize={textSize.percent}
           zone={zone}
           active={active}
           over={over}
