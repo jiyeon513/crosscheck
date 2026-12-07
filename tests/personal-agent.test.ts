@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
+import { personalModel } from "../agents/llm";
 import * as personal from "../agents/personal";
 import type { ChatLine, PrivateTurn } from "../agents/protocol";
 
@@ -137,4 +138,34 @@ test("a translated draft cannot expose a private message ID", async () => {
   await assert.rejects(personal.chat(input, undefined, returns({
     reply_mode: "translation_draft", reply: "Count visitors as described in p_2.", share_draft: null, concern: null,
   })), /invalid response/);
+});
+
+test("verbatim sharing retries an invented passage and preserves the original punctuation", async () => {
+  const wording = "¡Vamos, equipo! 🎉";
+  const message = `Please share "${wording}" anonymously.`;
+  let calls = 0;
+  const result = await personal.chat({ ...base, stage: "ideation", message }, undefined, async (_, ctx) => {
+    calls++;
+    if (calls === 2) assert.match((ctx as { validation_error: string }).validation_error, /copy the requested source/);
+    return { reply_mode: "verbatim_draft", reply: calls === 1 ? "Go team!" : wording, share_draft: null, concern: null };
+  });
+  assert.equal(calls, 2);
+  assert.equal(result.reply, wording);
+  assert.equal(result.share_draft, wording);
+});
+
+test("Render uses the release's Personal Agent model even with the old dashboard value", () => {
+  const previous = { RENDER: process.env.RENDER, PERSONAL_LLM_MODEL: process.env.PERSONAL_LLM_MODEL };
+  try {
+    process.env.PERSONAL_LLM_MODEL = "openai/gpt-6-luna";
+    process.env.RENDER = "true";
+    assert.equal(personalModel(), "openai/gpt-6.2-astra");
+    delete process.env.RENDER;
+    assert.equal(personalModel(), "openai/gpt-6-luna");
+  } finally {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
 });

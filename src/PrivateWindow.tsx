@@ -497,7 +497,7 @@ function statusLabel(status: string) {
     case "dismissed":
       return "Dismissed";
     case "superseded":
-      return "The proposal changed, so this is out of date";
+      return "Out of date";
     default:
       return status;
   }

@@ -467,6 +467,35 @@ test("a reply in the wrong language is asked for once more", async () => {
   assert.equal(personal.isInLanguage("Friday로 하면 좋겠어요, 다들 괜찮죠?", "Korean"), true);
 });
 
+test("a language correction replaces only the member's old draft and still requires explicit sharing", async () => {
+  const m = room();
+  await m.postGroupMessage("Minsu", "We are almost ready for the demo.");
+  const words = "우리 화이팅해보자!";
+  const english = "Let's do our best!";
+  useFixtureGenerator((prompt, context) => {
+    if (prompt !== "personal/chat") return fixtureResponse(prompt, context);
+    const { current_draft, message } = context as { current_draft: string | null; message: string };
+    if (message.includes("한국어로")) {
+      assert.equal(current_draft, english);
+      return { reply_mode: "verbatim_draft", reply: words, share_draft: null, concern: null, revises_current_draft: true };
+    }
+    return { reply_mode: "conversation", reply: "공유 초안이에요.", share_draft: english, concern: null };
+  });
+  try {
+    // Recreate a card already made by the prior release.
+    await m.sendPrivateMessage("Taeho", `${words} 를 익명으로 보내고 싶어`);
+    await m.sendPrivateMessage("Taeho", "아니 한국어로 보내고 싶다니까?");
+    const drafts = cards(m, "Taeho").filter(c => c.kind === "share_suggestion");
+    assert.deepEqual(drafts.map(c => [c.draft, c.status]), [[english, "superseded"], [words, "open"]]);
+    assert.ok(!JSON.stringify(m.view("Minsu")).includes(words));
+    await assert.rejects(m.shareCard("Taeho", drafts[0].id, english), /not open/);
+    await m.shareCard("Taeho", drafts[1].id, words, "anonymous");
+    assert.deepEqual(m.group.filter(l => l.text === words).map(l => l.author), ["Anonymous"]);
+  } finally {
+    enableFixtureModels();
+  }
+});
+
 test("translating a selected message stays private; a requested English draft can be edited before sharing", async () => {
   const m = room();
   const source = "금요일에는 식당이 두 시에 문을 닫아요.";

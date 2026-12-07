@@ -13,7 +13,7 @@ type Base = {
   proposal?: { id: string; version: number; decision: string } | null;
   recentSuggestions?: RecentSuggestion[];
 };
-export type ChatInput = Base & { stage: Stage; message: string; reference?: Card | GroupMessage | null; intent?: "invite_brainstorm" };
+export type ChatInput = Base & { stage: Stage; message: string; reference?: Card | GroupMessage | null; currentDraft?: string; intent?: "invite_brainstorm" };
 export type ReactInput = Base & { newMessage: ChatLine };
 export type AngleReplyInput = Base & { angle: string; intent?: "find_contribution" | "invite_brainstorm"; requirePrivateIdea?: boolean };
 export type CheckSuggestInput = Base & { decision: string; question: string; options: string[] };
@@ -25,7 +25,8 @@ function record(properties: Record<string, unknown>) {
 }
 const evidenceSchema = { type: "array", items: record({ id: string, quote: string }) };
 const chatSchema = record({
-  reply_mode: { type: "string", enum: ["conversation", "translation", "translation_draft"] },
+  reply_mode: { type: "string", enum: ["conversation", "verbatim_draft", "translation", "translation_draft"] },
+  revises_current_draft: { type: "boolean" },
   reply: string, share_draft: nullableString,
   concern: { anyOf: [record({ label: string, draft: string }), { type: "null" }] },
 });
@@ -102,14 +103,14 @@ function requireFormat(valid: unknown, reason = "invalid response"): asserts val
 }
 
 /** Run a model call and its validation; on invalid output, log why and ask the model once more. */
-async function withRetry<T>(label: string, attempt: () => Promise<T>): Promise<T> {
+async function withRetry<T>(label: string, attempt: (validationError?: string) => Promise<T>): Promise<T> {
   try {
     return await attempt();
   } catch (error) {
     if (!(error instanceof InvalidAgentOutput)) throw error;
     console.warn(`[personal/${label}] rejected model output (${error.message}); retrying once`);
     try {
-      return await attempt();
+      return await attempt(error.message);
     } catch (again) {
       if (again instanceof InvalidAgentOutput) {
         console.warn(`[personal/${label}] rejected model output again (${again.message})`);
@@ -176,16 +177,23 @@ function containsInternalId(input: Base, text: string, reference?: ChatInput["re
 }
 
 export async function chat(input: ChatInput, log?: Log, generate: Generate = callPersonalJSON): Promise<ChatResult> {
-  return withRetry("chat", async () => {
+  return withRetry("chat", async validationError => {
     const data = await generate("personal/chat", {
       ...context(input, input.message), stage: input.stage, message: input.message, reference: cardContext(input.reference), intent: input.intent ?? null,
+      current_draft: input.currentDraft ?? null, ...(validationError && { validation_error: validationError }),
     }, chatSchema, log);
     requireFormat(isObject(data) && nonblank(data.reply), "empty reply");
     const reply = data.reply.trim();
-    // A translation follows the requested target language, which can differ from both chat languages.
-    if (data.reply_mode === "translation" || data.reply_mode === "translation_draft") {
-      requireFormat(!containsInternalId(input, reply, input.reference), "internal id in translation");
-      return { reply, share_draft: data.reply_mode === "translation_draft" ? reply : null, concern: null };
+    const revision = input.currentDraft && data.revises_current_draft === true ? { revises_current_draft: true as const } : {};
+    if (data.reply_mode === "verbatim_draft") {
+      const ref = input.reference;
+      const referencedText = ref && ("text" in ref ? ref.text : "draft" in ref ? ref.draft : ref.decision);
+      const sources = [input.message, referencedText, input.currentDraft, ...input.privateHistory.map(m => m.text), ...input.group.map(m => m.text)];
+      requireFormat(sources.some(s => s?.includes(reply)), "copy the requested source passage exactly into reply");
+    }
+    if (data.reply_mode === "verbatim_draft" || data.reply_mode === "translation" || data.reply_mode === "translation_draft") {
+      requireFormat(!containsInternalId(input, reply, input.reference), "internal id in text");
+      return { reply, share_draft: data.reply_mode === "translation" ? null : reply, concern: null, ...revision };
     }
     requireFormat(data.reply_mode === undefined || data.reply_mode === "conversation", "unknown reply mode");
     requireFormat(data.share_draft === null || nonblank(data.share_draft), "blank share_draft");
@@ -196,16 +204,14 @@ export async function chat(input: ChatInput, log?: Log, generate: Generate = cal
     }
     // At most one draft: when the model offers both, the concern is the one that matters to the decision.
     const draft = concern ? null : data.share_draft?.trim() ?? null;
-    // The reply is for the owner, the draft is for the group chat. A reply in the wrong language is asked again.
+    // Check the conversational reply. Team language is only a default for a member-requested draft.
     const language = languages(input, input.message);
     requireFormat(isInLanguage(data.reply, language.reply), `reply not in ${language.reply}`);
-    requireFormat(!draft || isInLanguage(draft, language.draft), `share_draft not in ${language.draft}`);
-    requireFormat(!concern || isInLanguage(concern.draft, language.draft), `concern draft not in ${language.draft}`);
     requireFormat(
       !containsInternalId(input, [data.reply, draft, concern?.draft, concern?.label].join(" "), input.reference),
       "internal id in text",
     );
-    return { reply, share_draft: draft, concern };
+    return { reply, share_draft: draft, concern, ...revision };
   });
 }
 
