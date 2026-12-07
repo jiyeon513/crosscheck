@@ -121,6 +121,7 @@ export class AgentsTable {
     return this.threads.map((t) => ({
       id: t.id, protocol: t.protocol, status: t.status, step: t.step, round: t.round, decision: t.decision, question: t.question,
       ...(t.bridge ? { bridge: t.bridge, bridgedBy: t.bridgedBy } : {}), ...(t.messageId ? { messageId: t.messageId } : {}),
+      ...(t.resultMessageId ? { resultMessageId: t.resultMessageId } : {}),
       agents: Object.keys(t.aliases).length || Object.keys(t.answers).length, waitingFor: t.waiting.length,
       rounds: publicRounds(t), mine: mine(t, user), drafts: [...(t.drafts[user] ?? [])],
     }));
@@ -304,13 +305,13 @@ export class AgentsTable {
     const h = this.host();
     if (!wording) {
       this.end(thread, "no_bridge");
-      h.say(`The agents could not find one compromise that works for everyone yet.${thread.wording ? ` The last one on the table was “${thread.wording}”.` : ""} Keep talking here; when the team settles on a version, I will check it again.`);
+      thread.resultMessageId = h.say(`The agents could not find one compromise that works for everyone yet.${thread.wording ? ` The last one on the table was “${thread.wording}”.` : ""} Keep talking here; when the team settles on a version, I will check it again.`);
       return;
     }
     thread.bridge = wording;
     thread.bridgedBy = by;
     this.end(thread, "bridged");
-    h.say(by === "agents"
+    thread.resultMessageId = h.say(by === "agents"
       ? `From the agents’ table: the agents settled on a change one of them proposed, “${wording}”. Each of you now confirms it privately.`
       : `From the agents’ table: every agent that answered could accept “${wording}”. Each of you now confirms it privately.`);
     await h.openBridgeCheck(thread);
