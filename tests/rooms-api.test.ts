@@ -128,7 +128,7 @@ test("accounts, meetings, private exports and agreed decisions survive a server 
     }
     const agreed = await until(() => view("Minsu"), (v) => v.log.length === 1);
     const statement = agreed.log[0].text;
-    assert.match(statement, /predicting crowding in the library and cafeteria/);
+    assert.match(statement, /predicting crowding in the library and cafeteria/i);
     assert.equal(agreed.log[0].agreed, "3/3");
     assert.equal(JSON.parse(readFileSync(dbFile, "utf8")).decisions[0].agreed, "3/3");
 

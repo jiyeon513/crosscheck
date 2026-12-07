@@ -137,7 +137,7 @@ export function compareUnderstanding(input: CompareInput): Comparison {
   return {
     groups,
     aligned,
-    final_statement: aligned ? `${input.decision} Everyone means: ${readings[0]}.` : "",
+    final_statement: aligned ? mockStatement(input.decision, readings[0]) : "",
     anonymous_question: aligned ? "" : `Quick check before we move on. ${input.question} ${readings.join(", or ")}?${concern}`,
     reason: "mock: grouped by exact text",
   };
@@ -248,4 +248,17 @@ export function suggestCheckAnswer(input: CheckSuggestInput): CheckSuggestion {
     if (o) return { suggested_option: o, why: "You talked about the cafeteria and the library." };
   }
   return { suggested_option: null, why: "" };
+}
+
+/** A clean one-line decision for the log: chat filler dropped, the shared answer spelled out. */
+function mockStatement(decision: string, reading: string): string {
+  const core = decision.trim()
+    .replace(/^proposed in the chat:\s*/i, "")
+    .replace(/^["“]|["”]$/g, "")
+    .replace(/["”]$/, "")
+    .replace(/^(sounds good|ok(ay)?|great|yes|i think)[,.!]?\s*/i, "")
+    .replace(/^let'?s (go with|do|use)\s+/i, "")
+    .replace(/[.!?]+$/, "");
+  const what = core.charAt(0).toUpperCase() + core.slice(1);
+  return /^(yes|yes,? as stated)\b/i.test(reading) ? `${what}.` : `${what}: ${reading.replace(/[.!?]+$/, "").toLowerCase()}.`;
 }
