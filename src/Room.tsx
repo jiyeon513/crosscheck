@@ -236,7 +236,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
           <button className="icon-btn" type="button" onClick={onBack} aria-label="Back to group">
             ←
           </button>
-          <Logo />
+          <Logo compactOnMobile />
           <span className="divider" aria-hidden="true" />
           <h1>{detail?.group.title ?? ""}</h1>
           <button className="code-chip" type="button" onClick={copyCode} title="Copy invitation code">
