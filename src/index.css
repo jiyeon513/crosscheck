@@ -798,16 +798,80 @@ input:focus {
 }
 
 .private-note {
+  display: grid;
+  align-self: flex-start;
+  row-gap: 4px;
   min-width: 0;
+  max-width: min(96%, 64ch);
   overflow-wrap: anywhere;
   cursor: grab;
 }
 
 .private-note.user {
   align-self: flex-end;
-  max-width: 90%;
-  text-align: end;
-  padding-block: 4px;
+  max-width: min(88%, 58ch);
+}
+
+.private-note:not(.user) {
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 18px;
+}
+
+.private-note:not(.user) > .private-byline,
+.private-note:not(.user) > .private-bubble {
+  grid-column: 2;
+}
+
+.private-speaker {
+  grid-area: 2 / 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--agent-soft);
+  color: var(--agent);
+}
+
+.private-bubble {
+  position: relative;
+  min-width: 0;
+  padding: 9px 15px;
+  border: 1px solid var(--agent-line);
+  border-radius: 22px;
+  background: var(--surface);
+}
+
+/* Two still circles lead from the thought bubble back to its speaker. */
+.private-note.agent .private-bubble::before,
+.private-note.agent .private-bubble::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--agent-line);
+  border-radius: 50%;
+  background: inherit;
+  pointer-events: none;
+}
+
+.private-note.agent .private-bubble::before {
+  inset-inline-start: -10px;
+  top: 13px;
+  width: 9px;
+  height: 9px;
+}
+
+.private-note.agent .private-bubble::after {
+  inset-inline-start: -17px;
+  top: 7px;
+  width: 5px;
+  height: 5px;
+}
+
+.private-note.user .private-bubble {
+  background: var(--agent-soft);
+  border-color: transparent;
+  border-start-end-radius: 6px;
 }
 
 .private-byline {
@@ -820,9 +884,9 @@ input:focus {
   margin-bottom: 4px;
 }
 
-.private-byline .message-time {
-  margin-inline-start: auto;
-  font-weight: 400;
+.private-note .private-byline {
+  margin: 0 3px;
+  gap: 6px;
 }
 
 .private-note.user .private-byline {
@@ -830,13 +894,12 @@ input:focus {
   color: var(--ink-3);
 }
 
-.private-note.user .message-time { margin-inline-start: 3px; }
 .private-note.user .bubble-files { justify-content: flex-end; }
-.private-note .bubble-image img { max-width: 100%; }
+.private-note .bubble-file, .private-note .bubble-image, .private-note .bubble-image img { max-width: 100%; }
 
-.private-note.agent, .private-note.failed {
-  border-top: 1px solid var(--line);
-  padding-top: 11px;
+.private-note.failed .private-bubble {
+  border-color: #fecdca;
+  border-style: dashed;
 }
 
 .private-note.failed .private-byline { color: var(--danger); }
@@ -850,6 +913,12 @@ input:focus {
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.015em;
+}
+
+.private-bubble .private-lead {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: normal;
 }
 
 .reply-detail > summary, .draft-disclosure > summary, .mod-disclosure > summary {
@@ -1049,7 +1118,6 @@ input:focus {
   position: relative;
   padding: 7px 11px;
   border-radius: 15px;
-  border-bottom-left-radius: 5px;
   font-size: 13px;
   line-height: 1.42;
   background: var(--surface-2);
@@ -1057,8 +1125,11 @@ input:focus {
   transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s;
 }
 
+.with-avatar > .bubble {
+  border-start-start-radius: 4px;
+}
+
 .bubble-row.mine .bubble {
-  border-bottom-left-radius: 15px;
   border-bottom-right-radius: 5px;
 }
 
