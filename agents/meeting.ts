@@ -369,6 +369,18 @@ export class Meeting {
     }
   }
 
+  /**
+   * Any member, with one click: the Moderator picks a missing angle itself, as it does after a silence, and asks
+   * every personal agent about it. Not counted toward the automatic angles, and no wait for silence.
+   */
+  async findAngleNow(user: string): Promise<void> {
+    this.requireUser(user);
+    if (this.angleBusy) throw new Error("The Moderator is already looking for an angle.");
+    const found = await this.runMissingAngle(this.group.filter((m) => m.kind === "user").length, { manual: true })
+      .catch(() => { throw new PersonalAgentUnavailable("Unable to look for an angle just now. Please retry."); });
+    if (!found) throw new Error("No missing angle right now: the ideas already look varied, or there are fewer than two yet.");
+  }
+
   /** Any member: ask every personal agent, privately, about an angle the team has not covered. */
   async requestAngle(user: string, angle: string, intent: "find_contribution" | "invite_brainstorm"): Promise<void> {
     this.requireUser(user);
@@ -466,25 +478,32 @@ export class Meeting {
   }
 
   /** Ideation: the chat went quiet. The moderator looks for a missing angle and asks the personal agents. */
-  private async runMissingAngle(userMsgs: number): Promise<void> {
+  private async runMissingAngle(userMsgs: number, options: { manual?: boolean } = {}): Promise<boolean> {
     this.angleBusy = true;
-    this.userMsgsAtLastAngleRun = userMsgs;
+    if (!options.manual) this.userMsgsAtLastAngleRun = userMsgs;
     try {
       const heldTopics = await this.collectHeldTopics();
       const res = await moderator.findMissingAngle(
         { goal: this.goal, group: this.groupContext(), anglesAsked: this.anglesAsked, heldTopics },
         this.llmLog("moderator"),
       );
-      if (res.action !== "ask_angle" || this.stage !== "ideation") return;
+      if (res.action !== "ask_angle" || (!options.manual && this.stage !== "ideation")) return false;
       this.anglesAsked.push(res.angle);
-      this.anglesThisRound++;
-      this.userMsgsAtLastAngle = userMsgs;
+      if (!options.manual) {
+        this.anglesThisRound++;
+        this.userMsgsAtLastAngle = userMsgs;
+      }
       const found = await this.askAboutAngle(res.angle, "find_contribution");
       // Nobody has a private thought on it: the moderator offers the angle to the whole group instead.
       // Not when topic labels were used: the angle may come from a private note, so it must not be posted in public.
-      if (!found && !heldTopics.length && res.group_prompt && this.stage === "ideation") {
+      if (!found && !heldTopics.length && res.group_prompt && (options.manual || this.stage === "ideation")) {
         this.moderatorSays(res.group_prompt, { type: "angle_prompt", angle: res.angle });
+      } else if (options.manual) {
+        // A member asked: say that it was done, without the angle (it may come from someone's private notes).
+        this.moderatorSays("I looked for an angle the team has not covered and asked everyone’s Personal Agent privately.",
+          { type: "angle_requested" });
       }
+      return true;
     } finally {
       this.angleBusy = false;
     }

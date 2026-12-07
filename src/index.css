@@ -3324,3 +3324,24 @@ button.schedule-row.past:hover {
   display: grid;
   place-items: center;
 }
+
+/* "Find a missing angle" (one click) with "or write one" next to it */
+.angle-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.angle-own {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.angle-own:hover:not(:disabled) {
+  color: #8a5a12;
+}

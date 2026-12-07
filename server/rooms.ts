@@ -192,6 +192,8 @@ export async function roomAction(name: string, key: string, action: string, body
       return acknowledge;
     case "POST angle":
       return run(room, meeting.requestAngle(name, text(body.angle), "find_contribution"));
+    case "POST angle/find":
+      return run(room, meeting.findAngleNow(name));
     case "POST check/answer":
       if (typeof body.approve !== "boolean") throw new HttpError(400, "Choose whether to approve this proposal");
       return run(room, meeting.answerCheck(name, text(body.checkId), text(body.label), body.approve));

@@ -176,9 +176,21 @@ export function ModeratorTools({ act, checking, onDone }: { act: Act; checking: 
         </form>
       ) : (
         <div className="host-buttons">
-          <button className="btn ghost small" data-activity="consult" type="button" disabled={busy} onClick={() => setAsking(true)}>
-            <ActivityIcon kind="consult" size={15} /> Ask agents about an angle
-          </button>
+          {/* One click: the Moderator picks the missing angle. Writing your own is optional. */}
+          <span className="angle-tool">
+            <button
+              className="btn ghost small"
+              data-activity="consult"
+              type="button"
+              disabled={busy}
+              onClick={() => void run("angle/find", {}, "The Moderator looked for a new angle.")}
+            >
+              <ActivityIcon kind="angle" size={15} /> {busy ? "Looking for an angle..." : "Find a missing angle"}
+            </button>
+            <button className="angle-own" type="button" disabled={busy} onClick={() => setAsking(true)}>
+              or Ask about a specific topic
+            </button>
+          </span>
           {/* While a check is open the button stays visible but disabled. A disabled button gets no
               hover events in some browsers, so the explanation sits on the wrapper. */}
           <span
