@@ -104,7 +104,11 @@ export class Meeting {
   private lastProactiveAt = new Map<string, number>();
   /** Verified source passages already used in this meeting. Kept out of cards and room views. */
   private readonly suggestedPassages = new Map<string, personal.Suggestion["evidence"]>();
+  /** Every automatic angle of the meeting, so none is asked twice. */
   private anglesAsked: string[] = [];
+  /** Automatic angles asked since the last recorded decision, and the user message count when the last one was asked. */
+  private anglesThisRound = 0;
+  private userMsgsAtLastAngle = 0;
   private userMsgsAtLastAngleRun = 0;
   private angleBusy = false;
   /** A decision the team is talking about again (after a split check, or a questioned agreed decision). */
@@ -390,11 +394,13 @@ export class Meeting {
     if (check?.status === "collecting" && t - check.createdAt >= this.rules.checkTimeoutMs && Object.keys(check.answers).length >= 2) {
       await this.runCompare();
     }
-    if (this.stage !== "ideation" || this.angleBusy || this.anglesAsked.length >= this.rules.maxAngleQueries) return;
+    if (this.stage !== "ideation" || this.angleBusy || this.anglesThisRound >= this.rules.maxAnglesPerRound) return;
     const userMsgs = this.group.filter((m) => m.kind === "user").length;
     const last = this.group[this.group.length - 1];
     const quiet = last !== undefined && t - last.at >= this.rules.silenceMs;
-    if (quiet && userMsgs >= this.rules.minIdeasBeforeAngle && userMsgs > this.userMsgsAtLastAngleRun) {
+    // A second angle in the same round waits until the team has talked a little after the first.
+    const talkedSince = this.anglesThisRound === 0 || userMsgs - this.userMsgsAtLastAngle >= this.rules.minMessagesBetweenAngles;
+    if (quiet && talkedSince && userMsgs >= this.rules.minIdeasBeforeAngle && userMsgs > this.userMsgsAtLastAngleRun) {
       await this.runMissingAngle(userMsgs);
     }
   }
@@ -471,6 +477,8 @@ export class Meeting {
       );
       if (res.action !== "ask_angle" || this.stage !== "ideation") return;
       this.anglesAsked.push(res.angle);
+      this.anglesThisRound++;
+      this.userMsgsAtLastAngle = userMsgs;
       const found = await this.askAboutAngle(res.angle, "find_contribution");
       // Nobody has a private thought on it: the moderator offers the angle to the whole group instead.
       // Not when topic labels were used: the angle may come from a private note, so it must not be posted in public.
@@ -643,6 +651,7 @@ export class Meeting {
     const earlier = replaces ? this.decisions.find((item) => item.id === replaces) : undefined;
     if (earlier) earlier.replacedBy = record.id;
     this.decisions.push(record);
+    this.anglesThisRound = 0; // a new round of ideas starts after each recorded decision
     if (this.discussing && (!this.discussing.recordId || this.discussing.recordId === replaces)) this.discussing = null;
     this.moderatorSays(
       `Logged: "${d.decision}" It reads one way, so no check. Read it differently? Say so here.`,
@@ -800,6 +809,7 @@ export class Meeting {
           earlier.supersededBy ??= check.version;
         }
         this.decisions.push(record);
+        this.anglesThisRound = 0;
         this.closeCheckCards(check); // answers can no longer change once it is agreed
         this.discussing = null;
         // Back to ideas: the next topic can be brainstormed and decided in the same meeting.

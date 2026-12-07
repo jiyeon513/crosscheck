@@ -41,7 +41,7 @@ A label is a short, neutral phrase, for example "campus crowding" or "Library an
 | User writes in the private chat | That user's agent | Replies. May offer a draft for the group, or a concern card. |
 | Teammate posts in the group chat (ideation) | Agents of the other members who have private notes | If the post connects to the user's notes, suggest a reply draft. At most one unprompted suggestion per 30 s per user. |
 | Any new group message | Moderator | Is this a decision? If yes, open an agreement check. |
-| Group chat silent for 60 s (ideation, at least 2 messages, at most 2 times per meeting) | Moderator, then the personal agents | Moderator names a missing angle. Each agent checks its own user's notes and may suggest a draft. If nobody has a view, the moderator asks the group directly. |
+| Group chat silent for 60 s (ideation, at least 2 messages, at most 2 times between recorded decisions, the second after 3 more messages) | Moderator, then the personal agents | Moderator names a missing angle. Each agent checks its own user's notes and may suggest a draft. If nobody has a view, the moderator asks the group directly. |
 | Agreement check opens | Each personal agent | Privately checks the current version against the member’s words. A suggested interpretation is advisory. The member chooses an answer and separately decides whether to approve. |
 | All members answered (or 3 minutes passed with 2+ answers) | Moderator | Compares the shuffled, nameless answers. Matching interpretations and unanimous explicit approval on the same version record the decision. Different: "Agreement 2/4" and one anonymous question. |
 | User raises a concern anonymously | Moderator | The server publishes the exact edited text with anonymous attribution. |

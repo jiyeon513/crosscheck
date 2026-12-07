@@ -6,8 +6,10 @@ export type Rules = {
   silenceMs: number;
   /** ...and only if at least this many user messages exist. */
   minIdeasBeforeAngle: number;
-  /** ...and at most this many angle questions per meeting. */
-  maxAngleQueries: number;
+  /** ...and at most this many automatic angle questions between two recorded decisions (the count restarts after each). */
+  maxAnglesPerRound: number;
+  /** A further angle in the same round waits for at least this many new user messages after the last one. */
+  minMessagesBetweenAngles: number;
   /** A personal agent waits this long before it makes another unprompted suggestion to the same user. */
   suggestionCooldownMs: number;
   /** An agreement check is compared with the answers so far after this long (needs 2+ answers). */
@@ -25,7 +27,8 @@ export type Rules = {
 export const DEFAULT_RULES: Rules = {
   silenceMs: 60_000,
   minIdeasBeforeAngle: 2,
-  maxAngleQueries: 2,
+  maxAnglesPerRound: 2,
+  minMessagesBetweenAngles: 3,
   suggestionCooldownMs: 30_000,
   checkTimeoutMs: 180_000,
   groupContextMessages: 60,
