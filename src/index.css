@@ -3486,3 +3486,116 @@ button.schedule-row.past:hover {
 @media (pointer: coarse) {
   .chat-text-size button { min-width: 40px; min-height: 40px; }
 }
+
+/* Agents' table in the member's window: a quick question from the agent, and lines that wait for an OK. */
+.quick-ask .private-bubble { display: grid; gap: 8px; }
+.quick-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--agent, #6d28d9);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  color: var(--agent, #6d28d9);
+  font: inherit;
+  font-size: calc(13px * var(--chat-scale, 1));
+  font-weight: 600;
+  cursor: pointer;
+}
+.quick-chip:hover:not(:disabled) { background: var(--agent-soft, #f3efff); }
+.quick-own { display: flex; gap: 6px; }
+.quick-own input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong, #d0d5dd);
+  border-radius: 8px;
+  font: inherit;
+  font-size: calc(13px * var(--chat-scale, 1));
+}
+.quick-foot { margin: 0; color: var(--ink-3, #667085); font-size: calc(12px * var(--chat-scale, 1)); }
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pcard.speak .reason-text {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong, #d0d5dd);
+  border-radius: 8px;
+  font: inherit;
+  font-size: calc(13px * var(--chat-scale, 1));
+  resize: vertical;
+}
+
+/* Agents' table under the Moderator's bubbles: start button, live steps, and the folded result. */
+.tp-start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tp-box {
+  padding: 10px 12px;
+  border: 1px solid var(--line, #e4e7ec);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  font-size: calc(13px * var(--chat-scale, 1));
+}
+.tp-box.done > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2, #475467);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.tp-box.done > summary::-webkit-details-marker { display: none; }
+.tp-box.done > summary::after { content: "▾"; margin-inline-start: auto; color: var(--ink-3, #667085); }
+.tp-box.done[open] > summary::after { content: "▴"; }
+.tp-box.done[open] > summary { margin-bottom: 8px; }
+.tp-steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tp-step { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+.tp-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong, #d0d5dd);
+  color: var(--ink-3, #667085);
+  font-size: 11px;
+  font-weight: 700;
+}
+.tp-mark.small { width: 18px; height: 18px; }
+.tp-step.done .tp-mark, .tp-box.done > summary .tp-mark {
+  border-color: var(--brand, #067647);
+  background: var(--brand, #067647);
+  color: #fff;
+}
+.tp-step.now .tp-mark {
+  border-color: var(--brand, #067647);
+  border-top-color: transparent;
+  animation: tp-spin 0.9s linear infinite;
+}
+@keyframes tp-spin { to { transform: rotate(360deg); } }
+.tp-step.todo .tp-label, .tp-step.skip .tp-label { color: var(--ink-3, #98a2b3); }
+.tp-step.skip .tp-mark { border-style: dashed; }
+.tp-step.done .tp-label, .tp-step.now .tp-label { color: var(--ink, #101828); font-weight: 600; }
+.tp-detail { display: block; margin-top: 2px; color: var(--ink-2, #475467); font-weight: 400; }
+.tp-vote {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--brand-line, #b7e4c7);
+  border-radius: 10px;
+  background: var(--brand-soft, #ecfdf3);
+}
+.tp-vote.declined { border-color: var(--line, #e4e7ec); background: var(--surface, #fff); }
+.tp-vote-plan { margin: 0; color: var(--ink, #101828); font-size: calc(13.5px * var(--chat-scale, 1)); font-weight: 600; line-height: 1.45; }
+.tp-vote-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tp-vote-actions .btn.primary { background: var(--brand, #067647); }
+.tp-vote-count, .tp-vote-state { margin: 0; color: var(--ink-2, #475467); font-size: calc(12.5px * var(--chat-scale, 1)); }
+.tp-vote-state.ok { color: var(--brand, #067647); font-weight: 600; }

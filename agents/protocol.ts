@@ -1,6 +1,7 @@
 // The contract between the moderator, the personal agents, and the web UI.
 // If you change a type here, tell the other team first (docs/api.md mirrors this file).
 
+import type { ThreadView } from "./table-protocol";
 
 export type Stage = "ideation" | "agreement" | "done";
 
@@ -26,8 +27,9 @@ export type ModeratorNote =
   /** The Moderator asks whether to revisit an agreed decision. Members answer with buttons. */
   | { type: "reopen_prompt"; recordId: string; decision: string }
   | { type: "reopen_result"; reopened: boolean }
-  | { type: "agreement_count"; agreed: number; total: number }
+  | { type: "agreement_count"; agreed: number; total: number; checkId?: string }
   | { type: "agreed"; agreed: number; total: number; statement: string }
+  | { type: "agents_table"; phase: "started" | "compromise" | "fallback" | "no_compromise" }
   /** Every word of the decision has one reading, so it was recorded without a check. */
   | { type: "decision_recorded"; statement: string }
   | { type: "concern" };
@@ -264,6 +266,8 @@ export type UserView = {
   decisions: DecisionRecord[];
   /** A decision the team is talking about again, if any. */
   discussing: Discussion | null;
+  /** The agents' table, under code names (agents/table-protocol.ts). */
+  table: ThreadView[];
   llm: { mode: "mock" | "live" | "unconfigured"; model: string };
 };
 

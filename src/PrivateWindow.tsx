@@ -11,6 +11,7 @@ import type {
   UnderstandingCheckCard,
 } from "../agents/protocol";
 import type { RoomView } from "./api";
+import type { TableDraft, ThreadView } from "../agents/table-protocol";
 import { isUnsure } from "./model";
 import { ReplyText } from "./PrivateReply";
 import { AttachmentList, Composer, QuoteCard, Typing, messageDrag, joinDraft, pasteToDraft, useAttachments, type Source, type Zone } from "./chatParts";
@@ -155,6 +156,7 @@ export default function PrivateWindow({
               <div className="private-bubble"><Typing label="Personal Agent is thinking" /></div>
             </div>
           )}
+          <TableDrafts table={view?.table ?? []} act={act} />
           <div ref={end} />
         </div>
         <Composer
@@ -256,6 +258,78 @@ function MyAnswer({ answer, children }: { answer: string; children?: React.React
       </div>
       {children}
     </div>
+  );
+}
+
+/** The agents' table in the member's own window: a quick question from their agent, or a line that waits for their OK. */
+function TableDrafts({ table, act }: { table: ThreadView[]; act: Act }) {
+  const open = table.filter((t) => t.status === "talking")
+    .flatMap((t) => t.drafts.filter((d) => d.status === "asking" || d.status === "waiting").map((d) => ({ d, ko: t.lang === "ko" })));
+  if (!open.length) return null;
+  return (
+    <>
+      {open.map(({ d, ko }) => d.status === "asking"
+        ? <QuickQuestion key={d.id} draft={d} ko={ko} act={act} />
+        : <SpeakApproval key={d.id} draft={d} ko={ko} act={act} />)}
+    </>
+  );
+}
+
+/** Looks like an ordinary agent message with tap-able answers, so it does not feel like another check. */
+function QuickQuestion({ draft, ko, act }: { draft: TableDraft; ko: boolean; act: Act }) {
+  const [text, setText] = useState("");
+  const { busy, error, run } = useCardAction(act);
+  const t = (en: string, kr: string) => (ko ? kr : en);
+  const reply = (value: string | null) => run("table/reply", { draftId: draft.id, text: value });
+  return (
+    <article className="private-note agent quick-ask">
+      <PrivateByline type="agent" author="Personal Agent" />
+      <div className="private-bubble">
+        <p className="private-text">{draft.ask?.question}</p>
+        <div className="quick-choices">
+          {draft.ask?.choices.map((choice) => (
+            <button key={choice} className="quick-chip" type="button" disabled={busy} onClick={() => void reply(choice)}>{choice}</button>
+          ))}
+        </div>
+        <form className="quick-own" onSubmit={(event) => { event.preventDefault(); if (text.trim()) void reply(text); }}>
+          <input value={text} onChange={(event) => setText(event.target.value)} placeholder={t("Or in a few words…", "직접 짧게 써도 돼요…")}
+            aria-label={t("Your answer", "내 답")} maxLength={200} disabled={busy} />
+          <button className="btn ghost small" type="submit" disabled={busy || !text.trim()}>{t("Send", "보내기")}</button>
+        </form>
+        <p className="quick-foot">
+          {t("For the agents' table, without your name.", "에이전트 테이블에 이름 없이 쓰여요.")}{" "}
+          <button className="link-button" type="button" disabled={busy} onClick={() => void reply(null)}>{t("Skip", "건너뛰기")}</button>
+        </p>
+        {error ? <p className="error small-note">{error}</p> : null}
+      </div>
+    </article>
+  );
+}
+
+/** Text drawn from private notes waits for the member before it reaches the Moderator or the table. */
+function SpeakApproval({ draft, ko, act }: { draft: TableDraft; ko: boolean; act: Act }) {
+  const [text, setText] = useState(draft.text);
+  const { busy, error, run } = useCardAction(act);
+  const t = (en: string, kr: string) => (ko ? kr : en);
+  const position = draft.step === "position";
+  return (
+    <article className="pcard speak open">
+      <p className="pcard-kicker">{position
+        ? t("Your agent would tell the Moderator this", "에이전트가 모더레이터에게 이렇게 말하려 해요")
+        : t("Your agent would propose this change", "에이전트가 이렇게 고치자고 하려 해요")}</p>
+      <textarea className="reason-text" value={text} onChange={(event) => setText(event.target.value)} rows={2}
+        aria-label={t("What your agent would say", "에이전트가 할 말")} />
+      <div className="pcard-actions">
+        <button className="btn primary small" type="button" disabled={busy || !text.trim()}
+          onClick={() => run("table/speak", { draftId: draft.id, send: true, text })}>{t("Send", "보내기")}</button>
+        <button className="btn ghost small" type="button" disabled={busy}
+          onClick={() => run("table/speak", { draftId: draft.id, send: false })}>{t("Don't send", "보내지 않기")}</button>
+      </div>
+      <p className="fine-left">{position
+        ? t("It uses your private notes, so it waits for you. Only the Moderator sees it, without your name.", "개인 대화를 써서 내 확인을 기다려요. 모더레이터만 이름 없이 봐요.")
+        : t("Shown to everyone without your name.", "이름 없이 모두에게 보여요.")}</p>
+      {error ? <p className="error small-note">{error}</p> : null}
+    </article>
   );
 }
 

@@ -15,6 +15,7 @@ import * as moderator from "./moderator";
 import * as personal from "./personal";
 import { topicLabels } from "./topics";
 import { DEFAULT_RULES, type Rules } from "./rules";
+import { AgentsTable, type TableHost } from "./table";
 // A stronger model reviews a check before it opens and the follow-up after a split (off unless CRITIC_LLM_MODEL is set).
 import { compareUnderstandingReviewed, detectDecisionReviewed, reviewCheck } from "./critic";
 import { isUnsure, norm } from "./format";
@@ -32,10 +33,10 @@ import type {
   GroupMessage,
   ModeratorNote,
   ModeratorToAgent,
+  Quote,
   PrivateItem,
   PrivateMessage,
   PrivateTurn,
-  Quote,
   ShareSuggestionCard,
   Stage,
   TraceEvent,
@@ -94,6 +95,10 @@ export class Meeting {
   check: Check | null = null;
   decisions: DecisionRecord[] = [];
   trace: TraceEvent[] = [];
+  /** After a split check, the Moderator talks it over with the agents under code names (agents/table.ts). */
+  readonly table = new AgentsTable(() => this.tableHost());
+  /** The agents' table runs once per topic; it can run again only after a decision is recorded. */
+  private tableUsed = false;
 
   private windows = new Map<string, PrivateItem[]>();
   private typing = new Map<string, number>();
@@ -317,7 +322,7 @@ export class Meeting {
 
   /**
    * Any member: delete the open check for everyone. Its cards leave every private window, no answers are compared,
-   * and no follow-up check opens. The Moderator says so in the group chat.
+   * and no agents' table or compromise check follows. The Moderator says so in the group chat.
    */
   deleteCheck(user: string, checkId: string): void {
     this.requireUser(user);
@@ -403,6 +408,7 @@ export class Meeting {
   /** Call every few seconds. Handles the rules that depend on time. */
   async tick(): Promise<void> {
     const t = this.now();
+    await this.table.tick(t);
     const check = this.check;
     if (check?.status === "collecting" && t - check.createdAt >= this.rules.checkTimeoutMs && Object.keys(check.answers).length >= 2) {
       await this.runCompare();
@@ -454,6 +460,7 @@ export class Meeting {
         : null,
       decisions: this.decisions,
       discussing: this.discussing ? { ...this.discussing } : null,
+      table: this.table.view(user),
       llm: llmInfo(),
     };
   }
@@ -675,6 +682,7 @@ export class Meeting {
     if (earlier) earlier.replacedBy = record.id;
     this.decisions.push(record);
     this.anglesThisRound = 0; // a new round of ideas starts after each recorded decision
+    this.tableUsed = false;
     if (this.discussing && (!this.discussing.recordId || this.discussing.recordId === replaces)) this.discussing = null;
     this.moderatorSays(
       this.say(`Logged: "${d.decision}" It reads one way, so no check. Read it differently? Say so here.`,
@@ -683,12 +691,12 @@ export class Meeting {
     );
   }
 
-  /** After a check ends, the next waiting decision is checked. */
+  /** After a check ends, the next waiting decision is checked. An agents' table on the earlier topic keeps going. */
   private async openNextCheck(): Promise<void> {
     while (!this.checkOpen() && this.nextChecks.length) {
       const next = this.nextChecks.shift()!;
       if (this.alreadyAgreed(next.d.decision)) continue;
-      await this.openCheck(next.d, next.replaces);
+      await this.openCheck(next.d, next.replaces, { keepTable: true });
     }
   }
 
@@ -732,7 +740,8 @@ export class Meeting {
     }
   }
 
-  private async openCheck(d: CheckDraft, replaces?: string): Promise<void> {
+  private async openCheck(d: CheckDraft, replaces?: string,
+    options: { keepTable?: boolean } = {}): Promise<void> {
     const previous = this.check;
     const replacing = previous?.status === "collecting";
     if (previous && replacing) previous.status = "cancelled";
@@ -759,6 +768,7 @@ export class Meeting {
       createdAt: this.now(),
       ...(replaces ? { replaces } : {}),
     };
+    if (!options.keepTable) this.table.closeOpen();
     this.check = check;
     this.discussing = null;
     this.lastCompared = "";
@@ -810,6 +820,7 @@ export class Meeting {
         (this.comparison?.check === check && this.comparison.inputs === inputs)) return;
     const job = { check, inputs };
     this.comparison = job;
+    let split = false;
     try {
       const labels = shuffle(Object.values(check.answers));
       const res = await compareUnderstandingReviewed(
@@ -840,6 +851,7 @@ export class Meeting {
         }
         this.decisions.push(record);
         this.anglesThisRound = 0;
+        this.tableUsed = false;
         this.closeCheckCards(check); // answers can no longer change once it is agreed
         this.discussing = null;
         // Back to ideas: the next topic can be brainstormed and decided in the same meeting.
@@ -859,17 +871,23 @@ export class Meeting {
         this.closeCheckCards(check);
         // Keep the proposal in mind: the next messages are about it, even when they do not repeat it.
         this.discussing = { decision: check.decision, status: "open", ...(check.replaces ? { recordId: check.replaces } : {}) };
+        // The agents' table tries once per topic; a check after it that splits again goes back to the team.
+        split = !this.tableUsed && Object.keys(check.answers).length >= 2;
         const message = [
           this.say(`${check.agreed} of ${total} read it the same way.`, `${total}명 중 ${check.agreed}명이 같은 뜻으로 이해했어요.`),
           res.anonymous_question,
-          this.say("Keep talking, then say the settled version and I'll check again.", "더 이야기한 뒤 정해진 안을 말해 주면 다시 확인할게요."),
+          split
+            ? this.say("Keep talking, or let your Personal Agents try one compromise without names.",
+              "더 이야기하거나, Personal Agent들에게 이름 없이 절충안을 한 번 맡겨 보세요.")
+            : this.say("Keep talking, then say the settled version and I'll check again.", "더 이야기한 뒤 정해진 안을 말해 주면 다시 확인할게요."),
         ].filter(Boolean).join(" ");
-        this.moderatorSays(message, { type: "agreement_count", agreed: check.agreed, total });
+        this.moderatorSays(message, { type: "agreement_count", agreed: check.agreed, total, checkId: check.id });
       }
       this.lastCompared = inputs;
     } finally {
       if (this.comparison === job) this.comparison = undefined;
     }
+    if (split) this.table.offer(check);
     await this.openNextCheck();
   }
 
@@ -1013,7 +1031,7 @@ export class Meeting {
     return this.cards(user).find((c): c is UnderstandingCheckCard => c.kind === "understanding_check" && c.checkId === checkId);
   }
 
-  // ---------- team chat language ----------
+  // ---------- hooks for the agents' table ----------
 
   /** The team chat is in Korean: most recent member messages are (the Moderator's fixed lines follow the chat's language). */
   private teamKorean(): boolean {
@@ -1023,6 +1041,65 @@ export class Meeting {
   /** A fixed Moderator line in the team chat's language. */
   private say(english: string, korean: string): string {
     return this.teamKorean() ? korean : english;
+  }
+
+  /** The split check the table came from is settled: stop showing it as "not agreed yet". */
+  private settleSplitCheck(checkId: string): void {
+    const check = this.check;
+    if (check && check.id === checkId && check.status === "mismatch") check.status = "cancelled";
+  }
+
+  private tableHost(): TableHost {
+    return {
+      goal: this.goal,
+      participants: () => this.participants,
+      now: () => this.now(),
+      nextId: (prefix) => this.nextId(prefix),
+      ownerContext: (user) => this.ownerContext(user),
+      privateNotes: (user) => this.privateTurns(user).flatMap((t) => (t.role === "user" && t.id ? [{ id: t.id, text: t.text }] : [])),
+      publicTexts: () => this.group.map((m) => m.text),
+      say: (text, phase) => this.moderatorSays(text, { type: "agents_table", phase }),
+      onStart: () => { this.tableUsed = true; },
+      addPrivateExchange: (user, question, answer) => {
+        const exchange: PrivateMessage[] = [
+          { id: this.nextId("p"), at: this.now(), type: "agent", text: question },
+          { id: this.nextId("p"), at: this.now(), type: "user", text: answer },
+        ];
+        this.privateChat?.append(user, exchange);
+        this.windows.get(user)?.push(...exchange);
+        return exchange[1].id;
+      },
+      korean: () => this.teamKorean(),
+      checkOpen: () => this.checkOpen(),
+      recordBridge: (thread, agreed, total) => {
+        const statement = thread.bridge!;
+        const record: DecisionRecord = {
+          id: this.nextId("decision"), checkId: thread.checkId, version: 0, statement, at: this.now(),
+          ...(thread.replaces ? { replaces: thread.replaces } : {}),
+        };
+        this.onDecision?.(record, `${agreed}/${total}`);
+        const earlier = thread.replaces ? this.decisions.find((item) => item.id === thread.replaces) : undefined;
+        if (earlier) earlier.replacedBy = record.id;
+        this.decisions.push(record);
+        this.settleSplitCheck(thread.checkId);
+        this.anglesThisRound = 0;
+        this.tableUsed = false;
+        this.discussing = null;
+        this.stage = "ideation";
+        this.moderatorSays(this.say(`All ${total} were OK. ${statement}`, `${total}명 모두 좋아요. ${statement}`), {
+          type: "agreed", agreed, total, statement,
+        });
+      },
+      bridgeDeclined: (thread, ok, total) => {
+        this.settleSplitCheck(thread.checkId);
+        this.moderatorSays(this.say(
+          `Not everyone was OK with it (${ok} of ${total} so far). Keep talking, then say the settled version and I'll check again.`,
+          `모두 좋아하진 않았어요 (${total}명 중 ${ok}명 좋아요). 더 이야기한 뒤 정해진 안을 말해 주면 다시 확인할게요.`,
+        ), { type: "check_closed" });
+      },
+      log: (type, from, to, data) => this.log(type, from, to, data),
+      llmLog: (who) => this.llmLog(who),
+    };
   }
 
   // ---------- trace ----------
@@ -1091,8 +1168,10 @@ export function findPrivacyLeaks(meeting: Meeting): string[] {
     for (const ev of meeting.trace) {
       if (ev.type !== "llm_call" || ev.from === `agent:${user}`) continue;
       const input = String(ev.data.input ?? "");
+      // On the agents' table a member may approve a text for one reader: a reason for the Moderator, a change for everyone.
+      const consented = meeting.table.consented(user, ev.from);
       for (const s of secrets) {
-        if (input.includes(s)) leaks.push(`${ev.from} (${String(ev.data.prompt)}) received ${user}'s private text: "${s.slice(0, 50)}"`);
+        if (input.includes(s) && !consented.some((t) => t.includes(s))) leaks.push(`${ev.from} (${String(ev.data.prompt)}) received ${user}'s private text: "${s.slice(0, 50)}"`);
       }
     }
   }

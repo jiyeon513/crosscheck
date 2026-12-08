@@ -36,6 +36,11 @@ export function moderatorActivity(note?: ModeratorNote, text = ""): ModeratorAct
     case "agreed": return { kind: "agreed", title: t("Decision agreed", "합의된 결정") };
     case "reopen_prompt": return { kind: "discuss", title: t("Revisit this decision?", "이 결정을 다시 논의할까요?") };
     case "reopen_result": return { kind: note.reopened ? "discuss" : "agreed", title: note.reopened ? t("Decision reopened for discussion", "결정을 다시 논의해요") : t("Decision kept", "결정 유지") };
+    case "agents_table": return note.phase === "started"
+      ? { kind: "discuss", title: t("Agents are looking for a compromise", "에이전트가 절충안을 찾는 중") }
+      : note.phase === "compromise" ? { kind: "check", title: t("The agents' compromise", "에이전트 절충안") }
+      : note.phase === "fallback" ? { kind: "check", title: t("The Moderator's proposal", "모더레이터 제안") }
+      : { kind: "discuss", title: t("No compromise yet", "아직 절충안 없음") };
   }
 }
 

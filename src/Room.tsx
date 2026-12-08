@@ -28,6 +28,7 @@ import { Avatar } from "./ui";
 import { useRoom } from "./useRoom";
 import { useTeamTyping } from "./useTeamTyping";
 import { ChatTimeline } from "./ChatTimeline";
+import { TableProgress, TableStart, TableVote } from "./TableProgress";
 import { ChatWorkspace } from "./ChatWorkspace";
 import { ExportButton } from "./ExportButton";
 import { useChatTextSize } from "./useChatTextSize";
@@ -323,6 +324,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                       agreement={view?.agreement ?? null}
                       discussing={view?.discussing ?? null}
                       latestCheckLine={latestCheckLine}
+                      table={view?.table ?? []}
                       act={room.act}
                       mine={item.line.kind === "user" && !item.line.anonymous && item.line.author === me}
                       exploring={exploring === item.line.id}
@@ -409,6 +411,7 @@ function TeamLine({
   agreement,
   discussing,
   latestCheckLine,
+  table,
   act,
   mine,
   exploring,
@@ -420,6 +423,8 @@ function TeamLine({
   discussing: RoomView["discussing"];
   /** The newest "Agreement check" message: the only one that can show the open check when notes carry no check id. */
   latestCheckLine: string | undefined;
+  /** The agents' table: its start button and its steps sit under the Moderator's messages. */
+  table: RoomView["table"];
   act: (action: string, body: object) => Promise<void>;
   mine: boolean;
   exploring: boolean;
@@ -445,6 +450,12 @@ function TeamLine({
           </>
         )}
       </button>
+    ) : note?.type === "agreement_count" && note.checkId && table.some((t) => t.checkId === note.checkId && t.status === "offered") ? (
+      <TableStart thread={table.find((t) => t.checkId === note.checkId && t.status === "offered")!} act={act} />
+    ) : note?.type === "agents_table" && note.phase === "started" && table.some((t) => t.messageId === line.id) ? (
+      <TableProgress thread={table.find((t) => t.messageId === line.id)!} />
+    ) : note?.type === "agents_table" && table.some((t) => t.resultMessageId === line.id && t.vote) ? (
+      <TableVote thread={table.find((t) => t.resultMessageId === line.id && t.vote)!} act={act} />
     ) : liveCheck ? (
       <AgreementBox agreement={agreement} act={act} inline />
     ) : note?.type === "reopen_prompt" &&
