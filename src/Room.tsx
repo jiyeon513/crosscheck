@@ -91,6 +91,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   const lines = teamChat.messages;
   const latestCheckLine = useMemo(() => [...lines].reverse().find((line) => line.note?.type === "check_opened")?.id, [lines]);
   const past = useMemo(() => pastResults(lines), [lines]);
+  const merged = useMemo(() => mergeModerator(lines), [lines]);
   const people = view?.participants ?? [me];
   const log = view?.log ?? [];
 
@@ -224,7 +225,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
     }
   }
 
-  const timeline = buildTimeline(lines, meetings, new Date());
+  const timeline = buildTimeline(lines.filter((line) => !merged.hidden.has(line.id)), meetings, new Date());
   const onDragState = (from: Source | null) => {
     setDragging(from);
     if (!from) setOver(null);
@@ -327,6 +328,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                       latestCheckLine={latestCheckLine}
                       table={view?.table ?? []}
                       past={past}
+                      updates={merged.updates.get(item.line.id) ?? NO_UPDATES}
                       act={room.act}
                       mine={item.line.kind === "user" && !item.line.anonymous && item.line.author === me}
                       exploring={exploring === item.line.id}
@@ -415,6 +417,7 @@ function TeamLine({
   latestCheckLine,
   table,
   past,
+  updates,
   act,
   mine,
   exploring,
@@ -430,6 +433,8 @@ function TeamLine({
   table: RoomView["table"];
   /** Results kept in later Moderator messages, to redraw boxes once the live state is gone (after a restart). */
   past: PastResults;
+  /** Later Moderator messages about the same check or table: they update this bubble instead of adding new ones. */
+  updates: GroupMessage[];
   act: (action: string, body: object) => Promise<void>;
   mine: boolean;
   exploring: boolean;
@@ -444,8 +449,31 @@ function TeamLine({
   const liveCheck =
     note?.type === "check_opened" && agreement && agreement.status !== "cancelled" &&
     (note.checkId ? note.checkId === agreement.checkId : line.id === latestCheckLine && agreement.version === note.version);
-  const footer =
-    note?.type === "angle_prompt" ? (
+  // The bubble that opened a check or the agents' table keeps that topic's later steps.
+  const checkId = note?.type === "check_opened" ? note.checkId : undefined;
+  const offered = checkId ? table.find((t) => t.checkId === checkId && t.status === "offered") : undefined;
+  const threadId = note?.type === "agents_table" && note.phase === "started" ? note.threadId : undefined;
+  const liveThread = note?.type === "agents_table" && note.phase === "started" ? table.find((t) => t.messageId === line.id) : undefined;
+  const pastResult = threadId ? past.tables.get(threadId) : undefined;
+  const voteThread = liveThread?.vote ? liveThread
+    : pastResult && pastResult.phase !== "no_compromise" && pastResult.summary?.bridge ? pastThread(pastResult, past.votes.get(threadId!) ?? "ended")
+    : undefined;
+  const checkBox = liveCheck ? <AgreementBox agreement={agreement} act={act} inline />
+    : checkId && past.checks.has(checkId) ? <AgreementBox agreement={pastCheck(checkId, note!.type === "check_opened" ? note!.version : 1, past.checks.get(checkId)!)} act={act} inline readOnly />
+    : null;
+  const mergedFooter = note?.type === "check_opened" && (checkBox || offered) ? (
+    <>
+      {checkBox}
+      {offered ? <TableStart thread={offered} act={act} /> : null}
+    </>
+  ) : threadId && (liveThread || pastResult) ? (
+    <>
+      {liveThread ? <TableProgress thread={liveThread} /> : <TableProgress thread={pastThread(pastResult!, undefined)} />}
+      {voteThread ? <TableVote thread={voteThread} act={act} /> : null}
+    </>
+  ) : null;
+  const footer = mergedFooter ??
+  (note?.type === "angle_prompt" ? (
       <button className="bubble-action" type="button" onClick={onExplore} disabled={exploring}>
         {exploring ? (
           "Asking your agent..."
@@ -473,17 +501,20 @@ function TeamLine({
       discussing?.status === "asking" &&
       discussing.recordId === note.recordId ? (
       <RevisitButtons recordId={note.recordId} act={act} />
-    ) : null;
+    ) : null);
+  const shown = updates.at(-1) ?? line;
+  const baseText = legacyRelay ? TEAM_QUESTION_NOTICE : note?.type === "check_opened"
+    // The bubble's label already says "Agreement check · Version N".
+    ? line.text.replace(/(?:Agreement check(?: \(version \d+\))?|합의 확인(?: \(버전 \d+\))?): /, "")
+    : line.text;
   return (
     <Bubble
       mine={mine}
       author={line.author}
       at={line.at}
-      activity={line.kind === "moderator" ? moderatorActivity(note, line.text) : undefined}
-      text={legacyRelay ? TEAM_QUESTION_NOTICE : note?.type === "check_opened"
-        // The bubble's label already says "Agreement check · Version N".
-        ? line.text.replace(/(?:Agreement check(?: \(version \d+\))?|합의 확인(?: \(버전 \d+\))?): /, "")
-        : line.text}
+      activity={line.kind === "moderator" ? moderatorActivity(shown.note, shown.text) : undefined}
+      // Once the plan is up for OK, the table's opening notice is no longer needed: the plan comes first.
+      text={[...(voteThread ? [] : [baseText]), ...updates.map((u) => u.text)].join("\n\n")}
       quote={line.quote}
       variant={line.kind === "moderator" ? "moderator" : line.anonymous ? "anonymous" : undefined}
       messageId={line.id === line.clientId ? undefined : line.id}
@@ -566,6 +597,32 @@ function pastThread(note: TableNote, vote: "agreed" | "declined" | "ended" | und
     rounds: s.wording ? [{ round: 1, wording: s.wording, note: "", answered: true, accepted: s.accepted, changed: s.changed, rejected: s.rejected, silent: 0, reacted: false, changes: [] }] : [],
     ...(vote ? { vote: { voters: 0, ok: 0, voted: 0, status: vote === "ended" ? "ended" as const : vote, canVote: false, mine: null } } : {}),
   };
+}
+
+const NO_UPDATES: GroupMessage[] = [];
+
+/**
+ * The Moderator's later messages about one check or one agents' table, folded into the bubble that opened it,
+ * so a split check and the table's proposal do not add a new Moderator bubble at every step.
+ */
+function mergeModerator(lines: GroupMessage[]): { hidden: Set<string>; updates: Map<string, GroupMessage[]> } {
+  const checks = new Map<string, string>();
+  const threads = new Map<string, string>();
+  const hidden = new Set<string>();
+  const updates = new Map<string, GroupMessage[]>();
+  const attach = (parent: string, line: GroupMessage) => {
+    hidden.add(line.id);
+    updates.set(parent, [...(updates.get(parent) ?? []), line]);
+  };
+  for (const line of lines) {
+    const note = line.note;
+    if (line.kind !== "moderator" || !note) continue;
+    if (note.type === "check_opened" && note.checkId) checks.set(note.checkId, line.id);
+    else if (note.type === "agents_table" && note.phase === "started" && note.threadId) threads.set(note.threadId, line.id);
+    else if ((note.type === "agents_table" || note.type === "agreed" || note.type === "check_closed") && note.threadId && threads.has(note.threadId)) attach(threads.get(note.threadId)!, line);
+    else if ((note.type === "agreement_count" || note.type === "agreed") && note.checkId && checks.has(note.checkId)) attach(checks.get(note.checkId)!, line);
+  }
+  return { hidden, updates };
 }
 
 type TimelineItem =
