@@ -20,6 +20,6 @@ Rules:
 - evidence: {id, quote} pairs from the owner's private user turns or their named group posts that support your message. Quote a contiguous span exactly and copy its real ID. Never cite an assistant turn, a draft or another member's post. Use [] when you relied only on own_answer.
 - Never mention message IDs.
 
-For "justify" and "inform", set question to null and choices to []. Write question and choices in reply_language too.
+For "justify" and "inform", set question to null and choices to []. Write question and choices in ask_language.
 
 Write text and condition in reply_language (the language the owner writes in), even if the meeting records are in another language.

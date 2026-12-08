@@ -195,7 +195,8 @@ test("a mismatch closes the check, explains the next step, and the next decision
   assert.equal(check.status, "mismatch");
   const note = m.group.at(-1)!;
   assert.match(note.text, /^2 of 3 read it the same way\./);
-  assert.match(note.text, /say the settled version and I'll check again/);
+  // The first split on a topic offers the agents' table instead of only asking the team to talk again.
+  assert.match(note.text, /Keep talking, or let your Personal Agents try one compromise/);
   assert.equal(cards(m, "Jiwoo").find((c) => c.kind === "understanding_check")!.status, "closed");
 
   await m.postGroupMessage("Taeho", "OK, let's go with the library and cafeteria only.");

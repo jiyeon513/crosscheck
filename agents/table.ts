@@ -181,6 +181,8 @@ export class AgentsTable {
     const out: string[] = [];
     for (const t of this.threads) {
       const alias = t.aliases[user];
+      // The member answered their agent's quick question for the table: the Moderator may read it.
+      if (reader === "moderator") for (const d of t.drafts[user] ?? []) if (d.reply) out.push(d.reply);
       for (const m of t.messages) {
         if (m.from !== alias || !m.approved) continue;
         if (m.scope === "table") out.push(m.wording ?? "");
@@ -645,8 +647,10 @@ export type Position = {
   ask?: { question: string; choices: string[] };
 };
 export function tablePosition(input: PositionInput, log?: Log, generate: Generate = callPersonalJSON): Promise<Position> {
+  // A member who has not written yet is asked in the team chat's language, not in English by default.
+  const askLanguage = ownMessages(input).size ? replyLanguage(input) : teamLanguage(input);
   return agentCall<Position>("personal/table_position", input, {
-    moderator_message: input.ask, owner_reply: input.ownerReply ?? null, can_ask_owner: Boolean(input.canAsk),
+    moderator_message: input.ask, owner_reply: input.ownerReply ?? null, can_ask_owner: Boolean(input.canAsk), ask_language: askLanguage,
   }, positionSchema, log, generate, (data) => {
     if (data.act === "ask_owner") {
       // Asking is a fallback for missing context; once it is used up, the agent says what it has.
@@ -654,6 +658,7 @@ export function tablePosition(input: PositionInput, log?: Log, generate: Generat
       const choices = (Array.isArray(data.choices) ? data.choices : []).map((c) => clean(c, 40)).filter((c): c is string => Boolean(c)).slice(0, 3);
       if (!input.canAsk) return "asked again";
       if (!question || choices.length < 2) return "question without choices";
+      if (!isInLanguage(question, askLanguage)) return `question not in ${askLanguage}`;
       return { act: "ask_owner", text: "", condition: null, evidenceIds: [], ask: { question, choices } };
     }
     const text = clean(data.text, 300);
@@ -733,7 +738,7 @@ export async function proposeBridge(input: ProposeBridgeInput, log?: Log): Promi
       language: input.language ?? "the language most of the decision is written in",
       retryNote: input.fallback
         ? input.fallback.majority
-          ? `No compromise was accepted, and there is no second try. Most members answered “${input.fallback.majority}”. Use "action": "bridge" and write the decision with that reading, in one clear sentence, keeping any condition from the positions that fits it. "message" says it follows the majority.`
+          ? `No compromise was accepted, and there is no second try. Most members answered “${input.fallback.majority}”. Use "action": "bridge" and write the decision with that reading only, in one clear sentence. Do not bring the other reading back, not as a later phase, an extension or a condition: the compromise was already tried. "message" says it follows the majority.`
           : `No compromise was accepted, there is no second try, and no reading has a majority. Use "action": "bridge" and write your own proposal: the one wording that best fits the positions (it may be the wording already tried, or one with a clear priority). "message" says it is your proposal.`
         : input.retry
         ? "Your last wording quoted a member’s private reason or a personal detail. Write it again: keep what each member needs, in your own general words."
