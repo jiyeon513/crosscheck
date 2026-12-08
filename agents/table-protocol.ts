@@ -120,7 +120,7 @@ export type ThreadView = {
   /** The check that split, so the start button sits under the right message. */
   checkId: string;
   /** The one-tap OK on the result: counts only, and this member's own tap. */
-  vote?: { voters: number; ok: number; voted: number; status: "open" | "agreed" | "declined"; canVote: boolean; mine: boolean | null };
+  vote?: { voters: number; ok: number; voted: number; status: "open" | "agreed" | "declined" | "ended"; canVote: boolean; mine: boolean | null };
   messageId?: string;
   resultMessageId?: string;
   agents: number;

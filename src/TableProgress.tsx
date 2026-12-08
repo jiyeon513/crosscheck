@@ -61,6 +61,8 @@ export function TableVote({ thread, act }: { thread: ThreadView; act: Act }) {
         ) : (
           <p className="tp-vote-state">{k(`You tapped OK · ${vote.ok} of ${vote.voters} OK`, `좋아요를 눌렀어요 · ${vote.voters}명 중 ${vote.ok}명`)}</p>
         )
+      ) : vote.status === "ended" ? (
+        <p className="tp-vote-state">{k("This vote ended when the meeting restarted.", "회의가 다시 시작되면서 이 투표는 끝났어요.")}</p>
       ) : vote.status === "agreed" ? (
         <p className="tp-vote-state ok">✓ {k("Everyone was OK. Saved in the decision log.", "모두 좋아요. 결정 기록에 저장했어요.")}</p>
       ) : (

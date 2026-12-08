@@ -858,7 +858,7 @@ export class Meeting {
         this.stage = "ideation";
         this.moderatorSays(this.say(`All ${total} agreed. ${statement}${earlier ? " This replaces the earlier decision." : ""}`,
           `${total}명 모두 합의했어요. ${statement}${earlier ? " 이전 결정을 대신해요." : ""}`), {
-          type: "agreed", agreed: approved, total, statement: check.decision,
+          type: "agreed", agreed: approved, total, statement: check.decision, checkId: check.id, tally: tallyAnswers(check),
         });
       } else {
         // Not agreed: close this version and say what happens next.
@@ -881,7 +881,7 @@ export class Meeting {
               "더 이야기하거나, Personal Agent들에게 이름 없이 절충안을 한 번 맡겨 보세요.")
             : this.say("Keep talking, then say the settled version and I'll check again.", "더 이야기한 뒤 정해진 안을 말해 주면 다시 확인할게요."),
         ].filter(Boolean).join(" ");
-        this.moderatorSays(message, { type: "agreement_count", agreed: check.agreed, total, checkId: check.id });
+        this.moderatorSays(message, { type: "agreement_count", agreed: check.agreed, total, checkId: check.id, tally: tallyAnswers(check) });
       }
       this.lastCompared = inputs;
     } finally {
@@ -1058,7 +1058,7 @@ export class Meeting {
       ownerContext: (user) => this.ownerContext(user),
       privateNotes: (user) => this.privateTurns(user).flatMap((t) => (t.role === "user" && t.id ? [{ id: t.id, text: t.text }] : [])),
       publicTexts: () => this.group.map((m) => m.text),
-      say: (text, phase) => this.moderatorSays(text, { type: "agents_table", phase }),
+      say: (text, phase, extra) => this.moderatorSays(text, { type: "agents_table", phase, ...extra }),
       onStart: () => { this.tableUsed = true; },
       addPrivateExchange: (user, question, answer) => {
         const exchange: PrivateMessage[] = [
@@ -1087,7 +1087,7 @@ export class Meeting {
         this.discussing = null;
         this.stage = "ideation";
         this.moderatorSays(this.say(`All ${total} were OK. ${statement}`, `${total}명 모두 좋아요. ${statement}`), {
-          type: "agreed", agreed, total, statement,
+          type: "agreed", agreed, total, statement, threadId: thread.id,
         });
       },
       bridgeDeclined: (thread, ok, total) => {
@@ -1095,7 +1095,7 @@ export class Meeting {
         this.moderatorSays(this.say(
           `Not everyone was OK with it (${ok} of ${total} so far). Keep talking, then say the settled version and I'll check again.`,
           `모두 좋아하진 않았어요 (${total}명 중 ${ok}명 좋아요). 더 이야기한 뒤 정해진 안을 말해 주면 다시 확인할게요.`,
-        ), { type: "check_closed" });
+        ), { type: "check_closed", threadId: thread.id });
       },
       log: (type, from, to, data) => this.log(type, from, to, data),
       llmLog: (who) => this.llmLog(who),

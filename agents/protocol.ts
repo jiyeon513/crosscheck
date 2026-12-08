@@ -16,20 +16,30 @@ export const TEAM_QUESTION_NOTICE_KO =
 export type ChatLine = { id?: string; author: string; text: string; kind?: "user" | "moderator" };
 
 /** Extra structured info on a moderator message, so the UI can render it without parsing text. */
+/** Answers per option, without names. */
+export type Tally = { label: string; count: number; unsure: boolean };
+/** How the agents' table went, without names: the one compromise tried, the agents' answers, and the result. */
+export type TableSummary = {
+  wording?: string; accepted: number; changed: number; rejected: number;
+  bridge?: string; bridgedBy?: "moderator" | "agents" | "majority" | "pick";
+};
+
 export type ModeratorNote =
   | { type: "angle_prompt"; angle: string }
   | { type: "angle_requested" }
   | { type: "check_opened"; version: number; checkId?: string }
-  | { type: "check_closed" }
+  /** threadId: the agents' table whose result a member turned down. */
+  | { type: "check_closed"; threadId?: string }
   | { type: "check_deleted" }
   | { type: "no_proposal" }
   | { type: "check_queued" }
   /** The Moderator asks whether to revisit an agreed decision. Members answer with buttons. */
   | { type: "reopen_prompt"; recordId: string; decision: string }
   | { type: "reopen_result"; reopened: boolean }
-  | { type: "agreement_count"; agreed: number; total: number; checkId?: string }
-  | { type: "agreed"; agreed: number; total: number; statement: string }
-  | { type: "agents_table"; phase: "started" | "compromise" | "fallback" | "no_compromise" }
+  // The result is kept in the note (counts only, no names), so the chat can show it after the server restarts.
+  | { type: "agreement_count"; agreed: number; total: number; checkId?: string; tally?: Tally[] }
+  | { type: "agreed"; agreed: number; total: number; statement: string; checkId?: string; tally?: Tally[]; threadId?: string }
+  | { type: "agents_table"; phase: "started" | "compromise" | "fallback" | "no_compromise"; threadId?: string; summary?: TableSummary }
   /** Every word of the decision has one reading, so it was recorded without a check. */
   | { type: "decision_recorded"; statement: string }
   | { type: "concern" };

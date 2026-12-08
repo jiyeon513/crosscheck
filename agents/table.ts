@@ -7,7 +7,7 @@ import { callJSON, callPersonalJSON, type LLMRecord } from "./llm";
 import { isUnsure, norm, str } from "./format";
 import { approvalReason } from "./membrane";
 import { chatLanguage, isInLanguage, replyLanguage } from "./personal";
-import type { Check, ChatLine, ModeratorNote, PrivateTurn, TraceEvent } from "./protocol";
+import type { Check, ChatLine, ModeratorNote, PrivateTurn, TableSummary, TraceEvent } from "./protocol";
 import type { Bridge, SpeechAct, TableDraft, TableMessage, TableRound, TableStep, TableThread, ThreadView } from "./table-protocol";
 
 type Log = (record: LLMRecord) => void;
@@ -30,7 +30,8 @@ export type TableHost = {
   ownerContext(user: string): { user: string; goal: string; group: ChatLine[]; privateHistory: PrivateTurn[] };
   privateNotes(user: string): { id: string; text: string }[];
   publicTexts(): string[];
-  say(text: string, phase: Extract<ModeratorNote, { type: "agents_table" }>["phase"]): string;
+  say(text: string, phase: Extract<ModeratorNote, { type: "agents_table" }>["phase"],
+    extra?: { threadId: string; summary?: TableSummary }): string;
   /** A member started the table: it counts as this topic's one try. */
   onStart(): void;
   /** Put the agent's quick question and the member's answer into the member's private chat; returns the answer's id. */
@@ -89,7 +90,7 @@ export class AgentsTable {
       h.korean()
         ? "각자의 Personal Agent가 이름 없이 절충안을 한 번 찾아볼게요. 에이전트가 개인 창에서 짧게 물어볼 수도 있어요."
         : "Your Personal Agents will try once to find a compromise, without names. Your agent may ask you one quick question in your window.",
-      "started",
+      "started", { threadId: thread.id },
     );
     await this.startStep(thread, "position");
   }
@@ -378,7 +379,7 @@ export class AgentsTable {
     this.end(thread, "bridged");
     thread.resultMessageId = h.say(h.korean()
       ? `에이전트들이 절충안을 찾았어요: “${wording}” 괜찮으면 아래에서 좋아요를 눌러 주세요.`
-      : `The agents found a compromise: “${wording}” Tap OK below if it works for you.`, "compromise");
+      : `The agents found a compromise: “${wording}” Tap OK below if it works for you.`, "compromise", this.summary(thread));
     this.openVote(thread);
   }
 
@@ -406,7 +407,7 @@ export class AgentsTable {
       this.end(thread, "no_bridge");
       thread.resultMessageId = h.say(h.korean()
         ? `아직 모두가 받아들이는 절충안을 찾지 못했어요.${thread.wording ? ` 마지막 안: “${thread.wording}”` : ""} 계속 이야기하시면, 정해진 안으로 다시 확인할게요.`
-        : `The agents could not find one compromise yet.${thread.wording ? ` Last try: “${thread.wording}”.` : ""} Keep talking; I'll check the version you settle on.`, "no_compromise");
+        : `The agents could not find one compromise yet.${thread.wording ? ` Last try: “${thread.wording}”.` : ""} Keep talking; I'll check the version you settle on.`, "no_compromise", this.summary(thread));
       return;
     }
     thread.bridge = pick;
@@ -418,7 +419,7 @@ export class AgentsTable {
       : (ko ? "한쪽으로 기운 답이 없어서, 제가 직접 정리한 안이에요:" : "No reading had a majority, so here is my own proposal:");
     thread.resultMessageId = h.say(ko
       ? `${tried ? `절충안 “${tried}”은 모두가 받아들이지 못했어요. ` : ""}${why} “${pick}” 괜찮으면 아래에서 좋아요를 눌러 주세요.`
-      : `${tried ? `Not every agent could accept “${tried}”. ` : ""}${why} “${pick}” Tap OK below if it works for you.`, "fallback");
+      : `${tried ? `Not every agent could accept “${tried}”. ` : ""}${why} “${pick}” Tap OK below if it works for you.`, "fallback", this.summary(thread));
     this.openVote(thread);
   }
 
@@ -446,6 +447,19 @@ export class AgentsTable {
       vote.status = "agreed";
       h.recordBridge(thread, yes, vote.voters.length);
     }
+  }
+
+  /** What the chat keeps of the table once it ends: counts and wordings only, never who said what. */
+  private summary(thread: TableThread): { threadId: string; summary: TableSummary } {
+    const round = publicRounds(thread)[0];
+    return {
+      threadId: thread.id,
+      summary: {
+        ...(round ? { wording: round.wording } : {}),
+        accepted: round?.accepted ?? 0, changed: round?.changed ?? 0, rejected: round?.rejected ?? 0,
+        ...(thread.bridge ? { bridge: thread.bridge, bridgedBy: thread.bridgedBy } : {}),
+      },
+    };
   }
 
   private end(thread: TableThread, status: TableThread["status"]): void {

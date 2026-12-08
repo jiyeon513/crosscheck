@@ -177,7 +177,10 @@ test("table: a Moderator wording that repeats a private reason is refused; the M
   assert.equal(thread.status, "bridged");
   assert.equal(thread.bridgedBy, "majority");
   assert.ok(!m.group.some((l) => l.text.includes("too big for one semester")));
-  assert.deepEqual(m.group.at(-1)!.note, { type: "agents_table", phase: "fallback" });
+  const last = m.group.at(-1)!.note as { type: string; phase: string; threadId?: string; summary?: { bridge?: string } };
+  assert.deepEqual([last.type, last.phase, last.threadId], ["agents_table", "fallback", thread.id]);
+  // The result is kept in the note so the chat can show it after a restart.
+  assert.equal(last.summary?.bridge, thread.bridge);
   assert.deepEqual(findPrivacyLeaks(m), []);
 });
 

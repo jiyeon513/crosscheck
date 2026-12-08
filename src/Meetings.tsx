@@ -227,11 +227,14 @@ export function AgreementBox({
   agreement,
   act,
   inline = false,
+  readOnly = false,
 }: {
   agreement: Agreement;
   act: Act;
   /** Shown under the Moderator's message in the team chat. */
   inline?: boolean;
+  /** A finished check redrawn from the saved chat: it shows the result, with no buttons. */
+  readOnly?: boolean;
 }) {
   const [revising, setRevising] = useState(false);
   const [revision, setRevision] = useState(agreement.decision);
@@ -301,7 +304,7 @@ export function AgreementBox({
           ))}
         </ul>
       ) : null}
-      {status !== "aligned" ? (
+      {status !== "aligned" && !readOnly ? (
         revising ? (
           <div className="agreement-revise">
             <textarea

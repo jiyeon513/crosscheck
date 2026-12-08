@@ -90,6 +90,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   const teamChat = useOutgoingChat(expectedRoom, savedLines, "team");
   const lines = teamChat.messages;
   const latestCheckLine = useMemo(() => [...lines].reverse().find((line) => line.note?.type === "check_opened")?.id, [lines]);
+  const past = useMemo(() => pastResults(lines), [lines]);
   const people = view?.participants ?? [me];
   const log = view?.log ?? [];
 
@@ -325,6 +326,7 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
                       discussing={view?.discussing ?? null}
                       latestCheckLine={latestCheckLine}
                       table={view?.table ?? []}
+                      past={past}
                       act={room.act}
                       mine={item.line.kind === "user" && !item.line.anonymous && item.line.author === me}
                       exploring={exploring === item.line.id}
@@ -412,6 +414,7 @@ function TeamLine({
   discussing,
   latestCheckLine,
   table,
+  past,
   act,
   mine,
   exploring,
@@ -425,6 +428,8 @@ function TeamLine({
   latestCheckLine: string | undefined;
   /** The agents' table: its start button and its steps sit under the Moderator's messages. */
   table: RoomView["table"];
+  /** Results kept in later Moderator messages, to redraw boxes once the live state is gone (after a restart). */
+  past: PastResults;
   act: (action: string, body: object) => Promise<void>;
   mine: boolean;
   exploring: boolean;
@@ -454,10 +459,16 @@ function TeamLine({
       <TableStart thread={table.find((t) => t.checkId === note.checkId && t.status === "offered")!} act={act} />
     ) : note?.type === "agents_table" && note.phase === "started" && table.some((t) => t.messageId === line.id) ? (
       <TableProgress thread={table.find((t) => t.messageId === line.id)!} />
+    ) : note?.type === "agents_table" && note.phase === "started" && note.threadId && past.tables.has(note.threadId) ? (
+      <TableProgress thread={pastThread(past.tables.get(note.threadId)!, undefined)} />
     ) : note?.type === "agents_table" && table.some((t) => t.resultMessageId === line.id && t.vote) ? (
       <TableVote thread={table.find((t) => t.resultMessageId === line.id && t.vote)!} act={act} />
+    ) : note?.type === "agents_table" && note.phase !== "started" && note.phase !== "no_compromise" && note.threadId && note.summary?.bridge ? (
+      <TableVote thread={pastThread(note, past.votes.get(note.threadId) ?? "ended")} act={act} />
     ) : liveCheck ? (
       <AgreementBox agreement={agreement} act={act} inline />
+    ) : note?.type === "check_opened" && note.checkId && past.checks.has(note.checkId) ? (
+      <AgreementBox agreement={pastCheck(note.checkId, note.version, past.checks.get(note.checkId)!)} act={act} inline readOnly />
     ) : note?.type === "reopen_prompt" &&
       discussing?.status === "asking" &&
       discussing.recordId === note.recordId ? (
@@ -510,6 +521,51 @@ function RevisitButtons({ recordId, act }: { recordId: string; act: (action: str
       {error ? <p className="error small-note">{error}</p> : null}
     </div>
   );
+}
+
+type Note = NonNullable<GroupMessage["note"]>;
+type TableNote = Extract<Note, { type: "agents_table" }>;
+type PastResults = {
+  checks: Map<string, Extract<Note, { type: "agreed" | "agreement_count" }>>;
+  tables: Map<string, TableNote>;
+  votes: Map<string, "agreed" | "declined">;
+};
+
+/** The results the Moderator's messages carry. The live state is gone after a restart; these stay in the saved chat. */
+function pastResults(lines: GroupMessage[]): PastResults {
+  const past: PastResults = { checks: new Map(), tables: new Map(), votes: new Map() };
+  for (const line of lines) {
+    const note = line.note;
+    if (!note) continue;
+    if ((note.type === "agreed" || note.type === "agreement_count") && note.checkId) past.checks.set(note.checkId, note);
+    if (note.type === "agents_table" && note.phase !== "started" && note.threadId) past.tables.set(note.threadId, note);
+    if (note.type === "agreed" && note.threadId) past.votes.set(note.threadId, "agreed");
+    if (note.type === "check_closed" && note.threadId) past.votes.set(note.threadId, "declined");
+  }
+  return past;
+}
+
+/** A finished check, redrawn from its result message: no buttons, since it can no longer change. */
+function pastCheck(checkId: string, version: number, note: Extract<Note, { type: "agreed" | "agreement_count" }>): NonNullable<RoomView["agreement"]> {
+  return {
+    checkId, version, approvedCount: note.agreed, status: note.type === "agreed" ? "aligned" : "mismatch",
+    decision: "", question: "", answered: note.total, askedOf: note.total, agreed: note.agreed, total: note.total,
+    ...(note.tally ? { tally: note.tally } : {}),
+  };
+}
+
+/** A finished agents' table, redrawn from its result message. */
+function pastThread(note: TableNote, vote: "agreed" | "declined" | "ended" | undefined): RoomView["table"][number] {
+  const s = note.summary ?? { accepted: 0, changed: 0, rejected: 0 };
+  const ko = /[\uac00-\ud7a3]/.test(`${s.wording ?? ""}${s.bridge ?? ""}`);
+  return {
+    id: note.threadId ?? "", checkId: "", protocol: "shuttle", ...(ko ? { lang: "ko" as const } : {}),
+    status: note.phase === "no_compromise" ? "no_bridge" : "bridged", step: "respond", round: 1, decision: "", question: "",
+    ...(s.bridge ? { bridge: s.bridge, bridgedBy: s.bridgedBy } : {}),
+    agents: 0, waitingFor: 0, mine: [], drafts: [],
+    rounds: s.wording ? [{ round: 1, wording: s.wording, note: "", answered: true, accepted: s.accepted, changed: s.changed, rejected: s.rejected, silent: 0, reacted: false, changes: [] }] : [],
+    ...(vote ? { vote: { voters: 0, ok: 0, voted: 0, status: vote === "ended" ? "ended" as const : vote, canVote: false, mine: null } } : {}),
+  };
 }
 
 type TimelineItem =
