@@ -80,11 +80,17 @@ export const api = {
     setToken(session.token);
     return session.name;
   },
+  /** A guest account with one demo group (server/demo.ts). */
+  async startDemo() {
+    const session = await request<Session & { demoGroup: string }>("POST", "/api/auth/demo");
+    setToken(session.token);
+    return { name: session.name, demoGroup: session.demoGroup };
+  },
   async logOut() {
     await request("POST", "/api/auth/logout").catch(() => undefined);
     setToken("");
   },
-  me: () => request<{ name: string }>("GET", "/api/me"),
+  me: () => request<{ name: string; demoGroup: string | null }>("GET", "/api/me"),
   groups: () => request<GroupSummary[]>("GET", "/api/groups"),
   createGroup: (title: string) => request<Group>("POST", "/api/groups", { title }),
   joinGroup: (code: string) => request<Group>("POST", "/api/groups/join", { code }),

@@ -6,6 +6,8 @@ export type Group = {
   createdBy: string;
   createdAt: string;
   members: string[];
+  /** A demo group: fixed topic and scripted teammates (server/demo.ts). */
+  demo?: { topic: string; bots: string[]; started: boolean };
 };
 
 export type Meeting = {

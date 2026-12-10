@@ -16,6 +16,8 @@ type Route =
 
 export default function App() {
   const [me, setMe] = useState<string | null>(null);
+  /** Set for a demo guest: they see only this group's chat room. */
+  const [demoGroup, setDemoGroup] = useState<string | null>(null);
   const [checking, setChecking] = useState(Boolean(getToken()));
   const [route, setRoute] = useState<Route>({ screen: "home" });
 
@@ -24,7 +26,10 @@ export default function App() {
     if (!getToken()) return;
     api
       .me()
-      .then((result) => setMe(result.name))
+      .then((result) => {
+        setMe(result.name);
+        setDemoGroup(result.demoGroup);
+      })
       .catch(() => setMe(null))
       .finally(() => setChecking(false));
   }, []);
@@ -33,13 +38,22 @@ export default function App() {
   if (!me) {
     return (
       <Login
-        onLogin={(name) => {
+        onLogin={(name, demo) => {
           setMe(name);
+          setDemoGroup(demo ?? null);
           setRoute({ screen: "home" });
         }}
       />
     );
   }
+
+  const logOut = () => {
+    void api.logOut().then(() => {
+      setMe(null);
+      setDemoGroup(null);
+    });
+  };
+  if (demoGroup) return <Room code={demoGroup} me={me} demo onBack={logOut} />;
 
   const home = () => setRoute({ screen: "home" });
   const toGroup = (code: string) => setRoute({ screen: "group", code });
@@ -70,9 +84,7 @@ export default function App() {
           onJoin={() => setRoute({ screen: "join" })}
           onOpen={toGroup}
           onShowCode={(code) => setRoute({ screen: "invite", code })}
-          onLogout={() => {
-            void api.logOut().then(() => setMe(null));
-          }}
+          onLogout={logOut}
         />
       );
   }

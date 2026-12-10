@@ -1,6 +1,6 @@
 // The CrossCheck server: the JSON API and, in production, the built web app (dist/).
 //
-//   POST /api/auth/signup | /api/auth/login | /api/auth/logout     GET /api/me
+//   POST /api/auth/signup | /api/auth/login | /api/auth/logout | /api/auth/demo     GET /api/me
 //   GET  /api/groups              POST /api/groups { title }         POST /api/groups/join { code }
 //   GET  /api/groups/:code        POST /api/groups/:code/meetings     PATCH /api/groups/:code/decisions/:id
 //   POST /api/rooms/join { code, meetingId }
@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { criticSettings } from "../agents/critic";
 import { llmInfo, modelsInUse } from "../agents/llm";
 import { bearer, HttpError, logIn, logOut, requireUser, signUp } from "./auth";
+import { demoGroupOf, startDemo } from "./demo";
 import { serveFile, uploadFile } from "./files";
 import { createGroup, editDecision, exportChat, exportDecisionLog, exportPrivateChats, groupDetail, joinGroup, listGroups, scheduleMeeting } from "./groups";
 import { errorStatus, joinRoom, roomAction, tickRooms } from "./rooms";
@@ -46,13 +47,14 @@ async function route(method: string, path: string, body: Body, token: string) {
   }
   if (method === "POST" && path === "/api/auth/signup") return signUp(body);
   if (method === "POST" && path === "/api/auth/login") return logIn(body);
+  if (method === "POST" && path === "/api/auth/demo") return startDemo();
 
   const name = requireUser(token);
   if (method === "POST" && path === "/api/auth/logout") {
     logOut(token);
     return { ok: true };
   }
-  if (method === "GET" && path === "/api/me") return { name };
+  if (method === "GET" && path === "/api/me") return { name, demoGroup: demoGroupOf(name) ?? null };
   if (method === "GET" && path === "/api/groups") return listGroups(name);
   if (method === "POST" && path === "/api/groups") return createGroup(name, body);
   if (method === "POST" && path === "/api/groups/join") return joinGroup(name, body);

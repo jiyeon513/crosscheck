@@ -1,6 +1,7 @@
 // Accounts and sessions. Passwords are stored only as scrypt hashes.
 
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { isBotName } from "./demo";
 import { store } from "./store";
 
 export class HttpError extends Error {
@@ -35,7 +36,7 @@ function readCredentials(body: Record<string, unknown>) {
 
 export function signUp(body: Record<string, unknown>) {
   const { name, password } = readCredentials(body);
-  if (RESERVED.has(name.toLowerCase())) throw new HttpError(400, "That name is reserved.");
+  if (RESERVED.has(name.toLowerCase()) || isBotName(name)) throw new HttpError(400, "That name is reserved.");
   const key = name.toLowerCase();
   if (store.db.users[key]) throw new HttpError(409, "That name is taken. Log in, or choose another name.");
   const salt = randomBytes(16).toString("base64");
@@ -46,7 +47,8 @@ export function signUp(body: Record<string, unknown>) {
 
 export function logIn(body: Record<string, unknown>) {
   const { name, password } = readCredentials(body);
-  const user = store.db.users[name.toLowerCase()];
+  const found = store.db.users[name.toLowerCase()];
+  const user = found?.demo ? undefined : found;
   const expected = user ? Buffer.from(user.hash, "base64") : randomBytes(64);
   const actual = Buffer.from(hashPassword(password, user?.salt ?? "none"), "base64");
   if (!user || !timingSafeEqual(expected, actual)) throw new HttpError(401, "Wrong name or password.");

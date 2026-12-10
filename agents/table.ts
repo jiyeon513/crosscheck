@@ -45,6 +45,8 @@ export type TableHost = {
   bridgeDeclined(thread: TableThread, ok: number, total: number): void;
   log(type: TraceEvent["type"], from: string, to: string, data: Record<string, unknown>): void;
   llmLog(who: string): Log;
+  /** A demo teammate with no Personal Agent (server/demo.ts): its moves are scripted and no model is called for it. */
+  scripted?(user: string): boolean;
 };
 
 type Line = Pick<TableMessage, "scope" | "from" | "to" | "act" | "text" | "wording" | "target" | "reading" | "condition" | "approved">;
@@ -229,6 +231,13 @@ export class AgentsTable {
     let draft: Omit<TableDraft, "id" | "threadId" | "round" | "step" | "status">;
     let shareable = "";
     let evidence: string[] = [];
+    if (h.scripted?.(user)) {
+      // A scripted teammate gives a short reason, then accepts the compromise and every change: the demo ends in agreement.
+      const full: TableDraft = { id: h.nextId("draft"), threadId: thread.id, round, step, ...scriptedMove(thread, user, this.changes(thread)), status: "sent", auto: true };
+      (thread.drafts[user] ??= []).push(full);
+      await this.post(thread, user, full, false);
+      return;
+    }
     if (step === "position") {
       const ask = positionAsk(thread, user);
       const reply = (thread.drafts[user] ?? []).find((d) => d.reply)?.reply ?? null;
@@ -767,4 +776,25 @@ export async function proposeBridge(input: ProposeBridgeInput, log?: Log): Promi
   const ok = data.action === "bridge" && bridge.length > 0 && norm(bridge) !== norm(input.decision) &&
     (Boolean(input.fallback) || !input.rounds.some((r) => norm(r.wording) === norm(bridge)));
   return { action: ok ? "bridge" : "none", bridge: ok ? bridge : "", message: ok ? str(data.message) : "", reason: str(data.reason) };
+}
+
+/** What a scripted demo teammate says at the table. It always ends up accepting. */
+function scriptedMove(thread: TableThread, user: string, changes: TableMessage[]): Omit<TableDraft, "id" | "threadId" | "round" | "step" | "status"> {
+  const alias = thread.aliases[user];
+  if (thread.step === "position") {
+    const answer = thread.answers[user];
+    const shared = Object.entries(thread.answers).filter(([p, a]) => p !== user && a === answer).length > 0;
+    return shared
+      ? { prompt: positionAsk(thread, user), act: "justify", text: "They read it this way because that is how they understood the idea when it was shared." }
+      : {
+          prompt: positionAsk(thread, user), act: "justify",
+          text: "They read it more narrowly, so the first version stays small and easy for the cafeteria to run.",
+          condition: "They are fine with the wider reading if the first version still starts small.",
+        };
+  }
+  if (thread.step === "respond") return { prompt: `The compromise on the table: “${thread.wording}”`, act: "accept", text: "" };
+  return {
+    prompt: "The other agents proposed changes to the compromise.", act: "inform", text: "",
+    reactions: changes.filter((c) => c.from !== alias).map((c) => ({ target: c.id, wording: c.wording!, act: "accept" as const })),
+  };
 }

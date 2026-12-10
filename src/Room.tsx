@@ -26,6 +26,8 @@ import { currentMeeting, formatMeetingTime, type GroupDetail, type Meeting } fro
 import PrivateWindow, { type AgentReference } from "./PrivateWindow";
 import { Avatar } from "./ui";
 import { useRoom } from "./useRoom";
+import { DemoTutorial } from "./DemoTutorial";
+import { DemoGuide } from "./DemoGuide";
 import { useTeamTyping } from "./useTeamTyping";
 import { ChatTimeline } from "./ChatTimeline";
 import { TableProgress, TableStart, TableVote } from "./TableProgress";
@@ -39,8 +41,15 @@ type Target = "team" | "agent";
 /** Closed by default; the "Decision log" button in the team chat header opens it. */
 const LOG_OPEN_KEY = "crosscheck.logOpen.v2";
 const GROUP_POLL_MS = 20_000;
+const TUTORIAL_KEY = "crosscheck.demoTutorial";
 
-export default function Room({ code, me, onBack }: { code: string; me: string; onBack: () => void }) {
+export default function Room({ code, me, onBack, demo = false }: {
+  code: string;
+  me: string;
+  /** For a demo guest this leaves the demo (logs out). */
+  onBack: () => void;
+  demo?: boolean;
+}) {
   const teamTextSize = useChatTextSize("team");
   const [detail, setDetail] = useState<GroupDetail | null>(null);
   const [teamDraft, setTeamDraft] = useState("");
@@ -62,6 +71,16 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
     }
   });
   const [flash, setFlash] = useState(false);
+  /** Demo guide: the guest opened the decision log after a decision was recorded. */
+  const [logOpenedAfterDecision, setLogOpenedAfterDecision] = useState(false);
+  const [tutorial, setTutorial] = useState(() => {
+    if (!demo) return false;
+    try {
+      return localStorage.getItem(`${TUTORIAL_KEY}.${code}`) !== "1";
+    } catch {
+      return true;
+    }
+  });
   const teamEnd = useRef<HTMLDivElement | null>(null);
 
   const loadGroup = useCallback(async () => {
@@ -94,6 +113,10 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
   const merged = useMemo(() => mergeModerator(lines), [lines]);
   const people = view?.participants ?? [me];
   const log = view?.log ?? [];
+
+  useEffect(() => {
+    if (logOpen && log.length > 0) setLogOpenedAfterDecision(true);
+  }, [logOpen, log.length]);
 
   useEffect(() => {
     teamEnd.current?.scrollIntoView({ block: "end" });
@@ -236,24 +259,57 @@ export default function Room({ code, me, onBack }: { code: string; me: string; o
     <main className="screen room-screen">
       <header className="app-header room-header">
         <div className="header-title">
-          <button className="icon-btn" type="button" onClick={onBack} aria-label="Back to group">
-            ←
-          </button>
+          {demo ? null : (
+            <button className="icon-btn" type="button" onClick={onBack} aria-label="Back to group">
+              ←
+            </button>
+          )}
           <Logo />
           <span className="divider" aria-hidden="true" />
           <h1>{detail?.group.title ?? ""}</h1>
-          <button className="code-chip" type="button" onClick={copyCode} title="Copy invitation code">
-            {copied ? "Copied" : code.toUpperCase()}
-          </button>
+          {demo ? (
+            <span className="demo-badge">Demo</span>
+          ) : (
+            <button className="code-chip" type="button" onClick={copyCode} title="Copy invitation code">
+              {copied ? "Copied" : code.toUpperCase()}
+            </button>
+          )}
         </div>
         <div className="header-actions">
+          {demo ? (
+            <button className="btn ghost small" type="button" onClick={() => setTutorial(true)}>
+              How it works
+            </button>
+          ) : null}
           <ExportButton code={code} disabled={sendingTeam || sendingPrivate || Boolean(view?.agentTyping)} />
           <span className="me">
             <Avatar name={me} />
             {me}
           </span>
+          {demo ? (
+            <button className="btn ghost small" type="button" onClick={onBack}>
+              Exit demo
+            </button>
+          ) : null}
         </div>
       </header>
+      {demo && !tutorial ? (
+        <DemoGuide view={view} bots={detail?.group.demo?.bots ?? []} logOpened={logOpenedAfterDecision} />
+      ) : null}
+      {demo && tutorial ? (
+        <DemoTutorial
+          topic={detail?.group.demo?.topic ?? ""}
+          onClose={() => {
+            setTutorial(false);
+            try {
+              localStorage.setItem(`${TUTORIAL_KEY}.${code}`, "1");
+            } catch {
+              // Shown again next time; nothing else depends on it.
+            }
+            void room.act("demo/start", {}).catch(() => undefined);
+          }}
+        />
+      ) : null}
       {status ? <p className="status-bar">{status}</p> : null}
       {view?.llm.mode === "unconfigured" ? (
         <p className="status-bar warn">Agents are off: the server has no OPENROUTER_API_KEY.</p>

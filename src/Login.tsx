@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api, Logo } from "./api";
 
-export default function Login({ onLogin }: { onLogin: (name: string) => void }) {
+export default function Login({ onLogin }: { onLogin: (name: string, demoGroup?: string) => void }) {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -20,6 +20,18 @@ export default function Login({ onLogin }: { onLogin: (name: string) => void }) 
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not sign in.");
     } finally {
+      setPending(false);
+    }
+  }
+
+  async function tryDemo() {
+    setError("");
+    setPending(true);
+    try {
+      const guest = await api.startDemo();
+      onLogin(guest.name, guest.demoGroup);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not start the demo.");
       setPending(false);
     }
   }
@@ -99,6 +111,13 @@ export default function Login({ onLogin }: { onLogin: (name: string) => void }) 
           {error ? <p className="error">{error}</p> : null}
           <button className="btn primary block" type="submit" disabled={!name.trim() || !password || pending}>
             {pending ? "..." : signup ? "Create account" : "Log in"}
+          </button>
+          <div className="demo-or" aria-hidden="true">
+            <span>or</span>
+          </div>
+          <button className="btn demo-btn block" type="button" onClick={tryDemo} disabled={pending}>
+            <span className="demo-btn-title">Try a demo</span>
+            <span className="demo-btn-sub">No account needed · chat with 2 demo teammates</span>
           </button>
         </form>
       </section>

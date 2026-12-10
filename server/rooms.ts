@@ -9,6 +9,8 @@ import { randomUUID } from "node:crypto";
 import { Meeting, PersonalAgentUnavailable } from "../agents/meeting";
 import type { Quote } from "../agents/protocol";
 import { HttpError } from "./auth";
+import { isUnsure } from "../agents/format";
+import { DEMO_AGREE, DEMO_NUDGE, DEMO_SCRIPT, requireDemo } from "./demo";
 import { readAttachments } from "./files";
 import { findMeeting, memberGroup } from "./groups";
 import { store } from "./store";
@@ -35,10 +37,11 @@ const HISTORY = 60;
 function createRoom(code: string, meetingId: string, host: string): Room {
   const group = store.db.groups[code];
   const scheduled = findMeeting(code, meetingId);
-  const goal = scheduled ? `${scheduled.title} (${group.title})` : group.title;
+  const goal = group.demo ? group.demo.topic : scheduled ? `${scheduled.title} (${group.title})` : group.title;
   const logMeetingId = meetingId === "general" ? null : meetingId;
   const meeting = new Meeting({
     id: `${code}.${meetingId}`, goal, host,
+    scripted: group.demo?.bots,
     privateChat: {
       load: (user) => store.privateChatsFor(code, user)[meetingId] ?? [],
       append: (user, exchange) => store.appendPrivateExchange(code, meetingId, user, exchange),
@@ -82,6 +85,9 @@ function createRoom(code: string, meetingId: string, host: string): Room {
   (meeting as unknown as { userMsgsAtLastAngleRun: number }).userMsgsAtLastAngleRun = history.filter(
     (line) => line.kind === "user",
   ).length;
+
+  // Demo teammates are in the room from the start, so the scripted lines can be posted as theirs.
+  for (const bot of group.demo?.bots ?? []) meeting.join(bot);
 
   const room: Room = {
     key: meeting.id,
@@ -167,9 +173,11 @@ export async function roomAction(name: string, key: string, action: string, body
       const attachments = readAttachments(name, body.attachments);
       const typed = text(body.text).trim();
       if (typeof body.composerId === "string") room.typists.delete(`${name}:${body.composerId}`);
-      return run(room, meeting.postGroupMessage(name, typed || (attachments ? "" : quote?.text || ""), {
+      const posted = await run(room, meeting.postGroupMessage(name, typed || (attachments ? "" : quote?.text || ""), {
         quote, attachments, clientId: readClientId(body.clientId),
       }));
+      demoAfterPost(room, name);
+      return posted;
     }
     case "POST private": {
       const intent = body.intent;
@@ -184,8 +192,11 @@ export async function roomAction(name: string, key: string, action: string, body
       });
       return acknowledge;
     }
-    case "POST share":
-      return run(room, meeting.shareCard(name, text(body.cardId), text(body.text), shareMode(body.mode)));
+    case "POST share": {
+      const shared = await run(room, meeting.shareCard(name, text(body.cardId), text(body.text), shareMode(body.mode)));
+      demoAfterPost(room, name);
+      return shared;
+    }
     case "POST concern":
       return run(room, meeting.raiseConcern(name, text(body.cardId), shareMode(body.mode), text(body.text)));
     case "POST dismiss":
@@ -197,7 +208,11 @@ export async function roomAction(name: string, key: string, action: string, body
       return run(room, meeting.findAngleNow(name));
     case "POST check/answer":
       if (typeof body.approve !== "boolean") throw new HttpError(400, "Choose whether to approve this proposal");
-      return run(room, meeting.answerCheck(name, text(body.checkId), text(body.label), body.approve));
+      {
+        const answered = await run(room, meeting.answerCheck(name, text(body.checkId), text(body.label), body.approve));
+        demoBotsAnswer(room, name, text(body.checkId), text(body.label));
+        return answered;
+      }
     case "POST check/revise":
       return run(room, meeting.reviseCheck(name, text(body.checkId), text(body.decision)));
     case "POST check/start":
@@ -218,6 +233,9 @@ export async function roomAction(name: string, key: string, action: string, body
       meeting.answerRevisit(name, text(body.recordId), body.reopen);
       save(room);
       return acknowledge;
+    case "POST demo/start":
+      startDemoScript(room, name);
+      return acknowledge;
     case "POST check/compare":
       return run(room, meeting.compareNow(name));
     case "POST check/cancel":
@@ -231,6 +249,103 @@ export async function roomAction(name: string, key: string, action: string, body
     default:
       throw new HttpError(404, "Unknown endpoint");
   }
+}
+
+/** Posts scripted lines one by one, each after a moment of "typing". */
+function postScript(room: Room, lines: { author: string; text: string; delayMs: number; quote?: Quote }[], quiet = false) {
+  let wait = 0;
+  for (const line of lines) {
+    const typingFrom = wait + 300;
+    wait += line.delayMs;
+    const postAt = wait;
+    setTimeout(() => room.typists.set(`${line.author}:demo`, { name: line.author, expires: Date.now() + postAt - typingFrom + 500 }), typingFrom);
+    setTimeout(() => {
+      room.typists.delete(`${line.author}:demo`);
+      if (!room.meeting.participants.includes(line.author)) return;
+      if (quiet) {
+        room.meeting.postScriptedLine(line.author, line.text);
+        save(room);
+        return;
+      }
+      void run(room, room.meeting.postGroupMessage(line.author, line.text, line.quote ? { quote: line.quote } : {}));
+    }, postAt);
+  }
+}
+
+/**
+ * Demo groups: the guest posted in the team chat. The first post that reads like an idea gets the teammates'
+ * agreement (quoting it, so the Moderator sees what they agree to and can open a check). A shorter post gets
+ * one nudge toward the Personal Agent instead.
+ */
+function demoAfterPost(room: Room, guest: string) {
+  const group = store.db.groups[room.code];
+  const demo = group?.demo;
+  if (!demo || demo.agreed || group.createdBy !== guest) return;
+  const post = [...room.meeting.group].reverse().find((line) =>
+    line.kind === "user" && (line.author === guest || line.anonymous) && !demo.bots.includes(line.author));
+  if (!post) return;
+  const words = post.text.trim().split(/\s+/).filter(Boolean).length;
+  if (words < 6) {
+    if (demo.nudged) return;
+    demo.nudged = true;
+    store.save();
+    postScript(room, DEMO_NUDGE.map((line) => ({ ...line, text: line.text.replace("{me}", guest) })), true);
+    return;
+  }
+  demo.agreed = true;
+  store.save();
+  const quote = { author: post.author, text: post.text };
+  postScript(room, DEMO_AGREE.map((line, index) => ({
+    ...line, text: line.text.replace("{me}", post.anonymous ? "that" : guest), ...(index === DEMO_AGREE.length - 1 ? { quote } : {}),
+  })));
+}
+
+/**
+ * Demo groups: once the guest answers an agreement check, the teammates answer too. In the first check the last
+ * teammate reads it another way, so the guest sees the answers split and the agents' table find a compromise.
+ * Later checks are answered the guest's way.
+ */
+function demoBotsAnswer(room: Room, guest: string, checkId: string, label: string) {
+  const demo = store.db.groups[room.code]?.demo;
+  const check = room.meeting.check;
+  if (!demo || !label || !check || check.id !== checkId) return;
+  const other = check.options.find((option) => option !== label && !isUnsure(option));
+  const split = !demo.split && Boolean(other);
+  if (split) {
+    demo.split = true;
+    store.save();
+  }
+  demo.bots.forEach((bot, index) => {
+    const answer = split && index === demo.bots.length - 1 ? other! : label;
+    setTimeout(() => {
+      const open = room.meeting.check;
+      if (!open || open.id !== checkId || open.status !== "collecting" || open.answers[bot] || !open.askedOf.includes(bot)) return;
+      void run(room, room.meeting.answerCheck(bot, checkId, answer, true));
+    }, 1500 + index * 1300);
+  });
+}
+
+/** Demo groups: the teammates tap OK on a compromise once it is put to a vote. */
+function demoBotsVote(room: Room) {
+  const demo = store.db.groups[room.code]?.demo;
+  if (!demo) return;
+  for (const thread of room.meeting.table.threads) {
+    const vote = thread.vote;
+    if (!vote || vote.status !== "open") continue;
+    const bot = demo.bots.find((name) => vote.voters.includes(name) && !(name in vote.votes));
+    if (bot) room.meeting.table.vote(bot, thread.id, true);
+  }
+}
+
+/** Demo groups: after the tutorial, the scripted teammates post their opening lines, typing first. Runs once. */
+function startDemoScript(room: Room, guest: string) {
+  const group = store.db.groups[room.code];
+  const demo = requireDemo(group);
+  if (demo.started || group.createdBy !== guest) return;
+  demo.started = true;
+  store.save();
+  // The opening lines are small talk: the Moderator does not treat them as a question to the team.
+  postScript(room, DEMO_SCRIPT.map((line) => ({ ...line, text: line.text.replace("{me}", guest) })), true);
 }
 
 export function errorStatus(error: unknown): number {
@@ -252,6 +367,11 @@ function otherTypists(room: Room, viewer: string): string[] {
 /** Time-based rules (silence → missing angle, check timeout). Called every few seconds. */
 export function tickRooms() {
   for (const room of rooms.values()) {
+    try {
+      demoBotsVote(room);
+    } catch (error) {
+      console.error("[CrossCheck] demo vote failed:", error);
+    }
     room.meeting
       .tick()
       .catch((error) => console.error("[CrossCheck] background meeting update failed:", error))

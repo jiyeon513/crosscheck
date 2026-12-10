@@ -54,6 +54,8 @@ export type MeetingOptions = {
   /** Opt in only for local diagnostic fixtures that explicitly inspect prompt isolation. */
   tracePrompts?: boolean;
   onDecision?: (record: DecisionRecord, agreed: string) => void;
+  /** Members without a Personal Agent (demo teammates that follow a script, server/demo.ts). No agent is called for them. */
+  scripted?: string[];
   privateChat?: {
     load(user: string): PrivateMessage[];
     append(user: string, exchange: PrivateMessage[]): void;
@@ -126,6 +128,7 @@ export class Meeting {
   private tracePrompts: boolean;
   private readonly privateChat: MeetingOptions["privateChat"];
   private readonly onDecision: MeetingOptions["onDecision"];
+  private readonly scripted: ReadonlySet<string>;
 
   constructor(opts: MeetingOptions) {
     this.id = opts.id ?? randomUUID().slice(0, 8);
@@ -136,6 +139,7 @@ export class Meeting {
     this.tracePrompts = opts.tracePrompts === true;
     this.privateChat = opts.privateChat;
     this.onDecision = opts.onDecision;
+    this.scripted = new Set(opts.scripted ?? []);
     this.join(this.host);
   }
 
@@ -154,7 +158,7 @@ export class Meeting {
     if (this.check?.status === "collecting") {
       this.check.askedOf.push(user);
       this.addCheckCard(user, this.check);
-      void this.reviewCheck(user, this.check).catch(() => console.error("[CrossCheck] private proposal review failed"));
+      if (this.hasAgent(user)) void this.reviewCheck(user, this.check).catch(() => console.error("[CrossCheck] private proposal review failed"));
     }
   }
 
@@ -165,6 +169,15 @@ export class Meeting {
     this.requireUser(user);
     if (!text.trim() && !options.attachments?.length) throw new Error("Empty message");
     await this.publish(user, text, false, options.quote, options.attachments, options.clientId);
+  }
+
+  /** A scripted demo teammate's small talk (server/demo.ts): it appears in the chat, and no agent reads it as a new post. */
+  postScriptedLine(user: string, text: string): void {
+    this.requireUser(user);
+    if (this.hasAgent(user)) throw new Error("Only scripted members post scripted lines");
+    this.addGroup(user, "user", text);
+    // The silence timer should wait for real posts, not the script.
+    this.userMsgsAtLastAngleRun++;
   }
 
   private async publish(
@@ -477,7 +490,7 @@ export class Meeting {
   /** A teammate posted. Each other member’s agent checks that member’s own statements for a connection. */
   private async runReactions(msg: GroupMessage, author: string): Promise<void> {
     const others = this.participants.filter(
-      (p) => p !== author && this.hasOwnerMessages(p) && this.cooledDown(p) && !this.hasOpenProactiveCard(p),
+      (p) => p !== author && this.hasAgent(p) && this.hasOwnerMessages(p) && this.cooledDown(p) && !this.hasOpenProactiveCard(p),
     );
     await Promise.all(others.map(p => this.offerCurrent(p, "react", true, async context => {
       const res = await personal.react({ ...context, newMessage: msg }, this.llmLog(`agent:${p}`));
@@ -524,7 +537,7 @@ export class Meeting {
    */
   private async collectHeldTopics(): Promise<string[]> {
     this.log("mod_to_agents", "moderator", "agents", { type: "topic_query" });
-    const reports = await Promise.all(this.participants.map((p) =>
+    const reports = await Promise.all(this.participants.filter((p) => this.hasAgent(p)).map((p) =>
       topicLabels(this.ownerContext(p), this.llmLog(`agent:${p}`)).catch(() => [] as string[])));
     const seen = new Set<string>();
     const labels = shuffle(reports.flat()).filter((label) => !seen.has(norm(label)) && Boolean(seen.add(norm(label))));
@@ -536,6 +549,7 @@ export class Meeting {
   private async askAboutAngle(angle: string, intent: "find_contribution" | "invite_brainstorm", relayedPost?: GroupMessage): Promise<boolean> {
     this.toAgents({ type: "angle_query", angle, intent });
     const found = await Promise.all(this.participants.map(async (p) => {
+      if (!this.hasAgent(p)) return false;
       if (intent === "find_contribution" && !this.hasOwnerMessages(p)) return false;
       const shown = await this.offerCurrent(p, relayedPost ? "group_question" : "missing_angle", intent === "find_contribution", async context => {
         const reply = await personal.angleReply({ ...context, angle, intent, requirePrivateIdea: Boolean(relayedPost) }, this.llmLog(`agent:${p}`));
@@ -788,7 +802,7 @@ export class Meeting {
 
     for (const p of check.askedOf) this.addCheckCard(p, check);
     // Each agent pre-selects the option its own user most likely means. It arrives a moment after the card.
-    await Promise.all(check.askedOf.map(p => this.reviewCheck(p, check)));
+    await Promise.all(check.askedOf.filter(p => this.hasAgent(p)).map(p => this.reviewCheck(p, check)));
   }
 
   private async reviewCheck(user: string, check: Check): Promise<void> {
@@ -959,6 +973,11 @@ export class Meeting {
     };
   }
 
+  /** False for scripted demo teammates: they have no Personal Agent. */
+  private hasAgent(user: string): boolean {
+    return !this.scripted.has(user);
+  }
+
   private hasOwnerMessages(user: string): boolean {
     return this.windows.get(user)!.some(i => i.type === "user") ||
       this.group.some(m => m.kind === "user" && m.author === user && !m.anonymous);
@@ -1070,6 +1089,7 @@ export class Meeting {
         return exchange[1].id;
       },
       korean: () => this.teamKorean(),
+      scripted: (user) => !this.hasAgent(user),
       checkOpen: () => this.checkOpen(),
       recordBridge: (thread, agreed, total) => {
         const statement = thread.bridge!;

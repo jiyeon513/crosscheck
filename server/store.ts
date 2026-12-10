@@ -7,9 +7,22 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { Attachment, ModeratorNote, PrivateMessage, Quote } from "../agents/protocol";
 
-export type User = { name: string; salt: string; hash: string; createdAt: string };
+export type User = { name: string; salt: string; hash: string; createdAt: string; /** A demo guest (server/demo.ts): no password. */ demo?: boolean };
 export type Session = { name: string; createdAt: string };
-export type GroupRecord = { code: string; title: string; createdBy: string; createdAt: string; members: string[] };
+/** A demo group (server/demo.ts): a fixed topic, scripted teammates, and whether the opening script has run. */
+export type DemoInfo = {
+  topic: string;
+  bots: string[];
+  /** The opening script has run. */
+  started: boolean;
+  /** The teammates were nudged once to bring an idea. */
+  nudged?: boolean;
+  /** The teammates agreed to the guest's idea. */
+  agreed?: boolean;
+  /** A teammate answered the first agreement check another way, to show the agents' table. */
+  split?: boolean;
+};
+export type GroupRecord = { code: string; title: string; createdBy: string; createdAt: string; members: string[]; demo?: DemoInfo };
 export type MeetingRecord = {
   id: string;
   groupCode: string;
